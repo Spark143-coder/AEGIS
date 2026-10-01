@@ -1,0 +1,15 @@
+# build
+build
+
+
+# macos
+.DS_Store
+
+
+# ide/vscode
+.vscode
+.idea
+
+
+# pdfs (bloat, use .md files), keep a local copy of whitepaper in /docs
+*.pdf
