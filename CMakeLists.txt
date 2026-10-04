@@ -47,7 +47,7 @@ bison_target(
 # FLEX
 flex_target(
         Lexer
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/lexer/lexer.ll
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/lexer/lexer.l
         ${CMAKE_CURRENT_BINARY_DIR}/lexer.yy.cpp
 )
 

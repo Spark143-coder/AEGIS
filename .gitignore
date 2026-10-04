@@ -13,3 +13,7 @@ build
 
 # pdfs (bloat, use .md files), keep a local copy of whitepaper in /docs
 *.pdf
+
+
+# temp files
+**/temp*
