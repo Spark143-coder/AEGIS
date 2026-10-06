@@ -1,103 +1,129 @@
 %{
-#include "parser.tab.hh" 
+#include "parser.tab.hpp" 
 #include <string>
 #include <spdlog/spdlog.h>
+#include "spdlog/sinks/basic_file_sink.h"
 
 auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("lexer.log", true);
-auto logger = std::make_shared<spdlog::logger>("lexer", file_sink);
+auto logger = []() {
+    auto l = std::make_shared<spdlog::logger>("lexer", file_sink);
+    l->set_pattern("[%n] [%l] %v");
+    return l;
+}();
+
+#define YY_DECL yy::parser::symbol_type yylex(yy::location* yylloc)
 
 #define YY_USER_ACTION \
     yylloc->step(); \
     yylloc->columns(yyleng); \
-    logger->info("[Lexer] Line {}:{}-{}: '{}'", \
-                  yylloc->begin.line, yylloc->begin.column, yylloc->end.column, YYText());
+    if (yytext[0] != ' ' && yytext[0] != '\t' && yytext[0] != '\n') { \
+        logger->info("[Lexer] Line {}:{}-{}: '{}'", \
+                      yylloc->begin.line, yylloc->begin.column, yylloc->end.column, yytext); \
+    }
 %}
 
-%option c++
 %option noyywrap
-%option bison-locations
+%option nounput
+%option noinput
+%x C_COMMENT
+
+/*
+todo: insert later
+"read"                          { return yy::parser::make_READ(*yylloc); }
+"read_hex"                      { return yy::parser::make_READ_HEX(*yylloc); }
+"print"                         { return yy::parser::make_PRINT(*yylloc); }
+"print_hex"                     { return yy::parser::make_PRINT_HEX(*yylloc); }
+*/
+
 
 %%
 
-[ \t]+                          { /* skip whitespace */ }
-\n                              { yylloc->lines(1); yylloc->step(*yyloc); }
-"//".*                          { /* skip single-line comments */ }
-"/*"([^*]|\*+[^*/])*\*+"*/"     { /* multi-line comments */ }
+[ \t]+                          { /* whitespaces */ }
+\n                              { yylloc->lines(yyleng); }
+"//".*                          { /* single line comments */ }
 
-"sec"                           { return yy::parser::make_SEC(*yyloc); }
-"pub"                           { return yy::parser::make_PUB(*yyloc); }
-"let"                           { return yy::parser::make_LET(*yyloc); }
-"const"                         { return yy::parser::make_CONST(*yyloc); }
-"fn"                            { return yy::parser::make_FN(*yyloc); }
-"return"                        { return yy::parser::make_RETURN(*yyloc); }
+"/*"                            { BEGIN(C_COMMENT); }
+<C_COMMENT>"*/"                 { BEGIN(INITIAL); }
+<C_COMMENT>\n                   { yylloc->lines(1); }
+<C_COMMENT>.                    { /* comment */ }
+<C_COMMENT><<EOF>>              { 
+                                  logger->error("Unterminated block comment at line {}", yylloc->begin.line); 
+                                  return yy::parser::make_YYEOF(*yylloc); 
+                                }
 
-"bool"                          { return yy::parser::make_BOOL(*yyloc); }
-"u8"                            { return yy::parser::make_U8(*yyloc); }
-"u16"                           { return yy::parser::make_U16(*yyloc); }
-"u32"                           { return yy::parser::make_U32(*yyloc); }
-"u64"                           { return yy::parser::make_U64(*yyloc); }
-"u128"                          { return yy::parser::make_U128(*yyloc); }
-"as"                            { return yy::parser::make_AS(*yyloc); }
+"sec"                           { return yy::parser::make_SEC(*yylloc); }
+"pub"                           { return yy::parser::make_PUB(*yylloc); }
+"let"                           { return yy::parser::make_LET(*yylloc); }
+"const"                         { return yy::parser::make_CONST(*yylloc); }
+"fn"                            { return yy::parser::make_FN(*yylloc); }
+"return"                        { return yy::parser::make_RETURN(*yylloc); }
 
-"if"                            { return yy::parser::make_IF(*yyloc); }
-"else"                          { return yy::parser::make_ELSE(*yyloc); }
-"while"                         { return yy::parser::make_WHILE(*yyloc); }
-"for"                           { return yy::parser::make_FOR(*yyloc); }
-"?"                             { return yy::parser::make_TERNARY_QUESTION(*yyloc); }
-":"                             { return yy::parser::make_TERNARY_COLON(*yyloc); }
+"bool"                          { return yy::parser::make_BOOL(*yylloc); }
+"u8"                            { return yy::parser::make_U8(*yylloc); }
+"u16"                           { return yy::parser::make_U16(*yylloc); }
+"u32"                           { return yy::parser::make_U32(*yylloc); }
+"u64"                           { return yy::parser::make_U64(*yylloc); }
+"u128"                          { return yy::parser::make_U128(*yylloc); }
+"as"                            { return yy::parser::make_AS(*yylloc); }
 
-"declassify"                    { return yy::parser::make_DECLASSIFY(*yyloc); }
-"len"                           { return yy::parser::make_LEN(*yyloc); }
-"rotl"                          { return yy::parser::make_ROTL(*yyloc); }
-"rotr"                          { return yy::parser::make_ROTR(*yyloc); }
-"ct_div"                        { return yy::parser::make_CT_DIV(*yyloc); }
-"ct_mul"                        { return yy::parser::make_CT_MUL(*yyloc); }
-"ct_rem"                        { return yy::parser::make_CT_REM(*yyloc); }
-"zeroize"                       { return yy::parser::make_ZEROIZE(*yyloc); }
-/* "read"                          { return yy::parser::make_READ(*yyloc); }
-"read_hex"                      { return yy::parser::make_READ_HEX(*yyloc); }
-"print"                         { return yy::parser::make_PRINT(*yyloc); }
-"print_hex"                     { return yy::parser::make_PRINT_HEX(*yyloc); } */
+"if"                            { return yy::parser::make_IF(*yylloc); }
+"else"                          { return yy::parser::make_ELSE(*yylloc); }
+"while"                         { return yy::parser::make_WHILE(*yylloc); }
+"for"                           { return yy::parser::make_FOR(*yylloc); }
+"?"                             { return yy::parser::make_TERNARY_QUESTION(*yylloc); }
+":"                             { return yy::parser::make_TERNARY_COLON(*yylloc); }
 
-"+"                             { return yy::parser::make_PLUS(*yyloc); }
-"-"                             { return yy::parser::make_MINUS(*yyloc); }
-"*"                             { return yy::parser::make_MUL(*yyloc); }
-"/"                             { return yy::parser::make_DIV(*yyloc); }
-"%"                             { return yy::parser::make_MODULO(*yyloc); }
-"&"                             { return yy::parser::make_BIT_AND(*yyloc); }
-"|"                             { return yy::parser::make_BIT_OR(*yyloc); }
-"~"                             { return yy::parser::make_BIT_NOT(*yyloc); }
-"^"                             { return yy::parser::make_BIT_XOR(*yyloc); }
-"<<"                            { return yy::parser::make_BIT_SHIFT_LEFT(*yyloc); }
-">>"                            { return yy::parser::make_BIT_SHIFT_RIGHT(*yyloc); }
+"declassify"                    { return yy::parser::make_DECLASSIFY(*yylloc); }
+"len"                           { return yy::parser::make_LEN(*yylloc); }
+"rotl"                          { return yy::parser::make_ROTL(*yylloc); }
+"rotr"                          { return yy::parser::make_ROTR(*yylloc); }
+"ct_div"                        { return yy::parser::make_CT_DIV(*yylloc); }
+"ct_mul"                        { return yy::parser::make_CT_MUL(*yylloc); }
+"ct_rem"                        { return yy::parser::make_CT_REM(*yylloc); }
+"zeroize"                       { return yy::parser::make_ZEROIZE(*yylloc); }
 
-">"                             { return yy::parser::make_GREATER_THAN(*yyloc); }
-">="                            { return yy::parser::make_GREATER_THAN_EQUALS_TO(*yyloc); }
-"<"                             { return yy::parser::make_LESS_THAN(*yyloc); }
-"<="                            { return yy::parser::make_LESS_THAN_EQUALS_TO(*yyloc); }
-"=="                            { return yy::parser::make_EQUALS_TO(*yyloc); }
-"!="                            { return yy::parser::make_NOT_EQUALS_TO(*yyloc); }
+"+"                             { return yy::parser::make_PLUS(*yylloc); }
+"-"                             { return yy::parser::make_MINUS(*yylloc); }
+"*"                             { return yy::parser::make_MUL(*yylloc); }
+"/"                             { return yy::parser::make_DIV(*yylloc); }
+"%"                             { return yy::parser::make_MODULO(*yylloc); }
+"&"                             { return yy::parser::make_BIT_AND(*yylloc); }
+"|"                             { return yy::parser::make_BIT_OR(*yylloc); }
+"~"                             { return yy::parser::make_BIT_NOT(*yylloc); }
+"^"                             { return yy::parser::make_BIT_XOR(*yylloc); }
+"<<"                            { return yy::parser::make_BIT_SHIFT_LEFT(*yylloc); }
+">>"                            { return yy::parser::make_BIT_SHIFT_RIGHT(*yylloc); }
 
-"&&"                            { return yy::parser::make_LOGICAL_AND(*yyloc); }
-"||"                            { return yy::parser::make_LOGICAL_OR(*yyloc); }
-"!"                             { return yy::parser::make_LOGICAL_NOT(*yyloc); }
+">"                             { return yy::parser::make_GREATER_THAN(*yylloc); }
+">="                            { return yy::parser::make_GREATER_THAN_EQUALS_TO(*yylloc); }
+"<"                             { return yy::parser::make_LESS_THAN(*yylloc); }
+"<="                            { return yy::parser::make_LESS_THAN_EQUALS_TO(*yylloc); }
+"=="                            { return yy::parser::make_EQUALS_TO(*yylloc); }
+"!="                            { return yy::parser::make_NOT_EQUALS_TO(*yylloc); }
 
-";"                             { return yy::parser::make_SEMICOLON(*yyloc); }
-"="                             { return yy::parser::make_ASSIGN(*yyloc); }
-"->"                            { return yy::parser::make_FN_ARROW(*yyloc); }
-","                             { return yy::parser::make_COMMA(*yyloc); }
+"&&"                            { return yy::parser::make_LOGICAL_AND(*yylloc); }
+"||"                            { return yy::parser::make_LOGICAL_OR(*yylloc); }
+"!"                             { return yy::parser::make_LOGICAL_NOT(*yylloc); }
 
-"("                             { return yy::parser::make_PARENTHESIS_OPEN(*yyloc); }
-")"                             { return yy::parser::make_PARENTHESIS_CLOSE(*yyloc); }
-"{"                             { return yy::parser::make_CURLY_BRACKET_OPEN(*yyloc); }
-"}"                             { return yy::parser::make_CURLY_BRACKET_CLOSE(*yyloc); }
-"["                             { return yy::parser::make_SQUARE_BRACKET_OPEN(*yyloc); }
-"]"                             { return yy::parser::make_SQUARE_BRACKET_CLOSE(*yyloc); }
+";"                             { return yy::parser::make_SEMICOLON(*yylloc); }
+"="                             { return yy::parser::make_ASSIGN(*yylloc); }
+"->"                            { return yy::parser::make_FN_ARROW(*yylloc); }
+","                             { return yy::parser::make_COMMA(*yylloc); }
 
-[a-zA-Z_][a-zA-Z0-9_]*          { return yy::parser::make_IDENTIFIER(YYText(), *yyloc); }
-[0-9]+                          { return yy::parser::make_INTEGER_STRING(YYText(), *yyloc); }
-0[xX][0-9A-Fa-f]+               { return yy::parser::make_HEX_STRING(YYText(), *yyloc); }
+"("                             { return yy::parser::make_PARENTHESIS_OPEN(*yylloc); }
+")"                             { return yy::parser::make_PARENTHESIS_CLOSE(*yylloc); }
+"{"                             { return yy::parser::make_CURLY_BRACKET_OPEN(*yylloc); }
+"}"                             { return yy::parser::make_CURLY_BRACKET_CLOSE(*yylloc); }
+"["                             { return yy::parser::make_SQUARE_BRACKET_OPEN(*yylloc); }
+"]"                             { return yy::parser::make_SQUARE_BRACKET_CLOSE(*yylloc); }
 
-.                               { /*todo:*/ }
+[a-zA-Z_][a-zA-Z0-9_]*          { return yy::parser::make_IDENTIFIER(std::string(yytext), *yylloc); }
+[0-9]+                          { return yy::parser::make_INTEGER_STRING(std::string(yytext), *yylloc); }
+0[xX][0-9A-Fa-f]+               { return yy::parser::make_HEX_STRING(std::string(yytext), *yylloc); }
+
+
+<<EOF>>                         { return yy::parser::make_YYEOF(*yylloc); }
+
+.                               { logger->error("Unrecognized token at line {}: '{}'", yylloc->begin.line, yytext); yylloc->step(); }
 
 %%
