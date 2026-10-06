@@ -28,11 +28,13 @@ set(CMAKE_EXE_LINKER_FLAGS_DEBUG "-fsanitize=address,undefined")
 add_compile_definitions(
         SPDLOG_ACTIVE_LEVEL=$<IF:$<CONFIG:Debug>,SPDLOG_LEVEL_TRACE,SPDLOG_LEVEL_INFO>
 )
+add_compile_definitions(SPDLOG_HEADER_ONLY)
 
 
 find_package(FLEX REQUIRED)
 find_package(BISON REQUIRED)
 find_package(spdlog REQUIRED)
+find_package(fmt REQUIRED)
 
 
 # BISON
@@ -60,9 +62,9 @@ add_executable(compiler_binary
         ${BISON_Parser_OUTPUTS}
         ${FLEX_Lexer_OUTPUTS}
 )
-set_target_properties(compiler_binary PROPERTIES OUTPUT_NAME "dslcc")   # rename
+set_target_properties(compiler_binary PROPERTIES OUTPUT_NAME "aegis")   # rename
 target_include_directories(compiler_binary PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_BINARY_DIR}
 )
-target_link_libraries(compiler_binary PRIVATE spdlog::spdlog)
+target_link_libraries(compiler_binary PRIVATE spdlog::spdlog_header_only fmt::fmt-header-only)
