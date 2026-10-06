@@ -1,3 +1,23 @@
+%skeleton "lalr1.cc"
+%require "3.2"
+%defines "parser.tab.hpp"
+%define api.token.constructor
+%define api.value.type variant
+%define parse.assert
+%locations
+
+%param { yy::location* yylloc }
+
+%code requires {
+    #include <string>
+    #include <iostream>
+}
+
+%code {
+    #include "parser.tab.hpp"
+    yy::parser::symbol_type yylex(yy::location* yylloc);
+}
+
 
 %token SEC PUB
 %token LET
@@ -40,9 +60,9 @@
 %token PARENTHESIS_OPEN PARENTHESIS_CLOSE
 %token SQUARE_BRACKET_OPEN SQUARE_BRACKET_CLOSE
 
-%token INTEGER_STRING
-%token HEX_STRING
-%token IDENTIFIER
+%token <std::string> INTEGER_STRING
+%token <std::string> HEX_STRING
+%token <std::string> IDENTIFIER
 
 
 
@@ -111,6 +131,7 @@ secrecy
 
 function_definition
     : FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
     // fixeme: do we allow this? function declaration. linker?? @language
     // | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type SEMICOLON
     ;
@@ -232,7 +253,8 @@ fn_call_list
 
 argument_list
     : argument_declaration
-    | argument_list COMMA argument_declaration
+    | argument_declaration COMMA argument_list
+    | %empty
     ;
 
 
@@ -251,7 +273,7 @@ return_type
 
 
 statement_list
-    : statement
+    : %empty
     | statement_list statement
     ;
 
@@ -272,8 +294,8 @@ modifiability
     ;
 
 
+// @langauge is modifiability allowed here? if it is, change function argument signature
 assign_statement
-    // @langauge is modifiability allowed here? if it is, change function argument signature
     : modifiability secrecy int_type IDENTIFIER ASSIGN evaluatable_expr
     | modifiability secrecy array_type_int IDENTIFIER
     | modifiability secrecy array_type_int IDENTIFIER ASSIGN array_init_int
@@ -283,6 +305,7 @@ assign_statement
 
 modify_statement
     : IDENTIFIER ASSIGN evaluatable_expr
+    | array_access ASSIGN evaluatable_expr
     | ZEROIZE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
     ;
 
@@ -332,3 +355,8 @@ return_statement
     ;
 
 %%
+
+
+void yy::parser::error(const location_type& loc, const std::string& msg) {
+    std::cout << "Parser error. Try to fix parser rules." << std::endl;
+}
