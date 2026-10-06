@@ -1,0 +1,4 @@
+const pub u32 counter = 0;
+fn test_func(sec u8 x) -> pub u8 {
+    return declassify(x);
+}
