@@ -31,21 +31,19 @@
 
 %token LOGICAL_AND LOGICAL_OR LOGICAL_NOT
 
+%token SEMICOLON
 %token ASSIGN
-
 %token FN_ARROW
-
 %token COMMA
 
 %token CURLY_BRACKET_OPEN CURLY_BRACKET_CLOSE
-%token PARANTHESIS_OPEN PARANTHESIS_CLOSE
+%token PARENTHESIS_OPEN PARENTHESIS_CLOSE
 %token SQUARE_BRACKET_OPEN SQUARE_BRACKET_CLOSE
 
 %token INTEGER_STRING
 %token HEX_STRING
 %token IDENTIFIER
 
-%token SEMICOLON
 
 
 // PRECEDENCE:
@@ -112,9 +110,9 @@ secrecy
 
 
 function_definition
-    : FN IDENTIFIER PARANTHESIS_OPEN argument_list PARANTHESIS_CLOSE FN_ARROW return_type CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
     // fixeme: do we allow this? function declaration. linker?? @language
-    // | FN IDENTIFIER PARANTHESIS_OPEN argument_list PARANTHESIS_CLOSE FN_ARROW return_type SEMICOLON
+    // | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type SEMICOLON
     ;
 
 
@@ -145,7 +143,7 @@ evaluatable_expr
     | function_call
     | ternary
     | array_access
-    | PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE
+    | PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
     // operators
     | evaluatable_expr PLUS evaluatable_expr
     | evaluatable_expr MINUS evaluatable_expr
@@ -182,13 +180,13 @@ raw_int
 
 
 const_time_eval_ops
-    : DECLASSIFY PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE
-    | LEN PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE
-    | ROTR PARANTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARANTHESIS_CLOSE
-    | ROTL PARANTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARANTHESIS_CLOSE
-    | CT_MUL PARANTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARANTHESIS_CLOSE
-    | CT_DIV PARANTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARANTHESIS_CLOSE
-    | CT_REM PARANTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARANTHESIS_CLOSE
+    : DECLASSIFY PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
+    | LEN PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
+    | ROTR PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
+    | ROTL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
+    | CT_MUL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
+    | CT_DIV PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
+    | CT_REM PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
     // no zeroize, it doesn't return. it's in modify_statement
     ;
 
@@ -221,7 +219,7 @@ array_init_int_helper
 
 
 function_call
-    : IDENTIFIER PARANTHESIS_OPEN fn_call_list PARANTHESIS_CLOSE
+    : IDENTIFIER PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE
     ;
 
 
@@ -275,6 +273,7 @@ modifiability
 
 
 assign_statement
+    // @langauge is modifiability allowed here? if it is, change function argument signature
     : modifiability secrecy int_type IDENTIFIER ASSIGN evaluatable_expr
     | modifiability secrecy array_type_int IDENTIFIER
     | modifiability secrecy array_type_int IDENTIFIER ASSIGN array_init_int
@@ -284,13 +283,13 @@ assign_statement
 
 modify_statement
     : IDENTIFIER ASSIGN evaluatable_expr
-    | ZEROIZE PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE
+    | ZEROIZE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
     ;
 
 
 iteration_statement
-    : FOR PARANTHESIS_OPEN for_control PARANTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
-    | WHILE PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : FOR PARENTHESIS_OPEN for_control PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    | WHILE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
     ;
 
 
@@ -319,7 +318,7 @@ selection_statement
     ;
 
 compulsory_if
-    : IF PARANTHESIS_OPEN evaluatable_expr PARANTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : IF PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
     ;
 
 optional_else

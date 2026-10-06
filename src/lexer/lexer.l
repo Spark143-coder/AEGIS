@@ -9,7 +9,7 @@ auto logger = std::make_shared<spdlog::logger>("lexer", file_sink);
 #define YY_USER_ACTION \
     yylloc->step(); \
     yylloc->columns(yyleng); \
-    app_logger->info("[Lexer] Line {}:{}-{}: '{}'", \
+    logger->info("[Lexer] Line {}:{}-{}: '{}'", \
                   yylloc->begin.line, yylloc->begin.column, yylloc->end.column, YYText());
 %}
 
@@ -86,6 +86,13 @@ auto logger = std::make_shared<spdlog::logger>("lexer", file_sink);
 "="                             { return yy::parser::make_ASSIGN(*yyloc); }
 "->"                            { return yy::parser::make_FN_ARROW(*yyloc); }
 ","                             { return yy::parser::make_COMMA(*yyloc); }
+
+"("                             { return yy::parser::make_PARENTHESIS_OPEN(*yyloc); }
+")"                             { return yy::parser::make_PARENTHESIS_CLOSE(*yyloc); }
+"{"                             { return yy::parser::make_CURLY_BRACKET_OPEN(*yyloc); }
+"}"                             { return yy::parser::make_CURLY_BRACKET_CLOSE(*yyloc); }
+"["                             { return yy::parser::make_SQUARE_BRACKET_OPEN(*yyloc); }
+"]"                             { return yy::parser::make_SQUARE_BRACKET_CLOSE(*yyloc); }
 
 [a-zA-Z_][a-zA-Z0-9_]*          { return yy::parser::make_IDENTIFIER(YYText(), *yyloc); }
 [0-9]+                          { return yy::parser::make_INTEGER_STRING(YYText(), *yyloc); }
