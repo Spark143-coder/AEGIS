@@ -119,7 +119,7 @@ declarations
 
 
 global_const_declaration
-    : CONST secrecy global_declaration SEMICOLON
+    : assign_statement SEMICOLON
     ;
 
 
@@ -137,15 +137,15 @@ function_definition
     ;
 
 
-global_declaration
-    : int_type IDENTIFIER ASSIGN evaluatable_expr
-    | array_type_int IDENTIFIER // fixme: who's going to use an array of all 0s? @language
-    | array_type_int IDENTIFIER ASSIGN array_init_int
-    // fixme: assuming bools should also be assigned while initializing. @language
-    // | BOOL IDENTIFIER
-    | BOOL IDENTIFIER ASSIGN evaluatable_expr
-    // fixme: no bool arrays? :(    @language -> should change stuff in other places too if accepted
-    ;
+// global_declaration
+//     : int_type IDENTIFIER ASSIGN evaluatable_expr
+//     | array_type_int IDENTIFIER // fixme: who's going to use an array of all 0s? @language
+//     | array_type_int IDENTIFIER ASSIGN array_init_int
+//     // fixme: assuming bools should also be assigned while initializing. @language
+//     // | BOOL IDENTIFIER
+//     | BOOL IDENTIFIER ASSIGN evaluatable_expr
+//     // fixme: no bool arrays? :(    @language -> should change stuff in other places too if accepted
+//     ;
 
 
 int_type
@@ -352,6 +352,7 @@ optional_else
 
 return_statement
     : RETURN evaluatable_expr
+    | RETURN
     ;
 
 %%
