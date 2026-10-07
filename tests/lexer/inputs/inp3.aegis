@@ -1,0 +1,5 @@
+fn verify_token (pub u8 [16] input, sec u8 [16] secret) -> pub bool {
+    // Array equality evaluates branchlessly across all 16 bytes:
+    let sec bool matches = (input == secret);
+    return declassify (matches);
+}

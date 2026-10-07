@@ -1,0 +1,9 @@
+fn chacha_mix(sec u32 a, sec u32 b, sec bool bit) {
+    let sec u32 tmp = bit ? a : b;
+    a = a ^ tmp;
+    b = rotl(b ^ a, 16);
+    /*
+       End of mix step
+    */
+    return;
+}
