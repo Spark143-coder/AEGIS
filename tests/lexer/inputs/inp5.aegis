@@ -1,0 +1,11 @@
+fn verify_token(pub u8[16] input, sec u8[16] secret) -> pub bool {
+    let sec bool matches = (input == secret);
+    return declassify(matches);
+}
+
+fn main() {
+    let pub u8[16] input;
+    let sec u8[16] secret;
+
+    let pub bool valid = verify_token(input, secret);
+}
