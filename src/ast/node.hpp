@@ -56,6 +56,44 @@ enum class Mutability{
     MUT
 };
 
+//Binary Operators including arithmetic,logical, bitwise
+enum class Operator{
+    PLUS,
+    MINUS,
+    MUL,
+    DIV,
+    MODULO,
+    BIT_AND,
+    BIT_OR,
+    BIT_XOR,
+    BIT_SHIFT_LEFT,
+    BIT_SHIFT_RIGHT,
+    GREATER_THAN,
+    GREATER_THAN_EQUALS_TO,
+    LESS_THAN,
+    LESS_THAN_EQUALS_TO,
+    EQUALS_TO,
+    NOT_EQUALS_TO,
+    LOGICAL_AND,
+    LOGICAL_OR
+};
+
+//Unary operators
+enum class UnaryOperator{
+    LOGICAL_NOT,
+    BIT_NOT
+};
+
+//AEGIS specific operators
+enum class AEGISOperator{
+    DECLASSIFY,
+    LEN,
+    ROTL,
+    ROTR,
+    CT_MUL,
+    CT_DIV,
+    CT_REM
+};
 
 class SymbolNode : public Node{
 public:
@@ -72,6 +110,41 @@ private:
     std::size_t array_size_;    // 0 for variables. don't create 2 new classes for arrays and variables
 };
 
+//AST Nodes for specific blocks {}
+class BlockNode : public Node{
+public:
+    BlockNode();
 
+    std::string to_string(std::size_t indent) const override;
+
+private:
+    std::vector<Node*> BlockStatements_;
+};
+
+//AST Nodes for function
+class FunctionNode : public Node{
+public:
+    FunctionNode();
+
+    std::string to_string(std::size_t indent) const override;
+
+private:
+    std::string fn_identifier_;
+    std::vector<SymbolNode*> fn_arguments_;
+    SymbolNode* return_signature_;
+    BlockNode* fn_block_;
+};
+
+//AST node for variable declaration
+class VariableNode : public Node{
+public:
+    VariableNode();
+
+    std::string to_string(std::size_t indent) const override;
+
+private:
+    SymbolNode* variable_;
+    Node* init_exp_;
+};
 
 }
