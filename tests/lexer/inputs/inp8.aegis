@@ -1,0 +1,13 @@
+fn aes128_encrypt_block(sec u8 [16] plaintext, sec u8 [176] expanded_keys,sec u8 [16] ciphertext){
+    for (let pub u32 i=0; i<16; i=i+1) {
+        ciphertext[i] = plaintext[i];
+    }
+}
+
+fn main() {
+    let sec u8 [16] plaintext;
+    let sec u8 [176] round_keys;
+    
+    let sec u8[16] ciphertext;
+    aes128_encrypt_block(plaintext, round_keys, ciphertext);
+}
