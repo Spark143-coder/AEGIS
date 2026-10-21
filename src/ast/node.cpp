@@ -60,3 +60,93 @@ BooleanNode::BooleanNode(bool value):value_(value){}
 
 ArrayInitNode::ArrayInitNode(std::vector<Node*> InitValue):InitValue_(InitValue){}
 
+//Helper functions for enums to strings wrapped in anonymous namespace
+namespace{
+    std::string Secrecy_to_string(Secrecy secrecy){
+
+        switch(secrecy){
+            case Secrecy::SEC: return "sec";
+            case Secrecy::PUB: return "pub";
+            default : return "unknown";
+        }
+    }
+
+    std::string PrimitiveType_to_string(PrimitiveType primitiveType){
+
+        switch(primitiveType){
+            case PrimitiveType::BOOL: return "bool";
+            case PrimitiveType::U128: return "u128";
+            case PrimitiveType::U64: return "u64";
+            case PrimitiveType::U32: return "u32";
+            case PrimitiveType::U16: return "u16";
+            case PrimitiveType::U8: return "u8";
+            default : return "unknown";
+        }
+    }
+
+    std::string SymbolType_to_string(SymbolType symbolType){
+
+        switch(symbolType){
+            case SymbolType::ARRAY: return "array";
+            case SymbolType::VARIABLE: return "variable";
+            default : return "unknown";
+        }
+    }
+
+    std::string Mutability_to_string(Mutability mutability){
+
+        switch(mutability){
+            case Mutability::CONST: return "const";
+            case Mutability::MUT: return "mut";
+            default : return "unknown";
+        }
+    }
+
+    std::string Operator_to_string(Operator operator_){
+
+        switch(operator_){
+            case Operator::PLUS: return "+";
+            case Operator::MINUS: return "-";
+            case Operator::MUL: return "*";
+            case Operator::DIV: return "/";
+            case Operator::MODULO: return "%";
+            case Operator::BIT_AND: return "&";
+            case Operator::BIT_OR: return "|";
+            case Operator::BIT_XOR: return "^";
+            case Operator::BIT_SHIFT_LEFT: return "<<";
+            case Operator::BIT_SHIFT_RIGHT: return ">>";
+            case Operator::GREATER_THAN: return ">";
+            case Operator::GREATER_THAN_EQUALS_TO: return ">=";
+            case Operator::LESS_THAN: return "<";
+            case Operator::LESS_THAN_EQUALS_TO: return "<=";
+            case Operator::EQUALS_TO: return "==";
+            case Operator::NOT_EQUALS_TO: return "!=";
+            case Operator::LOGICAL_AND: return "&&";
+            case Operator::LOGICAL_OR: return "||";
+            default : return "unknown";
+        }
+    }
+
+    std::string UnaryOperator_to_string(UnaryOperator unaryOperator){
+
+        switch(unaryOperator){
+            case UnaryOperator::BIT_NOT: return "~";
+            case UnaryOperator::LOGICAL_NOT: return "!";
+            default : return "unknown";
+        }
+    }
+
+    std::string AEGISOperator_to_string(AEGISOperator AEGISoperator){
+
+        switch(AEGISoperator){
+            case AEGISOperator::CT_DIV: return "ct_div";
+            case AEGISOperator::CT_MUL: return "ct_mul";
+            case AEGISOperator::CT_REM: return "ct_rem";
+            case AEGISOperator::DECLASSIFY: return "declassify";
+            case AEGISOperator::LEN: return "len";
+            case AEGISOperator::ROTL: return "rotl";
+            case AEGISOperator::ROTR: return "rotr";
+            default : return "unknown";
+        }
+    }
+}
