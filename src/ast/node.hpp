@@ -10,7 +10,7 @@ namespace ast{
 // different node types in a vector<Node*> (for a code block -> vector of statements)
 class Node{
 public:
-    virtual ~Node() = default;
+    virtual ~Node() noexcept = default;
 
 
     virtual std::string to_string(std::size_t indent = 0) const = 0;
@@ -22,10 +22,11 @@ protected:
 
 class ProgramNode : public Node{
 public:
+    ProgramNode(std::vector<Node*> declarations);
     std::string to_string(std::size_t indent = 0) const override;
 
 private:
-    std::vector<Node*> declarations;
+    std::vector<Node*> declarations_;
 };
 
 
@@ -97,8 +98,7 @@ enum class AEGISOperator{
 
 class SymbolNode : public Node{
 public:
-    SymbolNode();
-
+    SymbolNode(Mutability mutability,Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size);
     std::string to_string(std::size_t indent) const override;
 
 private:
@@ -113,7 +113,7 @@ private:
 //AST Nodes for specific blocks {}
 class BlockNode : public Node{
 public:
-    BlockNode();
+    BlockNode(std::vector<Node*> BlockStatements);
 
     std::string to_string(std::size_t indent) const override;
 
@@ -124,7 +124,7 @@ private:
 //AST Nodes for function
 class FunctionNode : public Node{
 public:
-    FunctionNode();
+    FunctionNode(std::string fn_identifier,std::vector<SymbolNode*> fn_arguments,SymbolNode* return_signature,BlockNode* fn_block);
 
     std::string to_string(std::size_t indent) const override;
 
@@ -138,7 +138,7 @@ private:
 //AST node for variable declaration
 class VariableNode : public Node{
 public:
-    VariableNode();
+    VariableNode(SymbolNode* variable,Node* init_exp);
 
     std::string to_string(std::size_t indent) const override;
 
@@ -150,7 +150,7 @@ private:
 //AST node for Assignments
 class AssignmentNode : public Node{
 public:
-    AssignmentNode();
+    AssignmentNode(Node* target,Node* expression);
 
     std::string to_string(std::size_t indent) const override;
 
@@ -162,22 +162,20 @@ private:
 //AST node for if/else
 class IfNode : public Node{
 public:
-    IfNode();
+    IfNode(Node* condExp,BlockNode* IfBody,BlockNode* ElseBody);
 
     std::string to_string(std::size_t indent) const override;
 
 private:
     Node* condExp_;
     BlockNode* IfBody_;
-
     BlockNode* ElseBody_;
-
 };
 
 //AST node for for loop
 class ForLoopNode : public Node{
 public:
-    ForLoopNode();
+    ForLoopNode(Node* InitStatement,Node* CondExpression,Node* UpdateStatement,BlockNode* Body);
 
     std::string to_string(std::size_t indent) const override;
 
@@ -192,7 +190,7 @@ private:
 //AST node for while loop
 class WhileLoopNode : public Node{
 public:
-    WhileLoopNode();
+    WhileLoopNode(Node* CondExpression,BlockNode* Body);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -203,7 +201,7 @@ private:
 //AST node for returning statement of function
 class ReturnNode : public Node{
 public:
-    ReturnNode();
+    ReturnNode(Node* ReturnExp);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -213,7 +211,7 @@ private:
 //AST node for zeroize
 class ZeroizeNode : public Node{
 public:
-    ZeroizeNode();
+    ZeroizeNode(Node* Target);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -222,7 +220,7 @@ private:
 
 class BinaryOperationNode : public Node{
 public:
-    BinaryOperationNode();
+    BinaryOperationNode(Node* LeftExp,Operator BinOp,Node* RightExp);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -233,7 +231,7 @@ private:
 
 class UnaryOperationNode : public Node{
 public:
-    UnaryOperationNode();
+    UnaryOperationNode(UnaryOperator UnOp,Node* TargetExp);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -243,7 +241,7 @@ private:
 
 class TernaryNode : public Node{
 public:
-    TernaryNode();
+    TernaryNode(Node* CondExpression,Node* TruePath,Node* FalsePath);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -254,7 +252,7 @@ private:
 
 class TypeCastNode : public Node{
 public:
-    TypeCastNode();
+    TypeCastNode(Node* Expression,PrimitiveType Type);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -264,7 +262,7 @@ private:
 
 class FunctionCallNode : public Node{
 public:
-    FunctionCallNode();
+    FunctionCallNode(std::string FnName,std::vector<Node*> Arguments);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -274,7 +272,7 @@ private:
 
 class AEGISNode : public Node{
 public:
-    AEGISNode();
+    AEGISNode(AEGISOperator Op,std::vector<Node*> Arguments);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -284,7 +282,7 @@ private:
 
 class ArrayAccessNode : public Node{
 public:
-    ArrayAccessNode();
+    ArrayAccessNode(std::string Identifier,Node* Index);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -294,7 +292,7 @@ private:
 
 class IdentifierNode : public Node{
 public:
-    IdentifierNode();
+    IdentifierNode(std::string Identifier);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -303,7 +301,7 @@ private:
 
 class IntegerNode : public Node{
 public:
-    IntegerNode();
+    IntegerNode(std::string RawValue);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -312,7 +310,7 @@ private:
 
 class BooleanNode : public Node{
 public:
-    BooleanNode();
+    BooleanNode(bool value);
 
     std::string to_string(std::size_t indent) const override;
 private:
@@ -321,7 +319,7 @@ private:
 
 class ArrayInitNode : public Node{
 public:
-    ArrayInitNode();
+    ArrayInitNode(std::vector<Node*> InitValue);
 
     std::string to_string(std::size_t indent) const override;
 
