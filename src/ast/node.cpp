@@ -1,5 +1,6 @@
 #include "ast/node.hpp"
 #include <iostream>
+#include<cstring>
 
 
 using namespace ast;
@@ -149,4 +150,240 @@ namespace{
             default : return "unknown";
         }
     }
+}
+
+// to_string function definitions for printing node
+std::string ProgramNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "ProgramNode:\n";
+    for(Node* decl : declarations_){
+        if(decl)nodeInfo += decl->to_string(indent + 1);
+    }
+    return nodeInfo;
+}
+
+std::string IntegerNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Integer Node: "+RawValue_+"\n";
+    return nodeInfo;
+}
+
+std::string BooleanNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    std::string boolValue =((value_)? "true" : "false");
+    nodeInfo += "Boolean Node: "+ boolValue + "\n";
+    return nodeInfo;
+}
+
+std::string IdentifierNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Identifier Node: "+Identifier_+"\n";
+    return nodeInfo;
+}
+
+std::string ArrayInitNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "ArrayInit Node: \n";
+    for(auto initValue:InitValue_){
+        if(initValue)nodeInfo+= initValue->to_string(indent+1);
+    }
+    return nodeInfo;
+}
+
+std::string SymbolNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Symbol Node: " + Mutability_to_string(mutability_)+ " " + Secrecy_to_string(secrecy_)+ " " + PrimitiveType_to_string(primitive_type_);
+    if(symbol_type_ == SymbolType::ARRAY){
+        nodeInfo += "[" + std::to_string(array_size_)+ "]";
+    }
+    if(!identifier_.empty()){
+        nodeInfo += " " + identifier_;
+    }
+    nodeInfo += "\n";
+    return nodeInfo;
+}
+
+std::string BlockNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Block Node:\n";
+    for(Node* stmt : BlockStatements_){
+        if(stmt)nodeInfo += stmt->to_string(indent + 1);
+    }
+    return nodeInfo;
+}
+
+std::string FunctionNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Function Node: " + fn_identifier_ + "\n";
+    if(!fn_arguments_.empty()){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Arguments:\n";
+        for(SymbolNode* arg : fn_arguments_){
+            if(arg)nodeInfo += arg->to_string(indent + 2);
+        }
+    }
+    if(return_signature_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Return Type:\n";
+        nodeInfo += return_signature_->to_string(indent + 2);
+    }
+    if(fn_block_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Body:\n";
+        nodeInfo += fn_block_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string VariableNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Variable Declaration:\n";
+    if(variable_)nodeInfo += variable_->to_string(indent + 1);
+    
+    if(init_exp_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Initialized with:\n";
+        nodeInfo += init_exp_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string AssignmentNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Assignment Node:\n";
+    if(target_)nodeInfo += target_->to_string(indent + 1);
+    if(expression_)nodeInfo += expression_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string IfNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "If Node:\n";
+    if(condExp_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Condition:\n";
+        nodeInfo += condExp_->to_string(indent + 2);
+    }
+    if(IfBody_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "If Path:\n";
+        nodeInfo += IfBody_->to_string(indent + 2);
+    }
+    if(ElseBody_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Else Path:\n";
+        nodeInfo += ElseBody_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string ForLoopNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "For Loop Node:\n";
+    if(InitStatement_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Init:\n";
+        nodeInfo += InitStatement_->to_string(indent + 2);
+    }
+    if(CondExpression_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Condition:\n";
+        nodeInfo += CondExpression_->to_string(indent + 2);
+    }
+    if(UpdateStatement_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Update:\n";
+        nodeInfo += UpdateStatement_->to_string(indent + 2);
+    }
+    if(Body_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Body:\n";
+        nodeInfo += Body_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string WhileLoopNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "While Loop Node:\n";
+    if(CondExpression_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Condition:\n";
+        nodeInfo += CondExpression_->to_string(indent + 2);
+    }
+    if(Body_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Body:\n";
+        nodeInfo += Body_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string ReturnNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Return Node:\n";
+    if(ReturnExp_)nodeInfo += ReturnExp_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string ZeroizeNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Zeroize Node:\n";
+    if(Target_)nodeInfo += Target_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string BinaryOperationNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Binary Operation Node: " + Operator_to_string(BinOp_)+ "\n";
+    if(LeftExp_)nodeInfo += LeftExp_->to_string(indent + 1);
+    if(RightExp_)nodeInfo += RightExp_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string UnaryOperationNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Unary Operation Node: " + UnaryOperator_to_string(UnOp_)+ "\n";
+    if(TargetExp_)nodeInfo += TargetExp_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string TernaryNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Ternary Node:\n";
+    if(CondExpression_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Condition:\n";
+        nodeInfo += CondExpression_->to_string(indent + 2);
+    }
+    if(TruePath_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "True Path:\n";
+        nodeInfo += TruePath_->to_string(indent + 2);
+    }
+    if(FalsePath_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "False Path:\n";
+        nodeInfo += FalsePath_->to_string(indent + 2);
+    }
+    return nodeInfo;
+}
+
+std::string TypeCastNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "TypeCast Node: as " + PrimitiveType_to_string(Type_)+ "\n";
+    if(Expression_)nodeInfo += Expression_->to_string(indent + 1);
+    return nodeInfo;
+}
+
+std::string FunctionCallNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "FunctionCall Node: " + FnName_ + "\n";
+    for(Node* arg : Arguments_){
+        if(arg)nodeInfo += arg->to_string(indent + 1);
+    }
+    return nodeInfo;
+}
+
+std::string AEGISNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "AEGIS Intrinsic: " + AEGISOperator_to_string(Op_)+ "\n";
+    for(Node* arg : Arguments_){
+        if(arg)nodeInfo += arg->to_string(indent + 1);
+    }
+    return nodeInfo;
+}
+
+std::string ArrayAccessNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Array Access Node: " + Identifier_ + "\n";
+    if(Index_){
+        nodeInfo += to_string_make_indent(indent + 1)+ "Index Expression:\n";
+        nodeInfo += Index_->to_string(indent + 2);
+    }
+    return nodeInfo;
 }
