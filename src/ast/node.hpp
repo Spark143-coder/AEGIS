@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+namespace semantic { class SemanticAnalyzer; }
 
 namespace ast{
 // abstract class (purely virtual, all other nodes should inherit from here)
@@ -21,6 +22,7 @@ protected:
 
 
 class ProgramNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ProgramNode(std::vector<Node*> declarations);
     ~ProgramNode() override;
@@ -98,6 +100,7 @@ enum class AEGISOperator{
 };
 
 class SymbolNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     SymbolNode(Mutability mutability,Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size);
     std::string to_string(std::size_t indent) const override;
@@ -137,6 +140,7 @@ private:
 
 //AST Nodes for specific blocks {}
 class BlockNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     BlockNode(std::vector<Node*> BlockStatements);
     ~BlockNode() override;
@@ -149,6 +153,7 @@ private:
 
 //AST Nodes for function
 class FunctionNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     FunctionNode(std::string fn_identifier,std::vector<ArgumentNode*> fn_arguments,ReturnTypeNode* return_signature,BlockNode* fn_block);
     ~FunctionNode() override;
@@ -164,6 +169,7 @@ private:
 
 //AST node for variable declaration
 class VariableNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     VariableNode(SymbolNode* variable,Node* init_exp);
     ~VariableNode() override;
@@ -177,6 +183,7 @@ private:
 
 //AST node for Assignments
 class AssignmentNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     AssignmentNode(Node* target,Node* expression);
     ~AssignmentNode() override;
@@ -190,6 +197,7 @@ private:
 
 //AST node for if/else
 class IfNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     IfNode(Node* condExp,BlockNode* IfBody,BlockNode* ElseBody);
     ~IfNode() override;
@@ -204,6 +212,7 @@ private:
 
 //AST node for for loop
 class ForLoopNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ForLoopNode(Node* InitStatement,Node* CondExpression,Node* UpdateStatement,BlockNode* Body);
     ~ForLoopNode() override;
@@ -220,6 +229,7 @@ private:
 
 //AST node for while loop
 class WhileLoopNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     WhileLoopNode(Node* CondExpression,BlockNode* Body);
     ~WhileLoopNode() override;
@@ -232,6 +242,7 @@ private:
 
 //AST node for returning statement of function
 class ReturnNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ReturnNode(Node* ReturnExp);
     ~ReturnNode() override;
@@ -243,6 +254,7 @@ private:
 
 //AST node for zeroize
 class ZeroizeNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ZeroizeNode(Node* Target);
     ~ZeroizeNode() override;
@@ -253,6 +265,7 @@ private:
 };
 
 class BinaryOperationNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     BinaryOperationNode(Node* LeftExp,Operator BinOp,Node* RightExp);
     ~BinaryOperationNode() override;
@@ -265,6 +278,7 @@ private:
 };
 
 class UnaryOperationNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     UnaryOperationNode(UnaryOperator UnOp,Node* TargetExp);
     ~UnaryOperationNode() override;
@@ -276,6 +290,7 @@ private:
 };
 
 class TernaryNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     TernaryNode(Node* CondExpression,Node* TruePath,Node* FalsePath);
     ~TernaryNode() override;
@@ -288,6 +303,7 @@ private:
 };
 
 class TypeCastNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     TypeCastNode(Node* Expression,PrimitiveType Type);
     ~TypeCastNode() override;
@@ -299,6 +315,7 @@ private:
 };
 
 class FunctionCallNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     FunctionCallNode(std::string FnName,std::vector<Node*> Arguments);
     ~FunctionCallNode() override;
@@ -310,6 +327,7 @@ private:
 };
 
 class AEGISNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     AEGISNode(AEGISOperator Op,std::vector<Node*> Arguments);
     ~AEGISNode() override;
@@ -321,6 +339,7 @@ private:
 };
 
 class ArrayAccessNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ArrayAccessNode(std::string Identifier,Node* Index);
     ~ArrayAccessNode() override;
@@ -332,6 +351,7 @@ private:
 };
 
 class IdentifierNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     IdentifierNode(std::string Identifier);
 
@@ -341,6 +361,7 @@ private:
 };
 
 class IntegerNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     IntegerNode(std::string RawValue);
 
@@ -352,6 +373,7 @@ private:
 };
 
 class BooleanNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     BooleanNode(bool value);
 
@@ -361,6 +383,7 @@ private:
 };
 
 class ArrayInitNode : public Node{
+    friend class semantic::SemanticAnalyzer;
 public:
     ArrayInitNode(std::vector<Node*> InitValue);
     ~ArrayInitNode() override;
