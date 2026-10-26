@@ -1,6 +1,7 @@
 #include "ast/node.hpp"
 #include <iostream>
 #include<cstring>
+#include <utility>
 
 
 using namespace ast;
@@ -11,15 +12,15 @@ std::string Node::to_string_make_indent(const std::size_t indent){
 }
 
 // Parameterized constructors definition
-ProgramNode::ProgramNode(std::vector<Node*> declarations):declarations_(declarations){}
+ProgramNode::ProgramNode(std::vector<Node*> declarations): declarations_(std::move(declarations)){}
 
 SymbolNode::SymbolNode(Mutability mutability,Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size)
     :mutability_(mutability),secrecy_(secrecy),primitive_type_(primitive_type),symbol_type_(symbol_type),identifier_(identifier),array_size_(array_size){}
 
-BlockNode::BlockNode(std::vector<Node*> BlockStatements):BlockStatements_(BlockStatements){}
+BlockNode::BlockNode(std::vector<Node*> BlockStatements):BlockStatements_(std::move(BlockStatements)){}
 
-FunctionNode::FunctionNode(std::string fn_identifier,std::vector<SymbolNode*> fn_arguments,SymbolNode* return_signature,BlockNode* fn_block)
-    :fn_identifier_(fn_identifier),fn_arguments_(fn_arguments),return_signature_(return_signature),fn_block_(fn_block){}
+FunctionNode::FunctionNode(std::string fn_identifier, std::vector<SymbolNode*> fn_arguments, SymbolNode* return_signature, BlockNode* fn_block)
+    :fn_identifier_(std::move(fn_identifier)), fn_arguments_(std::move(fn_arguments)), return_signature_(return_signature), fn_block_(fn_block){}
 
 VariableNode::VariableNode(SymbolNode* variable,Node* init_exp):variable_(variable),init_exp_(init_exp){}
 
@@ -47,9 +48,9 @@ TernaryNode::TernaryNode(Node* CondExpression,Node* TruePath,Node* FalsePath)
 
 TypeCastNode::TypeCastNode(Node* Expression,PrimitiveType Type):Expression_(Expression),Type_(Type){}
 
-FunctionCallNode::FunctionCallNode(std::string FnName,std::vector<Node*> Arguments):FnName_(FnName),Arguments_(Arguments){}
+FunctionCallNode::FunctionCallNode(std::string FnName,std::vector<Node*> Arguments):FnName_(std::move(FnName)),Arguments_(std::move(Arguments)){}
 
-AEGISNode::AEGISNode(AEGISOperator Op,std::vector<Node*> Arguments):Op_(Op),Arguments_(Arguments){}
+AEGISNode::AEGISNode(AEGISOperator Op,std::vector<Node*> Arguments):Op_(Op),Arguments_(std::move(Arguments)){}
 
 ArrayAccessNode::ArrayAccessNode(std::string Identifier,Node* Index):Identifier_(Identifier),Index_(Index){}
 
@@ -59,7 +60,76 @@ IntegerNode::IntegerNode(std::string RawValue):RawValue_(RawValue){}
 
 BooleanNode::BooleanNode(bool value):value_(value){}
 
-ArrayInitNode::ArrayInitNode(std::vector<Node*> InitValue):InitValue_(InitValue){}
+ArrayInitNode::ArrayInitNode(std::vector<Node*> InitValue):InitValue_(std::move(InitValue)){}
+
+// Destructor definitions
+ProgramNode::~ProgramNode() {
+    for (Node* decl : declarations_) delete decl;
+}
+BlockNode::~BlockNode() {
+    for (Node* stmt : BlockStatements_) delete stmt;
+}
+FunctionNode::~FunctionNode() {
+    for (SymbolNode* arg : fn_arguments_) delete arg;
+    delete return_signature_;
+    delete fn_block_;
+}
+VariableNode::~VariableNode() {
+    delete variable_;
+    delete init_exp_;
+}
+AssignmentNode::~AssignmentNode() {
+    delete target_;
+    delete expression_;
+}
+IfNode::~IfNode() {
+    delete condExp_;
+    delete IfBody_;
+    delete ElseBody_;
+}
+ForLoopNode::~ForLoopNode() {
+    delete InitStatement_;
+    delete CondExpression_;
+    delete UpdateStatement_;
+    delete Body_;
+}
+WhileLoopNode::~WhileLoopNode() {
+    delete CondExpression_;
+    delete Body_;
+}
+ReturnNode::~ReturnNode() {
+    delete ReturnExp_;
+}
+ZeroizeNode::~ZeroizeNode() {
+    delete Target_;
+}
+BinaryOperationNode::~BinaryOperationNode() {
+    delete LeftExp_;
+    delete RightExp_;
+}
+UnaryOperationNode::~UnaryOperationNode() {
+    delete TargetExp_;
+}
+TernaryNode::~TernaryNode() {
+    delete CondExpression_;
+    delete TruePath_;
+    delete FalsePath_;
+}
+TypeCastNode::~TypeCastNode() {
+    delete Expression_;
+}
+FunctionCallNode::~FunctionCallNode() {
+    for (Node* arg : Arguments_) delete arg;
+}
+AEGISNode::~AEGISNode() {
+    for (Node* arg : Arguments_) delete arg;
+}
+ArrayAccessNode::~ArrayAccessNode() {
+    delete Index_;
+}
+ArrayInitNode::~ArrayInitNode() {
+    for (Node* val : InitValue_) delete val;
+}
 
 //Helper functions for enums to strings wrapped in anonymous namespace
 namespace{
