@@ -115,6 +115,7 @@ private:
 };
 
 class ArgumentNode : public Node {
+    friend class semantic::SemanticAnalyzer;
 public:
     ArgumentNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::string identifier, std::size_t array_size, bool is_const_ref);
     std::string to_string(std::size_t indent) const override;
@@ -128,6 +129,7 @@ private:
 };
 
 class ReturnTypeNode : public Node {
+    friend class semantic::SemanticAnalyzer;
 public:
     ReturnTypeNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::size_t array_size);
     std::string to_string(std::size_t indent) const override;
