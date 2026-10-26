@@ -3,37 +3,63 @@
 #include "parser.tab.hpp"
 #include <spdlog/spdlog.h>
 #include "ast/node.hpp"
+#include "semantic/semantic_analyzer.hpp"
 
 extern FILE* yyin;
-extern void yyrestart(FILE* input_file); // Flex's built-in reset function
+extern void yyrestart(FILE* input_file);
 
 ast::ProgramNode* global_ast_root = nullptr;
-int main(int argc,char** argv){
-    if(argc > 1){
-        FILE* file = std::fopen(argv[1],"r");
-        if(!file){
-            std::cerr <<"Error: Could not open input file: " <<argv[1] <<std::endl;
+
+int main(int argc, char** argv){
+    if (argc > 1){
+        FILE* file = std::fopen(argv[1], "r");
+
+        if (!file){
+            std::cerr << "Error: Could not open input file: " << argv[1] << std::endl;
             return 1;
         }
-        std::cout<<"[DEBUG] Successfully opened: " <<argv[1] <<std::endl;
-        
+
+        std::cout << "[DEBUG] Successfully opened: " << argv[1] << std::endl;
+
         yyin = file;
-        yyrestart(file); // FORCE Flex to read from this file instead of stdin
+        yyrestart(file);
     }
     else{
-        std::cout<<"Reading from standard input(stdin)..." <<std::endl;
+        std::cout << "Reading from standard input(stdin)..." << std::endl;
     }
+
     yy::location loc;
     yy::parser parser(&loc);
+
     int parse_result = parser.parse();
 
-    std::cout<<"[DEBUG] Parsing finished with code: " <<parse_result <<std::endl;
+    std::cout << "[DEBUG] Parsing finished with code: " << parse_result << std::endl;
     spdlog::shutdown();
 
-    if(argc > 1 && yyin){
+    if (argc > 1 && yyin){
         std::fclose(yyin);
     }
 
-    if(global_ast_root){std::cout << global_ast_root->to_string(0);delete global_ast_root;}
+    if (parse_result == 0 && global_ast_root){
+        semantic::SemanticAnalyzer analyzer;
+        bool semantic_ok = analyzer.analyze(global_ast_root);
+
+        if (!semantic_ok){
+            for (const auto& error : analyzer.errors()){
+                std::cerr << "Semantic error: " << error << std::endl;
+            }
+
+            parse_result = 1;
+        }
+        else{
+            std::cout << "Semantic analysis passed." << std::endl;
+        }
+    }
+
+    if (global_ast_root){
+        std::cout << global_ast_root->to_string(0);
+        delete global_ast_root;
+    }
+
     return parse_result;
 }
