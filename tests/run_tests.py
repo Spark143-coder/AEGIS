@@ -54,11 +54,17 @@ def run():
             os.remove(log_file_path)
 
         # 2. Run Compiler
-        process = subprocess.run([AEGIS_BIN,input_path],cwd=PROJECT_ROOT,capture_output=True)
+        process = subprocess.run([AEGIS_BIN,input_path],cwd=PROJECT_ROOT,capture_output=True,text=True)
         
         if process.returncode != 0:
-            print(f"PARSE FAILED: {filename}")
-            print(f"Error Output: {process.stdout.strip()} {process.stderr.strip()}\n")
+            print(f"FAILED (Exit code {process.returncode}): {filename}")
+            if process.stdout.strip():
+                print("--- STDOUT ---")
+                print(process.stdout.strip())
+            if process.stderr.strip():
+                print("--- STDERR ---")
+                print(process.stderr.strip())
+            print()
 
         if not os.path.exists(log_file_path):
             print(f"FAIL: {filename} — lexer.log was not generated.")
