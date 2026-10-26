@@ -17,9 +17,15 @@ ProgramNode::ProgramNode(std::vector<Node*> declarations): declarations_(std::mo
 SymbolNode::SymbolNode(Mutability mutability,Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size)
     :mutability_(mutability),secrecy_(secrecy),primitive_type_(primitive_type),symbol_type_(symbol_type),identifier_(identifier),array_size_(array_size){}
 
+ArgumentNode::ArgumentNode(Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size,bool is_const_ref)
+    :secrecy_(secrecy),primitive_type_(primitive_type),symbol_type_(symbol_type),identifier_(identifier),array_size_(array_size),is_const_ref_(is_const_ref){}
+
+ReturnTypeNode::ReturnTypeNode(Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::size_t array_size)
+    :secrecy_(secrecy),primitive_type_(primitive_type),symbol_type_(symbol_type),array_size_(array_size){}
+
 BlockNode::BlockNode(std::vector<Node*> BlockStatements):BlockStatements_(std::move(BlockStatements)){}
 
-FunctionNode::FunctionNode(std::string fn_identifier, std::vector<SymbolNode*> fn_arguments, SymbolNode* return_signature, BlockNode* fn_block)
+FunctionNode::FunctionNode(std::string fn_identifier,std::vector<ArgumentNode*> fn_arguments,ReturnTypeNode* return_signature,BlockNode* fn_block)
     :fn_identifier_(std::move(fn_identifier)), fn_arguments_(std::move(fn_arguments)), return_signature_(return_signature), fn_block_(fn_block){}
 
 VariableNode::VariableNode(SymbolNode* variable,Node* init_exp):variable_(variable),init_exp_(init_exp){}
@@ -70,7 +76,7 @@ BlockNode::~BlockNode() {
     for (Node* stmt : BlockStatements_) delete stmt;
 }
 FunctionNode::~FunctionNode() {
-    for (SymbolNode* arg : fn_arguments_) delete arg;
+    for (ArgumentNode* arg : fn_arguments_) delete arg;
     delete return_signature_;
     delete fn_block_;
 }
@@ -273,6 +279,25 @@ std::string SymbolNode::to_string(std::size_t indent) const {
     return nodeInfo;
 }
 
+std::string ArgumentNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Argument: ";
+    if(symbol_type_ == SymbolType::ARRAY && is_const_ref_)nodeInfo += "const ";
+    nodeInfo += Secrecy_to_string(secrecy_) + " " + PrimitiveType_to_string(primitive_type_);
+    
+    if(symbol_type_ == SymbolType::ARRAY) nodeInfo += "[" + std::to_string(array_size_) + "]";
+    nodeInfo += " " + identifier_ + "\n";
+    return nodeInfo;
+}
+
+std::string ReturnTypeNode::to_string(std::size_t indent) const {
+    std::string nodeInfo = to_string_make_indent(indent);
+    nodeInfo += "Return Type: " + Secrecy_to_string(secrecy_) + " " + PrimitiveType_to_string(primitive_type_);
+    if(symbol_type_ == SymbolType::ARRAY) nodeInfo += "[" + std::to_string(array_size_) + "]";
+    nodeInfo += "\n";
+    return nodeInfo;
+}
+
 std::string BlockNode::to_string(std::size_t indent) const {
     std::string nodeInfo = to_string_make_indent(indent);
     nodeInfo += "Block Node:\n";
@@ -287,7 +312,7 @@ std::string FunctionNode::to_string(std::size_t indent) const {
     nodeInfo += "Function Node: " + fn_identifier_ + "\n";
     if(!fn_arguments_.empty()){
         nodeInfo += to_string_make_indent(indent + 1)+ "Arguments:\n";
-        for(SymbolNode* arg : fn_arguments_){
+        for(ArgumentNode* arg : fn_arguments_){
             if(arg)nodeInfo += arg->to_string(indent + 2);
         }
     }

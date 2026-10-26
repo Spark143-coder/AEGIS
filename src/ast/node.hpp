@@ -111,6 +111,30 @@ private:
     std::size_t array_size_;    // 0 for variables. don't create 2 new classes for arrays and variables
 };
 
+class ArgumentNode : public Node {
+public:
+    ArgumentNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::string identifier, std::size_t array_size, bool is_const_ref);
+    std::string to_string(std::size_t indent) const override;
+private:
+    Secrecy secrecy_;
+    PrimitiveType primitive_type_;
+    SymbolType symbol_type_;
+    std::string identifier_;
+    std::size_t array_size_;
+    bool is_const_ref_;
+};
+
+class ReturnTypeNode : public Node {
+public:
+    ReturnTypeNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::size_t array_size);
+    std::string to_string(std::size_t indent) const override;
+private:
+    Secrecy secrecy_;
+    PrimitiveType primitive_type_;
+    SymbolType symbol_type_;
+    std::size_t array_size_;
+};
+
 //AST Nodes for specific blocks {}
 class BlockNode : public Node{
 public:
@@ -126,15 +150,15 @@ private:
 //AST Nodes for function
 class FunctionNode : public Node{
 public:
-    FunctionNode(std::string fn_identifier,std::vector<SymbolNode*> fn_arguments,SymbolNode* return_signature,BlockNode* fn_block);
+    FunctionNode(std::string fn_identifier,std::vector<ArgumentNode*> fn_arguments,ReturnTypeNode* return_signature,BlockNode* fn_block);
     ~FunctionNode() override;
 
     std::string to_string(std::size_t indent) const override;
 
 private:
     std::string fn_identifier_;
-    std::vector<SymbolNode*> fn_arguments_;
-    SymbolNode* return_signature_;
+    std::vector<ArgumentNode*> fn_arguments_;
+    ReturnTypeNode* return_signature_;
     BlockNode* fn_block_;
 };
 
@@ -321,6 +345,8 @@ public:
     IntegerNode(std::string RawValue);
 
     std::string to_string(std::size_t indent) const override;
+
+    std::string get_value() const {return RawValue_;}
 private:
     std::string RawValue_;
 };

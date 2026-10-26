@@ -11,6 +11,17 @@
 %code requires {
     #include <string>
     #include <iostream>
+    #include "ast/node.hpp"
+
+    // Helper struct for array declarations
+    struct ArrayTypeData {
+        ast::PrimitiveType type;
+        std::size_t size;
+    };
+
+    // global variable to hold the final tree
+    // TODO : set the variable to nullptr in main.cpp
+    extern ast::ProgramNode* global_ast_root;
 }
 
 %code {
@@ -64,6 +75,27 @@
 %token <std::string> HEX_STRING
 %token <std::string> IDENTIFIER
 
+// AST Node Types
+%type <ast::Node*> evaluatable_expr
+%type <ast::Node*> raw_int
+%type <ast::PrimitiveType> int_type
+%type <ast::Node*> ternary array_access const_time_eval_ops function_call
+%type <std::vector<ast::Node*>> fn_call_list
+%type <ast::Node*> statement assign_statement modify_statement return_statement iteration_statement selection_statement
+%type <std::vector<ast::Node*>> statement_list
+%type <ast::BlockNode*> optional_else
+%type <ast::Mutability> modifiability
+%type <ast::Secrecy> secrecy
+%type <ast::Node*>  for_assign_statement for_evaluatable_expr for_modify_statement
+%type <std::vector<ast::ArgumentNode*>> argument_list
+%type <ast::ArgumentNode*> argument_declaration
+%type <ast::ReturnTypeNode*> return_type
+%type <ArrayTypeData> array_type_int
+%type <ast::Node*> array_init_int
+%type <std::vector<ast::Node*>> array_init_int_helper
+%type <ast::Node*> declarations global_const_declaration function_definition
+%type <std::vector<ast::Node*>> declarations_list
+
 
 
 // PRECEDENCE:
@@ -107,31 +139,49 @@
 %%
 
 program
-    : declarations
-    | program declarations
+    : declarations_list {global_ast_root = new ast::ProgramNode($1);}
+    ;
+    // | program declarations  {
+    //     $$ = $1;
+    //     $$.push_back($2);
+        
+    //     // Overwrite the root with the latest vector
+    //     delete global_ast_root;
+    //     global_ast_root = new ast::ProgramNode($$);
+    // }
+    // ;
+
+declarations_list
+    : declarations {$$ = std::vector<ast::Node*>{$1};}
+    | declarations_list declarations {$$ = $1;$$.push_back($2);}
     ;
 
-
 declarations
-    : global_const_declaration
-    | function_definition
+    : global_const_declaration  {$$ = $1;}
+    | function_definition   {$$ = $1;}
     ;
 
 
 global_const_declaration
-    : assign_statement SEMICOLON
+    : assign_statement SEMICOLON    {$$ = $1;}
     ;
 
 
 secrecy
-    : SEC
-    | PUB
+    : SEC   {$$ = ast::Secrecy::SEC;}
+    | PUB   {$$ = ast::Secrecy::PUB;}
     ;
 
 
 function_definition
-    : FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
-    | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE {
+        ast::BlockNode* body = new ast::BlockNode($9);
+        $$ = new ast::FunctionNode($2,$4,$7,body);
+    }
+    | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE{
+        ast::BlockNode* body = new ast::BlockNode($7);
+        $$ = new ast::FunctionNode($2,$4,nullptr,body);
+    }
     // fixeme: do we allow this? function declaration. linker?? @language
     // | FN IDENTIFIER PARENTHESIS_OPEN argument_list PARENTHESIS_CLOSE FN_ARROW return_type SEMICOLON
     ;
@@ -149,210 +199,238 @@ function_definition
 
 
 int_type
-    : U8
-    | U16
-    | U32
-    | U64
-    | U128
+    : U8    {$$ = ast::PrimitiveType::U8;}
+    | U16   {$$ = ast::PrimitiveType::U16;}
+    | U32   {$$ = ast::PrimitiveType::U32;}
+    | U64   {$$ = ast::PrimitiveType::U64;}
+    | U128  {$$ = ast::PrimitiveType::U128;}
     ;
 
 
 evaluatable_expr
-    : raw_int
-    | IDENTIFIER
-    | evaluatable_expr AS int_type
-    | function_call
-    | ternary
-    | array_access
-    | PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
+    : raw_int   {$$ = $1;}
+    | IDENTIFIER    {$$ = new ast::IdentifierNode($1);}
+    | evaluatable_expr AS int_type  {$$ = new ast::TypeCastNode($1,$3);}
+    | function_call {$$ = $1;}
+    | ternary       {$$ = $1;}
+    | array_access  {$$ = $1;}
+    | PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE   {$$ = $2;}
     // operators
-    | evaluatable_expr PLUS evaluatable_expr
-    | evaluatable_expr MINUS evaluatable_expr
-    | evaluatable_expr MUL evaluatable_expr
-    | evaluatable_expr DIV evaluatable_expr
-    | evaluatable_expr MODULO evaluatable_expr
+    | evaluatable_expr PLUS evaluatable_expr    {$$ = new ast::BinaryOperationNode($1,ast::Operator::PLUS,$3);}
+    | evaluatable_expr MINUS evaluatable_expr   {$$ = new ast::BinaryOperationNode($1,ast::Operator::MINUS,$3);}
+    | evaluatable_expr MUL evaluatable_expr     {$$ = new ast::BinaryOperationNode($1,ast::Operator::MUL,$3);}
+    | evaluatable_expr DIV evaluatable_expr     {$$ = new ast::BinaryOperationNode($1,ast::Operator::DIV,$3);}
+    | evaluatable_expr MODULO evaluatable_expr  {$$ = new ast::BinaryOperationNode($1,ast::Operator::MODULO,$3);}
     // bitwise
-    | evaluatable_expr BIT_AND evaluatable_expr
-    | evaluatable_expr BIT_OR evaluatable_expr
-    | BIT_NOT evaluatable_expr %prec UNARY_OPERATOR
-    | evaluatable_expr BIT_XOR evaluatable_expr
-    | evaluatable_expr BIT_SHIFT_LEFT evaluatable_expr
-    | evaluatable_expr BIT_SHIFT_RIGHT evaluatable_expr
+    | evaluatable_expr BIT_AND evaluatable_expr     {$$ = new ast::BinaryOperationNode($1,ast::Operator::BIT_AND,$3);}
+    | evaluatable_expr BIT_OR evaluatable_expr      {$$ = new ast::BinaryOperationNode($1,ast::Operator::BIT_OR,$3);}
+    | BIT_NOT evaluatable_expr %prec UNARY_OPERATOR {$$ = new ast::UnaryOperationNode(ast::UnaryOperator::BIT_NOT,$2);}
+    | evaluatable_expr BIT_XOR evaluatable_expr         {$$ = new ast::BinaryOperationNode($1,ast::Operator::BIT_XOR,$3);}
+    | evaluatable_expr BIT_SHIFT_LEFT evaluatable_expr  {$$ = new ast::BinaryOperationNode($1,ast::Operator::BIT_SHIFT_LEFT,$3);}
+    | evaluatable_expr BIT_SHIFT_RIGHT evaluatable_expr {$$ = new ast::BinaryOperationNode($1,ast::Operator::BIT_SHIFT_RIGHT,$3);}
     // comparisions
-    | evaluatable_expr GREATER_THAN evaluatable_expr
-    | evaluatable_expr GREATER_THAN_EQUALS_TO evaluatable_expr
-    | evaluatable_expr LESS_THAN evaluatable_expr
-    | evaluatable_expr LESS_THAN_EQUALS_TO evaluatable_expr
-    | evaluatable_expr EQUALS_TO evaluatable_expr
-    | evaluatable_expr NOT_EQUALS_TO evaluatable_expr
+    | evaluatable_expr GREATER_THAN evaluatable_expr            {$$ = new ast::BinaryOperationNode($1,ast::Operator::GREATER_THAN,$3);}
+    | evaluatable_expr GREATER_THAN_EQUALS_TO evaluatable_expr  {$$ = new ast::BinaryOperationNode($1,ast::Operator::GREATER_THAN_EQUALS_TO,$3);}
+    | evaluatable_expr LESS_THAN evaluatable_expr               {$$ = new ast::BinaryOperationNode($1,ast::Operator::LESS_THAN,$3);}
+    | evaluatable_expr LESS_THAN_EQUALS_TO evaluatable_expr     {$$ = new ast::BinaryOperationNode($1,ast::Operator::LESS_THAN_EQUALS_TO,$3);}
+    | evaluatable_expr EQUALS_TO evaluatable_expr               {$$ = new ast::BinaryOperationNode($1,ast::Operator::EQUALS_TO,$3);}
+    | evaluatable_expr NOT_EQUALS_TO evaluatable_expr           {$$ = new ast::BinaryOperationNode($1,ast::Operator::NOT_EQUALS_TO,$3);}
     // boolean operators
-    | evaluatable_expr LOGICAL_AND evaluatable_expr
-    | LOGICAL_NOT evaluatable_expr %prec UNARY_OPERATOR
-    | evaluatable_expr LOGICAL_OR evaluatable_expr
+    | evaluatable_expr LOGICAL_AND evaluatable_expr             {$$ = new ast::BinaryOperationNode($1,ast::Operator::LOGICAL_AND,$3);}
+    | LOGICAL_NOT evaluatable_expr %prec UNARY_OPERATOR         {$$ = new ast::UnaryOperationNode(ast::UnaryOperator::LOGICAL_NOT,$2);}
+    | evaluatable_expr LOGICAL_OR evaluatable_expr              {$$ = new ast::BinaryOperationNode($1,ast::Operator::LOGICAL_OR,$3);}
     // compiler functions
-    | const_time_eval_ops
+    | const_time_eval_ops                                       {$$ = $1;}
     ;
 
 
 raw_int
-    : INTEGER_STRING
-    | HEX_STRING
+    : INTEGER_STRING {$$ = new ast::IntegerNode($1);}
+    | HEX_STRING     {$$ = new ast::IntegerNode($1);}
     ;
 
 
 const_time_eval_ops
-    : DECLASSIFY PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
-    | LEN PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
-    | ROTR PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
-    | ROTL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
-    | CT_MUL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
-    | CT_DIV PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
-    | CT_REM PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE
+    : DECLASSIFY PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE    {std::vector<ast::Node*> args = {$3};$$ = new ast::AEGISNode(ast::AEGISOperator::DECLASSIFY,args);}
+    | LEN PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE           {std::vector<ast::Node*> args = {$3};$$ = new ast::AEGISNode(ast::AEGISOperator::LEN,args);}
+    | ROTR PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE   {std::vector<ast::Node*> args = {$3,$5};$$ = new ast::AEGISNode(ast::AEGISOperator::ROTR,args);}
+    | ROTL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE   {std::vector<ast::Node*> args = {$3,$5};$$ = new ast::AEGISNode(ast::AEGISOperator::ROTL,args);}
+    | CT_MUL PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE {std::vector<ast::Node*> args = {$3,$5};$$ = new ast::AEGISNode(ast::AEGISOperator::CT_MUL,args);}
+    | CT_DIV PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE {std::vector<ast::Node*> args = {$3,$5};$$ = new ast::AEGISNode(ast::AEGISOperator::CT_DIV,args);}
+    | CT_REM PARENTHESIS_OPEN evaluatable_expr COMMA evaluatable_expr PARENTHESIS_CLOSE {std::vector<ast::Node*> args = {$3,$5};$$ = new ast::AEGISNode(ast::AEGISOperator::CT_REM,args);}
     // no zeroize, it doesn't return. it's in modify_statement
     ;
 
 
 ternary
-    : evaluatable_expr TERNARY_QUESTION evaluatable_expr TERNARY_COLON evaluatable_expr
+    : evaluatable_expr TERNARY_QUESTION evaluatable_expr TERNARY_COLON evaluatable_expr {$$ = new ast::TernaryNode($1,$3,$5);}
     ;
 
 
 array_access
-    : IDENTIFIER SQUARE_BRACKET_OPEN evaluatable_expr SQUARE_BRACKET_CLOSE
+    : IDENTIFIER SQUARE_BRACKET_OPEN evaluatable_expr SQUARE_BRACKET_CLOSE  {$$ = new ast::ArrayAccessNode($1,$3);}
     ;
 
 
 array_type_int
-    : int_type SQUARE_BRACKET_OPEN raw_int SQUARE_BRACKET_CLOSE
+    : int_type SQUARE_BRACKET_OPEN raw_int SQUARE_BRACKET_CLOSE {
+        ast::IntegerNode* size_node = static_cast<ast::IntegerNode*>($3);
+        std::size_t arr_size = std::stoull(size_node->get_value());
+
+        delete size_node;
+        $$ = {$1, arr_size};
+    }
     // fixme: do we allow const ints in array declarations? @language
     // | int_type SQUARE_BRACKET_OPEN IDENTIFIER SQUARE_BRACKET_CLOSE IDENTIFIER
     ;
 
 
 array_init_int
-    : SQUARE_BRACKET_OPEN array_init_int_helper SQUARE_BRACKET_CLOSE
+    : SQUARE_BRACKET_OPEN array_init_int_helper SQUARE_BRACKET_CLOSE {
+        $$ = new ast::ArrayInitNode($2);
+    }
     ;
 array_init_int_helper
-    : raw_int
-    | raw_int COMMA array_init_int_helper
-    | %empty
+    : raw_int   {$$ = std::vector<ast::Node*>{$1};}
+    | raw_int COMMA array_init_int_helper   {$$ = $3; $$.insert($$.begin(), $1);}
+    | %empty    {$$ = std::vector<ast::Node*>();}
     ;
 
 
 function_call
-    : IDENTIFIER PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE
+    : IDENTIFIER PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE {$$ = new ast::FunctionCallNode($1,$3);}
     ;
 
 
 fn_call_list
-    : %empty
-    | evaluatable_expr
-    | evaluatable_expr COMMA fn_call_list
+    : %empty    {$$ = std::vector<ast::Node*>();}
+    | evaluatable_expr  {$$ = std::vector<ast::Node*> {$1};}
+    | evaluatable_expr COMMA fn_call_list   {$$ = $3; $$.insert($$.begin(),$1);}
     ;
 
 
 argument_list
-    : argument_declaration
-    | argument_declaration COMMA argument_list
-    | %empty
+    : argument_declaration  {$$ = std::vector<ast::ArgumentNode*> {$1};}
+    | argument_declaration COMMA argument_list  {$$ = $3; $$.insert($$.begin(),$1);}
+    | %empty    {$$ = std::vector<ast::ArgumentNode*>();}
     ;
 
 
 argument_declaration
-    : secrecy int_type IDENTIFIER
-    | secrecy BOOL IDENTIFIER
-    | secrecy array_type_int IDENTIFIER
+    : secrecy int_type IDENTIFIER   {$$ = new ast::ArgumentNode($1,$2,ast::SymbolType::VARIABLE,$3,0,false);}
+    | secrecy BOOL IDENTIFIER       {$$ = new ast::ArgumentNode($1,ast::PrimitiveType::BOOL,ast::SymbolType::VARIABLE,$3,0,false);}
+    | secrecy array_type_int IDENTIFIER {$$ = new ast::ArgumentNode($1,$2.type,ast::SymbolType::ARRAY,$3,$2.size,false);}
+    | CONST secrecy array_type_int IDENTIFIER {$$ = new ast::ArgumentNode($2,$3.type,ast::SymbolType::ARRAY,$4,$3.size,true); }
     ;
 
 
 return_type
-    : secrecy int_type
-    | secrecy array_type_int
-    | secrecy BOOL
+    : secrecy int_type  {$$ = new ast::ReturnTypeNode($1,$2,ast::SymbolType::VARIABLE,0);}
+    // I don't think so we are allowing to return arrays
+    //| secrecy array_type_int
+    | secrecy BOOL      {$$ = new ast::ReturnTypeNode($1,ast::PrimitiveType::BOOL,ast::SymbolType::VARIABLE,0);}
     ;
 
 
 statement_list
-    : %empty
-    | statement_list statement
+    : %empty    {$$ = std::vector<ast::Node*>();}
+    | statement_list statement  {$$ = $1;$$.push_back($2);}
     ;
 
 
 statement
-    : assign_statement SEMICOLON
-    | modify_statement SEMICOLON
-    | iteration_statement
-    | selection_statement
-    | evaluatable_expr SEMICOLON
-    | return_statement SEMICOLON
+    : assign_statement SEMICOLON    {$$ = $1;}
+    | modify_statement SEMICOLON    {$$ = $1;}
+    | iteration_statement           {$$ = $1;}
+    | selection_statement           {$$ = $1;}
+    | evaluatable_expr SEMICOLON    {$$ = $1;}
+    | return_statement SEMICOLON    {$$ = $1;}
     ;
 
 
 modifiability
-    : LET
-    | CONST
+    : LET   {$$ = ast::Mutability::MUT;}
+    | CONST {$$ = ast::Mutability::CONST;}
     ;
 
 
 // @langauge is modifiability allowed here? if it is, change function argument signature
 assign_statement
-    : modifiability secrecy int_type IDENTIFIER ASSIGN evaluatable_expr
-    | modifiability secrecy array_type_int IDENTIFIER
-    | modifiability secrecy array_type_int IDENTIFIER ASSIGN array_init_int
-    | modifiability secrecy BOOL IDENTIFIER ASSIGN evaluatable_expr
+    : modifiability secrecy int_type IDENTIFIER ASSIGN evaluatable_expr     {
+        ast::SymbolNode* sym = new ast::SymbolNode($1,$2,$3,ast::SymbolType::VARIABLE,$4,0);
+        $$ = new ast::VariableNode(sym,$6);
+    }
+    | modifiability secrecy array_type_int IDENTIFIER {
+        ast::SymbolNode* sym = new ast::SymbolNode($1,$2,$3.type,ast::SymbolType::ARRAY,$4,$3.size);
+        $$ = new ast::VariableNode(sym, nullptr);
+    }
+    | modifiability secrecy array_type_int IDENTIFIER ASSIGN array_init_int{
+        ast::SymbolNode* sym = new ast::SymbolNode($1,$2,$3.type,ast::SymbolType::ARRAY,$4,$3.size);
+        $$ = new ast::VariableNode(sym, $6);
+    }
+    | modifiability secrecy BOOL IDENTIFIER ASSIGN evaluatable_expr {
+        ast::SymbolNode* sym = new ast::SymbolNode($1,$2,ast::PrimitiveType::BOOL,ast::SymbolType::VARIABLE,$4,0);
+        $$ = new ast::VariableNode(sym, $6);
+    }
     ;
 
 
 modify_statement
-    : IDENTIFIER ASSIGN evaluatable_expr
-    | array_access ASSIGN evaluatable_expr
-    | ZEROIZE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE
+    : IDENTIFIER ASSIGN evaluatable_expr    {ast::Node* target = new ast::IdentifierNode($1);$$ = new ast::AssignmentNode(target,$3);}
+    | array_access ASSIGN evaluatable_expr  {$$ = new ast::AssignmentNode($1,$3);}
+    | ZEROIZE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE   {$$ = new ast::ZeroizeNode($3);}
     ;
 
 
 iteration_statement
-    : FOR PARENTHESIS_OPEN for_control PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
-    | WHILE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : FOR PARENTHESIS_OPEN for_assign_statement SEMICOLON for_evaluatable_expr SEMICOLON for_modify_statement PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE {
+        ast::BlockNode* body = new ast::BlockNode($10);
+        $$ = new ast::ForLoopNode($3, $5, $7, body);
+    }
+    | WHILE PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE   {ast::BlockNode* body = new ast::BlockNode($6);$$ = new ast::WhileLoopNode($3,body);}
     ;
 
-
-for_control
-    : for_assign_statement SEMICOLON for_evaluatable_expr SEMICOLON for_modify_statement
-    ;
+// just added it directly to above rule
+// for_control
+//     : for_assign_statement SEMICOLON for_evaluatable_expr SEMICOLON for_modify_statement
+//     ;
 
 for_assign_statement
-    : %empty    // can this be empty @language
-    | assign_statement
+    : %empty    {$$ = nullptr;} // can this be empty @language
+    | assign_statement {$$ = $1;}
     ;
 
 for_evaluatable_expr
-    : evaluatable_expr
+    : evaluatable_expr  {$$ = $1;}
     // cannot be empty because no break/return, @language, correct?
     ;
 
 for_modify_statement
-    : %empty    // can this be empty @language
-    | modify_statement
+    : %empty    {$$ = nullptr;} // can this be empty @language
+    | modify_statement  {$$ = $1;}
     ;
 
 
 selection_statement
-    :  compulsory_if optional_else
+    :  IF PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE optional_else {
+        ast::BlockNode* if_body = new ast::BlockNode($6);
+        $$ = new ast::IfNode($3,if_body,$8);
+    }
     ;
 
-compulsory_if
-    : IF PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
-    ;
+// compulsory_if
+//     : IF PARENTHESIS_OPEN evaluatable_expr PARENTHESIS_CLOSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+//     ;
 
 optional_else
-    : %empty
-    | ELSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE
+    : %empty    {$$ = nullptr;}
+    | ELSE CURLY_BRACKET_OPEN statement_list CURLY_BRACKET_CLOSE    {$$ = new ast::BlockNode($3);}
     ;
 
 
 return_statement
-    : RETURN evaluatable_expr
-    | RETURN
+    : RETURN evaluatable_expr   {$$ = new ast::ReturnNode($2);}
+    | RETURN                    {$$ = new ast::ReturnNode(nullptr);}
     ;
 
 %%

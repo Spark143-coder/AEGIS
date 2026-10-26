@@ -7,6 +7,7 @@
 extern FILE* yyin;
 extern void yyrestart(FILE* input_file); // Flex's built-in reset function
 
+ast::ProgramNode* global_ast_root = nullptr;
 int main(int argc,char** argv){
     if(argc > 1){
         FILE* file = std::fopen(argv[1],"r");
@@ -33,5 +34,6 @@ int main(int argc,char** argv){
         std::fclose(yyin);
     }
 
+    if(global_ast_root){std::cout << global_ast_root->to_string(0);delete global_ast_root;}
     return parse_result;
 }
