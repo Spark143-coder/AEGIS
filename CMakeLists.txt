@@ -59,6 +59,7 @@ add_flex_bison_dependency(Lexer Parser)
 # main
 add_executable(compiler_binary
         src/main.cpp
+        src/ast/node.cpp
         ${BISON_Parser_OUTPUTS}
         ${FLEX_Lexer_OUTPUTS}
 )

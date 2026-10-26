@@ -2,6 +2,7 @@
 #include <cstdio>
 #include "parser.tab.hpp"
 #include <spdlog/spdlog.h>
+#include "ast/node.hpp"
 
 extern FILE* yyin;
 extern void yyrestart(FILE* input_file); // Flex's built-in reset function
