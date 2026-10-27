@@ -1,9 +1,30 @@
 #!/usr/bin/env python3
+"""
+AEGIS Compiler Test Runner
+
+Usage Examples:
+  1. Run all tests across all categories:
+     python test_runner.py
+
+  2. Run all tests in a specific category:
+     python test_runner.py lexer
+
+  3. Run a specific test file in a category:
+     python test_runner.py lexer inp2
+     python test_runner.py lexer inp2.aegis
+
+  4. Run a specific test file by name or path (searches all categories):
+     python test_runner.py inp2
+     python test_runner.py -f inp2
+     python test_runner.py --file tests/lexer/inputs/inp2.aegis
+"""
+
 import os
 import re
 import sys
 import subprocess
 import shutil
+import argparse
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(TESTS_DIR, ".."))
@@ -28,7 +49,7 @@ for b in CANDIDATE_BINS:
 
 DEFAULT_CATEGORIES = ["lexer", "parser", "ast", "semantic", "integration"]
 
-def run_category(category: str) -> tuple[int, int]:
+def run_category(category: str, target_file: str = None) -> tuple[int, int]:
     cat_dir = os.path.join(TESTS_DIR, category)
     inputs_dir = os.path.join(cat_dir, "inputs")
     outputs_dir = os.path.join(cat_dir, "outputs")
@@ -42,6 +63,16 @@ def run_category(category: str) -> tuple[int, int]:
     os.makedirs(expected_dir, exist_ok=True)
 
     test_files = sorted([f for f in os.listdir(inputs_dir) if f.endswith(".aegis")])
+
+    # Filter for single file if specified
+    if target_file:
+        clean_target = os.path.basename(target_file)
+        if not clean_target.endswith(".aegis"):
+            clean_target += ".aegis"
+        test_files = [f for f in test_files if f == clean_target]
+        if not test_files:
+            return 0, 0
+
     if not test_files:
         return 0, 0
 
@@ -99,8 +130,7 @@ def run_category(category: str) -> tuple[int, int]:
             print(f"Log saved to: outputs/{test_name}.out")
             continue
 
-        # 5. Compare (expected files may embed the absolute path of the
-        # machine that generated them, so normalize both sides)
+        # 5. Compare (expected files may embed absolute paths, normalize both)
         with open(expected_path, "r") as f:
             expected_log = normalize_output(f.read().strip())
 
@@ -115,18 +145,35 @@ def run_category(category: str) -> tuple[int, int]:
     return passed, total
 
 def run():
+    parser = argparse.ArgumentParser(description="AEGIS Compiler Test Runner")
+    parser.add_argument("category", nargs="?", default=None, help="Category name (e.g. lexer, parser) or file name")
+    parser.add_argument("file", nargs="?", default=None, help="Specific file name (e.g. inp2 or inp2.aegis)")
+    parser.add_argument("-f", "--file", dest="flag_file", help="Specific file name or path")
+
+    args = parser.parse_args()
+
     if not AEGIS_BIN:
         print("Error: Could not locate compiled 'aegis' executable.")
         sys.exit(1)
 
     print(f"Using executable: {AEGIS_BIN}\n")
 
-    categories = [sys.argv[1]] if len(sys.argv) > 1 else DEFAULT_CATEGORIES
+    target_file = args.file or args.flag_file
+    categories = DEFAULT_CATEGORIES
+
+    if args.category:
+        cat_dir = os.path.join(TESTS_DIR, args.category)
+        if os.path.isdir(cat_dir):
+            categories = [args.category]
+        elif not target_file:
+            # If the positional argument isn't a directory, treat it as a target file
+            target_file = args.category
+
     total_passed = 0
     total_tests = 0
 
     for cat in categories:
-        passed, total = run_category(cat)
+        passed, total = run_category(cat, target_file=target_file)
         total_passed += passed
         total_tests += total
 
