@@ -66,19 +66,24 @@ def run_category(category: str) -> tuple[int, int]:
                 print(process.stderr.strip())
             print()
 
-        if not os.path.exists(log_file_path):
-            print(f"FAIL: {filename} — lexer.log was not generated.")
-            continue
-
-        # 3. Always copy the root log into the outputs directory
-        shutil.copy(log_file_path, output_path)
-
-        # Read the newly generated output
-        with open(output_path, "r") as f:
-            actual_log = f.read().strip()
-
-        # Clean up the root log immediately after copying
-        os.remove(log_file_path)
+        if category == "lexer":
+            if not os.path.exists(log_file_path):
+                print(f"FAIL: {filename} — lexer.log was not generated.")
+                continue
+            
+            shutil.copy(log_file_path, output_path)
+            with open(output_path, "r") as f:
+                actual_log = f.read().strip()
+            os.remove(log_file_path)
+        else:
+            # For parser, ast, and semantic, capture the terminal output
+            actual_log = process.stdout.strip()
+            if process.stderr.strip():
+                # If there are semantic errors, append them
+                actual_log += "\n" + process.stderr.strip()
+                
+            with open(output_path, "w") as f:
+                f.write(actual_log)
 
         # 4. Check if we have an expected file to compare against
         if not os.path.exists(expected_path):

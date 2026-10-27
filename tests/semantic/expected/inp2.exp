@@ -1,142 +1,71 @@
-[lexer] [info] [Lexer] Line 1:1-3: 'fn'
-[lexer] [info] [Lexer] Line 1:4-28: 'test_semantic_intrinsics'
-[lexer] [info] [Lexer] Line 1:28-29: '('
-[lexer] [info] [Lexer] Line 2:5-8: 'sec'
-[lexer] [info] [Lexer] Line 2:9-13: 'bool'
-[lexer] [info] [Lexer] Line 2:14-17: 'bit'
-[lexer] [info] [Lexer] Line 2:17-18: ','
-[lexer] [info] [Lexer] Line 3:5-8: 'sec'
-[lexer] [info] [Lexer] Line 3:9-12: 'u32'
-[lexer] [info] [Lexer] Line 3:13-14: 'a'
-[lexer] [info] [Lexer] Line 3:14-15: ','
-[lexer] [info] [Lexer] Line 4:5-8: 'sec'
-[lexer] [info] [Lexer] Line 4:9-12: 'u32'
-[lexer] [info] [Lexer] Line 4:13-14: 'b'
-[lexer] [info] [Lexer] Line 4:14-15: ','
-[lexer] [info] [Lexer] Line 5:5-8: 'pub'
-[lexer] [info] [Lexer] Line 5:9-11: 'u8'
-[lexer] [info] [Lexer] Line 5:11-12: '['
-[lexer] [info] [Lexer] Line 5:12-13: '4'
-[lexer] [info] [Lexer] Line 5:13-14: ']'
-[lexer] [info] [Lexer] Line 5:15-23: 'pub_arr1'
-[lexer] [info] [Lexer] Line 5:23-24: ','
-[lexer] [info] [Lexer] Line 6:5-8: 'pub'
-[lexer] [info] [Lexer] Line 6:9-11: 'u8'
-[lexer] [info] [Lexer] Line 6:11-12: '['
-[lexer] [info] [Lexer] Line 6:12-13: '4'
-[lexer] [info] [Lexer] Line 6:13-14: ']'
-[lexer] [info] [Lexer] Line 6:15-23: 'pub_arr2'
-[lexer] [info] [Lexer] Line 6:23-24: ','
-[lexer] [info] [Lexer] Line 7:5-8: 'pub'
-[lexer] [info] [Lexer] Line 7:9-11: 'u8'
-[lexer] [info] [Lexer] Line 7:11-12: '['
-[lexer] [info] [Lexer] Line 7:12-15: '256'
-[lexer] [info] [Lexer] Line 7:15-16: ']'
-[lexer] [info] [Lexer] Line 7:17-21: 'sbox'
-[lexer] [info] [Lexer] Line 7:21-22: ','
-[lexer] [info] [Lexer] Line 8:5-8: 'sec'
-[lexer] [info] [Lexer] Line 8:9-11: 'u8'
-[lexer] [info] [Lexer] Line 8:11-12: '['
-[lexer] [info] [Lexer] Line 8:12-14: '32'
-[lexer] [info] [Lexer] Line 8:14-15: ']'
-[lexer] [info] [Lexer] Line 8:16-19: 'key'
-[lexer] [info] [Lexer] Line 9:1-2: ')'
-[lexer] [info] [Lexer] Line 9:3-5: '->'
-[lexer] [info] [Lexer] Line 9:6-9: 'sec'
-[lexer] [info] [Lexer] Line 9:10-13: 'u32'
-[lexer] [info] [Lexer] Line 9:14-15: '{'
-[lexer] [info] [Lexer] Line 10:5-8: 'let'
-[lexer] [info] [Lexer] Line 10:9-12: 'pub'
-[lexer] [info] [Lexer] Line 10:13-17: 'bool'
-[lexer] [info] [Lexer] Line 10:18-20: 'eq'
-[lexer] [info] [Lexer] Line 10:21-22: '='
-[lexer] [info] [Lexer] Line 10:23-24: '('
-[lexer] [info] [Lexer] Line 10:24-32: 'pub_arr1'
-[lexer] [info] [Lexer] Line 10:33-35: '=='
-[lexer] [info] [Lexer] Line 10:36-44: 'pub_arr2'
-[lexer] [info] [Lexer] Line 10:44-45: ')'
-[lexer] [info] [Lexer] Line 10:45-46: ';'
-[lexer] [info] [Lexer] Line 11:5-8: 'let'
-[lexer] [info] [Lexer] Line 11:9-12: 'pub'
-[lexer] [info] [Lexer] Line 11:13-16: 'u32'
-[lexer] [info] [Lexer] Line 11:17-24: 'arr_len'
-[lexer] [info] [Lexer] Line 11:25-26: '='
-[lexer] [info] [Lexer] Line 11:27-30: 'len'
-[lexer] [info] [Lexer] Line 11:30-31: '('
-[lexer] [info] [Lexer] Line 11:31-39: 'pub_arr1'
-[lexer] [info] [Lexer] Line 11:39-40: ')'
-[lexer] [info] [Lexer] Line 11:40-41: ';'
-[lexer] [info] [Lexer] Line 12:5-10: 'print'
-[lexer] [info] [Lexer] Line 12:10-11: '('
-[lexer] [info] [Lexer] Line 12:11-18: 'arr_len'
-[lexer] [info] [Lexer] Line 12:18-19: ')'
-[lexer] [info] [Lexer] Line 12:19-20: ';'
-[lexer] [info] [Lexer] Line 13:5-14: 'print_hex'
-[lexer] [info] [Lexer] Line 13:14-15: '('
-[lexer] [info] [Lexer] Line 13:15-23: 'pub_arr1'
-[lexer] [info] [Lexer] Line 13:23-24: ')'
-[lexer] [info] [Lexer] Line 13:24-25: ';'
-[lexer] [info] [Lexer] Line 15:5-8: 'let'
-[lexer] [info] [Lexer] Line 15:9-12: 'sec'
-[lexer] [info] [Lexer] Line 15:13-16: 'u32'
-[lexer] [info] [Lexer] Line 15:17-18: 'q'
-[lexer] [info] [Lexer] Line 15:19-20: '='
-[lexer] [info] [Lexer] Line 15:21-27: 'ct_div'
-[lexer] [info] [Lexer] Line 15:27-28: '('
-[lexer] [info] [Lexer] Line 15:28-29: 'a'
-[lexer] [info] [Lexer] Line 15:29-30: ','
-[lexer] [info] [Lexer] Line 15:31-32: 'b'
-[lexer] [info] [Lexer] Line 15:32-33: ')'
-[lexer] [info] [Lexer] Line 15:33-34: ';'
-[lexer] [info] [Lexer] Line 16:5-8: 'let'
-[lexer] [info] [Lexer] Line 16:9-12: 'sec'
-[lexer] [info] [Lexer] Line 16:13-16: 'u32'
-[lexer] [info] [Lexer] Line 16:17-18: 'r'
-[lexer] [info] [Lexer] Line 16:19-20: '='
-[lexer] [info] [Lexer] Line 16:21-27: 'ct_rem'
-[lexer] [info] [Lexer] Line 16:27-28: '('
-[lexer] [info] [Lexer] Line 16:28-29: 'a'
-[lexer] [info] [Lexer] Line 16:29-30: ','
-[lexer] [info] [Lexer] Line 16:31-32: 'b'
-[lexer] [info] [Lexer] Line 16:32-33: ')'
-[lexer] [info] [Lexer] Line 16:33-34: ';'
-[lexer] [info] [Lexer] Line 17:5-8: 'let'
-[lexer] [info] [Lexer] Line 17:9-12: 'sec'
-[lexer] [info] [Lexer] Line 17:13-16: 'u32'
-[lexer] [info] [Lexer] Line 17:17-25: 'selected'
-[lexer] [info] [Lexer] Line 17:26-27: '='
-[lexer] [info] [Lexer] Line 17:28-31: 'bit'
-[lexer] [info] [Lexer] Line 17:32-33: '?'
-[lexer] [info] [Lexer] Line 17:34-35: 'a'
-[lexer] [info] [Lexer] Line 17:36-37: ':'
-[lexer] [info] [Lexer] Line 17:38-39: 'b'
-[lexer] [info] [Lexer] Line 17:39-40: ';'
-[lexer] [info] [Lexer] Line 19:5-8: 'let'
-[lexer] [info] [Lexer] Line 19:9-12: 'sec'
-[lexer] [info] [Lexer] Line 19:13-15: 'u8'
-[lexer] [info] [Lexer] Line 19:16-25: 'table_val'
-[lexer] [info] [Lexer] Line 19:26-27: '='
-[lexer] [info] [Lexer] Line 19:28-32: 'sbox'
-[lexer] [info] [Lexer] Line 19:32-33: '['
-[lexer] [info] [Lexer] Line 19:33-34: 'r'
-[lexer] [info] [Lexer] Line 19:34-35: ']'
-[lexer] [info] [Lexer] Line 19:35-36: ';'
-[lexer] [info] [Lexer] Line 20:5-12: 'zeroize'
-[lexer] [info] [Lexer] Line 20:12-13: '('
-[lexer] [info] [Lexer] Line 20:13-16: 'key'
-[lexer] [info] [Lexer] Line 20:16-17: ')'
-[lexer] [info] [Lexer] Line 20:17-18: ';'
-[lexer] [info] [Lexer] Line 22:5-11: 'return'
-[lexer] [info] [Lexer] Line 22:12-13: 'q'
-[lexer] [info] [Lexer] Line 22:14-15: '+'
-[lexer] [info] [Lexer] Line 22:16-17: 'r'
-[lexer] [info] [Lexer] Line 22:18-19: '+'
-[lexer] [info] [Lexer] Line 22:20-28: 'selected'
-[lexer] [info] [Lexer] Line 22:29-30: '+'
-[lexer] [info] [Lexer] Line 22:31-32: '('
-[lexer] [info] [Lexer] Line 22:32-41: 'table_val'
-[lexer] [info] [Lexer] Line 22:42-44: 'as'
-[lexer] [info] [Lexer] Line 22:45-48: 'u32'
-[lexer] [info] [Lexer] Line 22:48-49: ')'
-[lexer] [info] [Lexer] Line 22:49-50: ';'
-[lexer] [info] [Lexer] Line 23:1-2: '}'
+[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/semantic/inputs/inp2.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_semantic_intrinsics
+		Arguments:
+			Argument: sec bool bit
+			Argument: sec u32 a
+			Argument: sec u32 b
+			Argument: pub u8[4] pub_arr1
+			Argument: pub u8[4] pub_arr2
+			Argument: pub u8[256] sbox
+			Argument: sec u8[32] key
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool eq
+					Initialized with:
+						Binary Operation Node: ==
+							Identifier Node: pub_arr1
+							Identifier Node: pub_arr2
+				Variable Declaration:
+					Symbol Node: mut pub u32 arr_len
+					Initialized with:
+						AEGIS Intrinsic: len
+							Identifier Node: pub_arr1
+				FunctionCall Node: print
+					Identifier Node: arr_len
+				FunctionCall Node: print_hex
+					Identifier Node: pub_arr1
+				Variable Declaration:
+					Symbol Node: mut sec u32 q
+					Initialized with:
+						AEGIS Intrinsic: ct_div
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u32 r
+					Initialized with:
+						AEGIS Intrinsic: ct_rem
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u32 selected
+					Initialized with:
+						Ternary Node:
+							Condition:
+								Identifier Node: bit
+							True Path:
+								Identifier Node: a
+							False Path:
+								Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u8 table_val
+					Initialized with:
+						Array Access Node: sbox
+							Index Expression:
+								Identifier Node: r
+				Zeroize Node:
+					Identifier Node: key
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: +
+							Binary Operation Node: +
+								Identifier Node: q
+								Identifier Node: r
+							Identifier Node: selected
+						TypeCast Node: as u32
+							Identifier Node: table_val

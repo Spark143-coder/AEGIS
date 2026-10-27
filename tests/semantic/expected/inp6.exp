@@ -1,16 +1,13 @@
-[lexer] [info] [Lexer] Line 1:1-3: 'fn'
-[lexer] [info] [Lexer] Line 1:4-21: 'test_illegal_flow'
-[lexer] [info] [Lexer] Line 1:21-22: '('
-[lexer] [info] [Lexer] Line 1:22-25: 'sec'
-[lexer] [info] [Lexer] Line 1:26-29: 'u32'
-[lexer] [info] [Lexer] Line 1:30-40: 'secret_val'
-[lexer] [info] [Lexer] Line 1:40-41: ')'
-[lexer] [info] [Lexer] Line 1:42-43: '{'
-[lexer] [info] [Lexer] Line 2:5-8: 'let'
-[lexer] [info] [Lexer] Line 2:9-12: 'pub'
-[lexer] [info] [Lexer] Line 2:13-16: 'u32'
-[lexer] [info] [Lexer] Line 2:17-23: 'leaked'
-[lexer] [info] [Lexer] Line 2:24-25: '='
-[lexer] [info] [Lexer] Line 2:26-36: 'secret_val'
-[lexer] [info] [Lexer] Line 2:36-37: ';'
-[lexer] [info] [Lexer] Line 3:1-2: '}'
+[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/semantic/inputs/inp6.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_illegal_flow
+		Arguments:
+			Argument: sec u32 secret_val
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 leaked
+					Initialized with:
+						Identifier Node: secret_val
+Semantic error: in function 'test_illegal_flow': initializer of 'leaked': secret value would flow into a public location (use declassify to reveal it explicitly)
