@@ -22,11 +22,15 @@
     // global variable to hold the final tree
     // TODO : set the variable to nullptr in main.cpp
     extern ast::ProgramNode* global_ast_root;
+
+    // Must be in %code requires so parser.tab.hpp exports it to main.cpp
+    extern bool has_error;
 }
 
 %code {
     #include "parser.tab.hpp"
     yy::parser::symbol_type yylex(yy::location* yylloc);
+    bool has_error = false;
 }
 
 
@@ -96,6 +100,9 @@
 %type <ast::Node*> declarations global_const_declaration function_definition
 %type <std::vector<ast::Node*>> declarations_list
 
+// Only delete pointers if the parser is in error mode!
+%destructor { if (has_error) delete $$; } <ast::Node*> <ast::ArgumentNode*> <ast::ReturnTypeNode*> <ast::BlockNode*>
+%destructor { if (has_error) { for(auto n : $$) delete n; } } <std::vector<ast::Node*>> <std::vector<ast::ArgumentNode*>>
 
 
 // PRECEDENCE:
@@ -275,7 +282,17 @@ array_access
 array_type_int
     : int_type SQUARE_BRACKET_OPEN raw_int SQUARE_BRACKET_CLOSE {
         ast::IntegerNode* size_node = static_cast<ast::IntegerNode*>($3);
-        std::size_t arr_size = std::stoull(size_node->get_value());
+        std::size_t arr_size = 0;
+
+        try{
+            arr_size = std::stoull(size_node->get_value(),nullptr,0);
+        }
+        catch(const std::out_of_range&){
+            error(@3, "Array size is too large");
+            delete size_node;
+            $3 = nullptr;
+            YYERROR;
+        }
 
         delete size_node;
         $$ = {$1, arr_size};
@@ -437,5 +454,6 @@ return_statement
 
 
 void yy::parser::error(const location_type& loc, const std::string& msg) {
-    std::cout << "Parser error. Try to fix parser rules." << std::endl;
+    has_error = true;
+    std::cerr << "Syntax error at line " << loc.begin.line << ": " << msg << std::endl;
 }

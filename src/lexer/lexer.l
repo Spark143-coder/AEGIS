@@ -124,6 +124,6 @@ todo: insert later
 
 <<EOF>>                         { return yy::parser::make_YYEOF(*yylloc); }
 
-.                               { logger->error("Unrecognized token at line {}: '{}'", yylloc->begin.line, yytext); yylloc->step(); }
+.                               { logger->error("Unrecognized token at line {}: '{}'", yylloc->begin.line, yytext); std::string msg = "Unrecognized token: "; msg += yytext;throw yy::parser::syntax_error(*yylloc, msg); }
 
 %%
