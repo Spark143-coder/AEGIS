@@ -5,57 +5,57 @@ import subprocess
 import shutil
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.abspath(os.path.join(TESTS_DIR,".."))
-INPUTS_DIR = os.path.join(TESTS_DIR,"lexer","inputs")
-OUTPUTS_DIR = os.path.join(TESTS_DIR,"lexer","outputs")
-EXPECTED_DIR = os.path.join(TESTS_DIR,"lexer","expected") # The source of truth
+PROJECT_ROOT = os.path.abspath(os.path.join(TESTS_DIR, ".."))
 
 CANDIDATE_BINS = [
-    os.path.join(PROJECT_ROOT,"build","aegis"),
-    os.path.join(PROJECT_ROOT,"aegis"),
-    os.path.join(PROJECT_ROOT,"build","compiler_binary"),
+    os.path.join(PROJECT_ROOT, "build", "aegis"),
+    os.path.join(PROJECT_ROOT, "aegis"),
+    os.path.join(PROJECT_ROOT, "build", "compiler_binary"),
 ]
 
 AEGIS_BIN = None
 for b in CANDIDATE_BINS:
-    if os.path.isfile(b) and os.access(b,os.X_OK):
+    if os.path.isfile(b) and os.access(b, os.X_OK):
         AEGIS_BIN = b
         break
 
-def run():
-    if not AEGIS_BIN:
-        print("Error: Could not locate compiled 'aegis' executable.")
-        sys.exit(1)
+DEFAULT_CATEGORIES = ["lexer", "parser", "ast", "semantic", "integration"]
 
-    print(f"Using executable: {AEGIS_BIN}\n")
-    
-    # Ensure all directories exist
-    os.makedirs(INPUTS_DIR,exist_ok=True)
-    os.makedirs(OUTPUTS_DIR,exist_ok=True)
-    os.makedirs(EXPECTED_DIR,exist_ok=True)
+def run_category(category: str) -> tuple[int, int]:
+    cat_dir = os.path.join(TESTS_DIR, category)
+    inputs_dir = os.path.join(cat_dir, "inputs")
+    outputs_dir = os.path.join(cat_dir, "outputs")
+    expected_dir = os.path.join(cat_dir, "expected")
 
-    test_files = sorted([f for f in os.listdir(INPUTS_DIR) if f.endswith(".aegis")])
+    if not os.path.isdir(inputs_dir):
+        return 0, 0
+
+    os.makedirs(inputs_dir, exist_ok=True)
+    os.makedirs(outputs_dir, exist_ok=True)
+    os.makedirs(expected_dir, exist_ok=True)
+
+    test_files = sorted([f for f in os.listdir(inputs_dir) if f.endswith(".aegis")])
     if not test_files:
-        print(f"No .aegis files found in {INPUTS_DIR}.")
-        return
+        return 0, 0
 
+    print(f"=== Category: {category} ({len(test_files)} tests) ===")
     passed = 0
     total = len(test_files)
 
     for filename in test_files:
         test_name = os.path.splitext(filename)[0]
-        input_path = os.path.join(INPUTS_DIR,filename)
-        output_path = os.path.join(OUTPUTS_DIR,f"{test_name}.out")
-        expected_path = os.path.join(EXPECTED_DIR,f"{test_name}.exp")
-        log_file_path = os.path.join(PROJECT_ROOT,"lexer.log")
+        input_path = os.path.join(inputs_dir, filename)
+        output_path = os.path.join(outputs_dir, f"{test_name}.out")
+        expected_path = os.path.join(expected_dir, f"{test_name}.exp")
+        log_file_path = os.path.join(PROJECT_ROOT, "lexer.log")
 
         # 1. Clean root log file
         if os.path.exists(log_file_path):
             os.remove(log_file_path)
 
         # 2. Run Compiler
-        process = subprocess.run([AEGIS_BIN,input_path],cwd=PROJECT_ROOT,capture_output=True,text=True)
-        
+        process = subprocess.run([AEGIS_BIN, input_path], cwd=PROJECT_ROOT, capture_output=True, text=True)
+
         if process.returncode != 0:
             print(f"FAILED (Exit code {process.returncode}): {filename}")
             if process.stdout.strip():
@@ -71,10 +71,10 @@ def run():
             continue
 
         # 3. Always copy the root log into the outputs directory
-        shutil.copy(log_file_path,output_path)
+        shutil.copy(log_file_path, output_path)
 
         # Read the newly generated output
-        with open(output_path,"r") as f:
+        with open(output_path, "r") as f:
             actual_log = f.read().strip()
 
         # Clean up the root log immediately after copying
@@ -87,7 +87,7 @@ def run():
             continue
 
         # 5. Compare
-        with open(expected_path,"r") as f:
+        with open(expected_path, "r") as f:
             expected_log = f.read().strip()
 
         if actual_log == expected_log:
@@ -95,9 +95,30 @@ def run():
             passed += 1
         else:
             print(f"FAIL: {filename}")
-            print(f"Mismatch detected! Compare outputs/{test_name}.out with expected/{test_name}.expected\n")
+            print(f"Mismatch detected! Compare outputs/{test_name}.out with expected/{test_name}.exp\n")
 
-    print(f"\nResults: {passed}/{total} fully verified tests passed.")
+    print(f"Category {category}: {passed}/{total} passed.\n")
+    return passed, total
+
+def run():
+    if not AEGIS_BIN:
+        print("Error: Could not locate compiled 'aegis' executable.")
+        sys.exit(1)
+
+    print(f"Using executable: {AEGIS_BIN}\n")
+
+    categories = [sys.argv[1]] if len(sys.argv) > 1 else DEFAULT_CATEGORIES
+    total_passed = 0
+    total_tests = 0
+
+    for cat in categories:
+        passed, total = run_category(cat)
+        total_passed += passed
+        total_tests += total
+
+    print("=" * 50)
+    print(f"Overall Results: {total_passed}/{total_tests} fully verified tests passed across {len(categories)} categories.")
+    print("=" * 50)
 
 if __name__ == "__main__":
     run()

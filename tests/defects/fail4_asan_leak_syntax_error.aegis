@@ -1,0 +1,7 @@
+// Defect 4: Direct Memory Leak on Syntax Errors Under LeakSanitizer (parser.yy missing %destructor)
+// Expected: Syntax error reported with clean memory cleanup
+// Actual: LeakSanitizer reports leaked SymbolNode/VariableNode/IntegerNode objects
+fn test_leak() {
+    let pub u32 x = 5
+}
+

@@ -1,0 +1,25 @@
+const pub u32 GLOBAL_CONST = 100;
+fn test_lexer_tokens(pub u8 a, pub u16 b, pub u32 c, sec u64 d, pub u128 e, pub bool f) -> pub u32 {
+    let pub u32 _val = 1;
+    let pub u32 format_data = 2;
+    let pub u32 secret_flag = 3;
+    let pub u32 camelCaseVar = 4;
+    let pub u32 ALL_CAPS_123 = 5;
+
+    let pub u32 dec_val = 42;
+    let pub u32 hex_lower = 0xabcdef;
+    let pub u32 hex_upper = 0XABCDEF;
+    let pub u64 hex_max = 0xFFFFFFFFFFFFFFFF;
+
+    let pub u32 r1 = (a as u32) + c - (b as u32) * 2 / 1 % 5;
+    let pub u32 r2 = (c & 0xFF) | ((c ^ 0x0F) << 2) >> 1;
+    let pub u32 r3 = ~c;
+    let pub bool b1 = ((a as u32) < c) && ((a as u32) <= c) || ((a as u32) > c) && ((a as u32) >= c) || ((a as u32) == c) || ((a as u32) != c) || (!f);
+
+    let pub u32[2] arr = [1, 2];
+    arr[0] = arr[1] + (r1 * r2);
+
+    let sec u32 m = ct_mul(c, d as u32);
+    let sec u32 rot = rotl(m, 4) + rotr(m, 2);
+    return declassify(rot);
+}

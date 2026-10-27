@@ -1,0 +1,19 @@
+fn test_parser_statements(pub bool flag, pub u32[4] arr) -> pub u32 {
+    let pub u32 mut_val = 0;
+    while (flag) {
+        let pub u32 inner_loop = 1;
+        mut_val = inner_loop;
+    }
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        arr[i] = i * 10;
+    }
+    if (flag) {
+        if (arr[0] > 0) {
+            return arr[1];
+        } else {
+            return arr[2];
+        }
+    } else {
+        return mut_val;
+    }
+}

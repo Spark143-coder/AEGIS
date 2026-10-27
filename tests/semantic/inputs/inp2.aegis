@@ -1,0 +1,23 @@
+fn test_semantic_intrinsics(
+    sec bool bit,
+    sec u32 a,
+    sec u32 b,
+    pub u8[4] pub_arr1,
+    pub u8[4] pub_arr2,
+    pub u8[256] sbox,
+    sec u8[32] key
+) -> sec u32 {
+    let pub bool eq = (pub_arr1 == pub_arr2);
+    let pub u32 arr_len = len(pub_arr1);
+    print(arr_len);
+    print_hex(pub_arr1);
+
+    let sec u32 q = ct_div(a, b);
+    let sec u32 r = ct_rem(a, b);
+    let sec u32 selected = bit ? a : b;
+
+    let sec u8 table_val = sbox[r];
+    zeroize(key);
+
+    return q + r + selected + (table_val as u32);
+}

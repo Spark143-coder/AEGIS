@@ -1,0 +1,8 @@
+fn ct_swap_coordinates(sec bool bit, sec u64[4] x2, sec u64[4] x3) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let sec u64 tmp2 = bit ? x3[i] : x2[i];
+        let sec u64 tmp3 = bit ? x2[i] : x3[i];
+        x2[i] = tmp2;
+        x3[i] = tmp3;
+    }
+}

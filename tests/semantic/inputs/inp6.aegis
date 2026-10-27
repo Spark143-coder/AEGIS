@@ -1,0 +1,3 @@
+fn test_illegal_flow(sec u32 secret_val) {
+    let pub u32 leaked = secret_val;
+}

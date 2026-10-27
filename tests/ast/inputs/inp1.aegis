@@ -1,0 +1,16 @@
+const pub u8[4] GLOBAL_TABLE = [1, 2, 3, 4];
+
+fn helper(pub u32 x) -> pub u32 {
+    return x + 1;
+}
+
+fn test_ast_construction() -> pub u32 {
+    let pub u32[4] table = [10, 20, 30, 40];
+    let pub u32 l = len(table);
+    let pub u32 a = helper(10);
+    let pub u32 b = helper(helper(20));
+    let pub u32 c = rotl(a, 4);
+    let pub u32 d = rotr(b, 2);
+    let pub u32 deep_expr = (((((((((1 + 2) * 3) + 4) * 5) + 6) * 7) + 8) * 9) + 10);
+    return a + b + c + d + l + deep_expr;
+}

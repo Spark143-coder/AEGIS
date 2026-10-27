@@ -1,0 +1,13 @@
+fn test_parser_expressions(pub u32 a, pub u32 b, pub u32 c, pub bool f1, pub bool f2) -> pub u32 {
+    let pub u32 r1 = a + b * c;
+    let pub u32 r2 = (a + b) * c;
+    let pub u32 r3 = a - b - c;
+    let pub u32 r4 = a << 1 + 2;
+    let pub bool b1 = a + b > c - a;
+    let pub bool b2 = a == b && f1 || f2;
+    let pub u32 r5 = ~a + 1;
+    let pub bool b3 = !f1 && f2;
+    let pub u32 r6 = a & b | c ^ a;
+    let pub u32 ternary_res = f1 ? a : f2 ? b : c;
+    return r1 + r2 + r3 + r4 + r5 + r6 + ternary_res;
+}

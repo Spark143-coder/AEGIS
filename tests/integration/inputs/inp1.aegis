@@ -1,0 +1,6 @@
+fn poly1305_mul_add(sec u64 h0, sec u64 r0, pub u64 m0) -> sec u64 {
+    let sec u128 sum = (h0 as u128) + (m0 as u128);
+    let sec u128 prod = sum * (r0 as u128);
+    let sec u64 low = (prod as u64);
+    return low;
+}

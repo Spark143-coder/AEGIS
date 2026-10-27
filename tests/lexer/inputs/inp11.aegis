@@ -1,0 +1,2 @@
+fn test_unterminated_comment() {
+    /* unterminated block comment at end of input

@@ -1,0 +1,3 @@
+fn test_secret_div(sec u32 a, sec u32 b) {
+    let sec u32 c = a / b;
+}

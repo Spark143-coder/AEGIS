@@ -1,0 +1,5 @@
+fn test_secret_branch(sec bool flag) {
+    if (flag) {
+        let pub u32 x = 1;
+    }
+}

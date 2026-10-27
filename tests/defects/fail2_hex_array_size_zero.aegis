@@ -1,0 +1,7 @@
+// Defect 2: Hexadecimal Array Dimensions Evaluated to Zero (parser.yy line 278)
+// Expected: Array allocated with size 16 (0x10)
+// Actual: std::stoull defaults to base 10, reads '0', returns 0, falsely reporting non-zero size error
+fn test_hex_array_size() {
+    let pub u8[0x10] arr;
+}
+

@@ -1,0 +1,14 @@
+const pub u32 ROUNDS = 4;
+
+fn helper_round(sec u32 state, pub u32 round) -> sec u32 {
+    let sec u32 mixed = state ^ (round as u32);
+    return rotl(mixed, 3);
+}
+
+fn run_pipeline(sec u32 initial_secret) -> pub u32 {
+    let sec u32 st = initial_secret;
+    for (let pub u32 i = 0; i < ROUNDS; i = i + 1) {
+        st = helper_round(st, i);
+    }
+    return declassify(st);
+}

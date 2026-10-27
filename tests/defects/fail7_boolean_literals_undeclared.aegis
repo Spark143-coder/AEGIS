@@ -1,0 +1,8 @@
+// Defect 7: Missing Boolean Literal Tokens (true, false in lexer.l & parser.yy)
+// Expected: 'true' is parsed as a BooleanNode(true)
+// Actual: 'true' is lexed as an IDENTIFIER, causing 'use of undeclared identifier'
+fn test_bool_literals() -> pub bool {
+    let pub bool b = true;
+    return b;
+}
+

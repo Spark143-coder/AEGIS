@@ -1,0 +1,7 @@
+// Defect 3: Lexer Silently Swallows Invalid Characters (lexer.l line 127)
+// Expected: Compilation rejects invalid '@' character with exit code 1
+// Actual: Lexer drops '@' and emits no token, so parser succeeds and compiler exits with code 0
+fn test_swallowed_char() {
+    let pub u32 x @ = 5;
+}
+

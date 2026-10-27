@@ -1,0 +1,3 @@
+fn test_secret_write(pub u8[16] table, sec u32 idx) {
+    table[idx] = 0xFF;
+}

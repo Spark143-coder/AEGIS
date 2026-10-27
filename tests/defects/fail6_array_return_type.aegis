@@ -1,0 +1,7 @@
+// Defect 6: Array Return Types Commented Out in Grammar (parser.yy lines 329-330)
+// Expected: Compiles successfully (direct example from LANGUAGE_SPEC.md Section 2.3)
+// Actual: Syntax error because return_type commented out array_type_int
+fn process_block(pub u32 block_id, sec u8[16] key) -> sec u8[16] {
+    return key;
+}
+

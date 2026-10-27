@@ -1,0 +1,11 @@
+// Leading single line comment
+fn test_comments() {
+    // Comment within body
+    let pub u32 x = 1; // Trailing comment
+    /* Multiline comment
+       spanning several lines */
+    let pub u32 y = /* inline comment */ 2;
+    /* Multiline with symbols: == != + - * / && || -> */
+    let pub u32 z = 3;
+}
+// Trailing file comment

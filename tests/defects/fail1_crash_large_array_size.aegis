@@ -1,0 +1,7 @@
+// Defect 1: Fatal Parser Crash (std::out_of_range unhandled in parser.yy line 278)
+// Expected: Graceful error diagnostic with exit code 1
+// Actual: Process aborts with SIGABRT (exit code 134, core dumped)
+fn test_crash() {
+    let pub u8[99999999999999999999999999999999999999999999999999] arr;
+}
+

@@ -1,0 +1,17 @@
+fn test_semantic_scoping_types(pub bool flag, pub u8 a, sec u16 b, pub u32 public_input) -> sec u64 {
+    if (flag) {
+        let pub u32 block_var = 1;
+    } else {
+        let pub u32 block_var = 2;
+    }
+
+    let pub u8 max_u8 = 255;
+    let pub u16 max_u16 = 65535;
+    let pub u32 max_u32 = 4294967295;
+
+    let sec u32 secret_promoted = public_input;
+
+    let pub u32 wide_pub = a as u32;
+    let sec u64 wide_sec = b as u64;
+    return (wide_pub as u64) + wide_sec + (secret_promoted as u64);
+}
