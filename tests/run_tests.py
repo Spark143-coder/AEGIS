@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 import os
+import re
 import sys
 import subprocess
 import shutil
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(TESTS_DIR, ".."))
+
+# Normalize it to the repo-relative path so outputs and expected files are comparable across machines.
+_DEBUG_OPEN_RE = re.compile(r"(\[DEBUG\] Successfully opened: ).*/(tests/\S+\.aegis)")
+
+def normalize_output(text: str) -> str:
+    return _DEBUG_OPEN_RE.sub(r"\1\2", text)
 
 CANDIDATE_BINS = [
     os.path.join(PROJECT_ROOT, "build", "aegis"),
@@ -81,7 +88,8 @@ def run_category(category: str) -> tuple[int, int]:
             if process.stderr.strip():
                 # If there are semantic errors, append them
                 actual_log += "\n" + process.stderr.strip()
-                
+
+            actual_log = normalize_output(actual_log)
             with open(output_path, "w") as f:
                 f.write(actual_log)
 
@@ -91,9 +99,10 @@ def run_category(category: str) -> tuple[int, int]:
             print(f"Log saved to: outputs/{test_name}.out")
             continue
 
-        # 5. Compare
+        # 5. Compare (expected files may embed the absolute path of the
+        # machine that generated them, so normalize both sides)
         with open(expected_path, "r") as f:
-            expected_log = f.read().strip()
+            expected_log = normalize_output(f.read().strip())
 
         if actual_log == expected_log:
             print(f"PASS: {filename}")
