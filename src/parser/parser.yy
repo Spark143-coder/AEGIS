@@ -284,8 +284,14 @@ array_type_int
         ast::IntegerNode* size_node = static_cast<ast::IntegerNode*>($3);
         std::size_t arr_size = 0;
 
+        // Parse sizes as decimal by default, or hexadecimal if prefixed with 0x.
+        // Avoid base-0 parsing, which treats leading zeros as octal.
+        const std::string& raw_size = size_node->get_value();
+        const bool is_hex = raw_size.size() > 2 && raw_size[0] == '0'
+                            && (raw_size[1] == 'x' || raw_size[1] == 'X');
+
         try{
-            arr_size = std::stoull(size_node->get_value(),nullptr,0);
+            arr_size = std::stoull(raw_size, nullptr, is_hex ? 16 : 10);
         }
         catch(const std::out_of_range&){
             error(@3, "Array size is too large");

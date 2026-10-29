@@ -1,0 +1,10 @@
+// REGRESSION N2: array sizes must use the same literal semantics as the
+// semantic layer (decimal by default, 0x/0X hex) - not base-0 stoull, which
+// read "010" as octal 8 and "09" as 0 ("must have a non-zero size").
+// Expected sizes: 10, 9, 16, and 16 elements, respectively.
+fn n2_regression() {
+    let pub u8[010] dec_leading_zero;
+    let pub u8[09] nine;
+    let pub u8[0x10] hex_sixteen;
+    let pub u8[16] plain;
+}
