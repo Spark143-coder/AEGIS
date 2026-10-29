@@ -48,7 +48,7 @@ todo: insert later
 <C_COMMENT>.                    { /* comment */ }
 <C_COMMENT><<EOF>>              { 
                                   logger->error("Unterminated block comment at line {}", yylloc->begin.line); 
-                                  return yy::parser::make_YYEOF(*yylloc); 
+                                  throw yy::parser::syntax_error(*yylloc, "Unterminated block comment");
                                 }
 
 "sec"                           { return yy::parser::make_SEC(*yylloc); }

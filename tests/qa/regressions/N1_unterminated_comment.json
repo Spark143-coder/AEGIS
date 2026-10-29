@@ -1,0 +1,1 @@
+{"defect": "N1", "stage": "LEX", "description": "REGRESSION N1: unterminated block comment after a complete program must be a compile error (was silently accepted, exit 0). Fixed in lexer.l <C_COMMENT><<EOF>> by throwing yy::parser::syntax_error.", "expect": {"kind": "lex_trace", "lex_condition": "eof_in_comment", "spec_requires_reject": true}}

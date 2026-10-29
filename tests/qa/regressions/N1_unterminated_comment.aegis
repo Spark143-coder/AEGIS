@@ -1,0 +1,2 @@
+fn f() { }
+/* trailing unterminated comment reaches EOF
