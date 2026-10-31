@@ -1,0 +1,1 @@
+{"defect": "N4", "stage": "INT", "description": "REGRESSION N4: trailing-garbage parse errors print no AST dump (main.cpp gates to_string on parsed_ok; delete still unconditional).", "expect": {"kind": "pipeline_reject", "stage": "parse", "no_ast_dump": true}}

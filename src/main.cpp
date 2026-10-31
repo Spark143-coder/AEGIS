@@ -32,6 +32,7 @@ int main(int argc, char** argv){
     yy::parser parser(&loc);
 
     int parse_result = parser.parse();
+    const bool parsed_ok = (parse_result == 0);
 
     std::cout << "[DEBUG] Parsing finished with code: " << parse_result << std::endl;
     spdlog::shutdown();
@@ -57,8 +58,13 @@ int main(int argc, char** argv){
     }
 
     if (global_ast_root){
-        std::cout << global_ast_root->to_string(0);
+        // print the AST only if parsing succeeds, failed parses may leave a partial tree.
+        // Keep the dump for semantic errors, since parsing itself succeeded.
+        if (parsed_ok){
+            std::cout << global_ast_root->to_string(0);
+        }
         delete global_ast_root;
+        global_ast_root = nullptr;
     }
 
     return parse_result;

@@ -1,0 +1,4 @@
+// REGRESSION N4: a parse error must not print a partial AST dump.
+// The start rule may reduce before the trailing '}' is read, leaving
+// global_ast_root set despite the parse failure. Semantic errors still print the tree.
+fn f() { } }
