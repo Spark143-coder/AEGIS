@@ -717,6 +717,12 @@ TypeInfo SemanticAnalyzer::visit(BinaryOperationNode* node){
             if (!l.is_bool() || !r.is_bool()){
                 error(ctx + ": both operands must be bool");
             }
+            // && and || only work with public booleans.
+            // They are not allowed with secret booleans because evaluation takes different times.
+            if (sec == Secrecy::SEC){
+                error(ctx + ": logical operators require public bool operands "
+                            "(secret-dependent evaluation is a timing side channel)");
+            }
             return TypeInfo::make_scalar(PrimitiveType::BOOL, sec);
 
         case Operator::BIT_SHIFT_LEFT:
