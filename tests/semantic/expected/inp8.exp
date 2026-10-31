@@ -1,0 +1,14 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp8.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: modify_readonly
+		Arguments:
+			Argument: const sec u32[4] arr
+		Body:
+			Block Node:
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 0
+					Integer Node: 42
+Semantic error: in function 'modify_readonly': cannot assign to element of const array 'arr'

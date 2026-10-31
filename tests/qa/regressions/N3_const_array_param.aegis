@@ -1,0 +1,16 @@
+// REGRESSION N3: const array parameters must be read-only.
+// w_bad must be REJECTED (write to const param);
+// r_ok must be ACCEPTED (const param readable; const global -> const param).
+const pub u32[4] G = [1, 2, 3, 4];
+
+fn w_bad(const sec u32[4] arr) {
+    arr[0] = 42;
+}
+
+fn r_ok(const pub u32[4] p) -> pub u32 {
+    return p[0];
+}
+
+fn drv() -> pub u32 {
+    return r_ok(G);
+}

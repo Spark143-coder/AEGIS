@@ -233,7 +233,9 @@ bool SemanticAnalyzer::declare_function(FunctionNode* fn){
         if (!seen.insert(p->identifier_).second){
             error("function '" + name + "': duplicate parameter '" + p->identifier_ + "'");
         }
-        info.parameters.push_back(TypeInfo{p->primitive_type_, p->secrecy_, Mutability::MUT, p->symbol_type_, p->array_size_});
+        info.parameters.push_back(TypeInfo{p->primitive_type_, p->secrecy_,
+                                           p->is_const_ref_ ? Mutability::CONST : Mutability::MUT,
+                                           p->symbol_type_, p->array_size_});
     }
     info.return_type = fn->return_signature_ ? TypeInfo{fn->return_signature_->primitive_type_, fn->return_signature_->secrecy_, Mutability::MUT, fn->return_signature_->symbol_type_, fn->return_signature_->array_size_} : TypeInfo::make_void();
 
@@ -251,8 +253,9 @@ void SemanticAnalyzer::visit(FunctionNode* node){
 
     ScopeGuard params_scope(table_);
     for (ArgumentNode* p : node->fn_arguments_){
-        TypeInfo t{p->primitive_type_, p->secrecy_, Mutability::MUT, p->symbol_type_, p->array_size_};
-        t.mutability = Mutability::MUT;
+        TypeInfo t{p->primitive_type_, p->secrecy_,
+                   p->is_const_ref_ ? Mutability::CONST : Mutability::MUT,
+                   p->symbol_type_, p->array_size_};
         if (!table_.declare_symbol(p->identifier_, t)){
             error("parameter '" + p->identifier_ + "' shadows an existing global symbol");
         }
@@ -840,7 +843,7 @@ void SemanticAnalyzer::check_argument(const TypeInfo& param, const TypeInfo& arg
             error(ctx + ": array secrecy labels are invariant (expected " + param.to_string() + ", found " + arg.to_string() + ")");
         }
 
-        if (arg.mutability == Mutability::CONST){
+        if (arg.mutability == Mutability::CONST && param.mutability != Mutability::CONST){
             error(ctx + ": a const array cannot be passed to a parameter that may be modified");
         }
         return;
