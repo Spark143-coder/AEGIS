@@ -89,6 +89,7 @@ TypeInfo TypeInfo::make_literal(u128 value){
     TypeInfo t = make_scalar(PrimitiveType::U32, Secrecy::PUB);
     t.is_int_literal = true;
     t.literal_value = value;
+    t.is_constant_value = true;
     return t;
 }
 

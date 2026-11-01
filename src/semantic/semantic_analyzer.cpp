@@ -128,6 +128,49 @@ std::string aegis_name(AEGISOperator op){
     return "?";
 }
 
+// Compile-time evaluation of an operator over two exact integer constants.
+// Returns false when the result is not representable in 128 bits (or the operator is not
+// foldable); the caller then falls back to ordinary typed arithmetic.
+bool fold_literals(Operator op, u128 a, u128 b, u128& out){
+    const u128 max = ~static_cast<u128>(0);
+    switch (op){
+        case Operator::PLUS:
+            if (a > max - b) return false;
+            out = a + b;
+            return true;
+        case Operator::MINUS:
+            if (a < b) return false;
+            out = a - b;
+            return true;
+        case Operator::MUL:
+            if (a != 0 && b > max / a) return false;
+            out = a * b;
+            return true;
+        case Operator::DIV:
+            if (b == 0) return false;
+            out = a / b;
+            return true;
+        case Operator::MODULO:
+            if (b == 0) return false;
+            out = a % b;
+            return true;
+        case Operator::BIT_AND: out = a & b; return true;
+        case Operator::BIT_OR:  out = a | b; return true;
+        case Operator::BIT_XOR: out = a ^ b; return true;
+        case Operator::BIT_SHIFT_LEFT:
+            if (b >= 128) return false;
+            if (b == 0){ out = a; return true; }
+            if ((a >> (128 - static_cast<unsigned>(b))) != 0) return false;
+            out = a << static_cast<unsigned>(b);
+            return true;
+        case Operator::BIT_SHIFT_RIGHT:
+            out = (b >= 128) ? 0 : (a >> static_cast<unsigned>(b));
+            return true;
+        default:
+            return false;
+    }
+}
+
 constexpr std::size_t kMaxObliviousTable = 256;
 
 }
@@ -232,6 +275,10 @@ bool SemanticAnalyzer::declare_function(FunctionNode* fn){
 
         if (!seen.insert(p->identifier_).second){
             error("function '" + name + "': duplicate parameter '" + p->identifier_ + "'");
+        }
+
+        if (p->symbol_type_ == SymbolType::ARRAY && p->array_size_ == 0){
+            error("function '" + name + "': array parameter '" + p->identifier_ + "' must have a non-zero size");
         }
         info.parameters.push_back(TypeInfo{p->primitive_type_, p->secrecy_,
                                            p->is_const_ref_ ? Mutability::CONST : Mutability::MUT,
@@ -494,7 +541,10 @@ void SemanticAnalyzer::visit(ReturnNode* node){
 }
 
 void SemanticAnalyzer::visit(ZeroizeNode* node){
-    (void)mutable_array_target(node->Target_, "zeroize");
+    const TypeInfo t = mutable_array_target(node->Target_, "zeroize");
+    if (!t.is_secret()){
+        error("zeroize: argument must be a secret array (sec T[N]), found " + t.to_string());
+    }
 }
 
 // Expressions
@@ -691,6 +741,18 @@ TypeInfo SemanticAnalyzer::visit(BinaryOperationNode* node){
     const std::string ctx = "operator '" + op_symbol(op) + "'";
     const Secrecy sec = join(l.secrecy, r.secrecy);
 
+    // Constant folding: `1 << 40`, `0xFF & 0x0F`, `2 * 8` stay integer literals so they can
+    // initialize any integer width instead of being forced to u32.
+    if (l.is_constant_value && r.is_constant_value){
+        if ((op == Operator::DIV || op == Operator::MODULO) && r.literal_value == 0){
+            error(ctx + ": division by zero in constant expression");
+        }
+        u128 folded = 0;
+        if (fold_literals(op, l.literal_value, r.literal_value, folded)){
+            return TypeInfo::make_literal(folded);
+        }
+    }
+
     switch (op){
         case Operator::EQUALS_TO:
         case Operator::NOT_EQUALS_TO:
@@ -779,6 +841,7 @@ TypeInfo SemanticAnalyzer::visit(TernaryNode* node){
     if (t.is_int_literal && f.is_int_literal){
         TypeInfo lit = TypeInfo::make_literal(std::max(t.literal_value, f.literal_value));
         lit.secrecy = s;
+        lit.is_constant_value = false;   // literal_value is only an upper bound here
         return lit;
     }
     TypeInfo r = unify_scalars(t, f, "ternary branches");
@@ -965,7 +1028,9 @@ TypeInfo SemanticAnalyzer::visit(AEGISNode* node){
             if (!t.is_array()){
                 error("len: argument must be an array");
             }
-            return TypeInfo::make_scalar(PrimitiveType::U32, Secrecy::PUB);
+            // Spec 4.1: len() is the compile-time constant N, so it is an exact integer literal
+            // (usable in constant folding, bounds checks and any integer width that can hold N).
+            return TypeInfo::make_literal(t.array_size);
         }
         case AEGISOperator::ROTL:
         case AEGISOperator::ROTR: {

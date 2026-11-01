@@ -26,6 +26,7 @@ struct TypeInfo {
     bool is_void = false;
     bool is_int_literal = false;
     u128 literal_value = 0;
+    bool is_constant_value = false;
 
     static TypeInfo make_void();
     static TypeInfo make_scalar(ast::PrimitiveType type, ast::Secrecy secrecy, ast::Mutability mutability = ast::Mutability::MUT);
