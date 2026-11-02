@@ -110,6 +110,7 @@ private:
 
     // Module state
     std::ostringstream module_;
+    std::ostringstream helpers_;
     std::unordered_map<std::string, FunctionSig> fns_;
     std::unordered_set<std::string> declared_intrinsics_;
     std::unordered_set<std::string> emitted_helpers_;

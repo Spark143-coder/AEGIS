@@ -81,6 +81,7 @@ int main(int argc, char** argv){
 
             if (!codegen_ok){
                 std::cerr << "Codegen failed." << std::endl;
+                std::cerr << ir_stream.str() << std::endl;
                 parse_result = 1;
             }
             else{
