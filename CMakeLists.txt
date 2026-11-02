@@ -60,6 +60,7 @@ add_flex_bison_dependency(Lexer Parser)
 add_executable(compiler_binary
         src/main.cpp
         src/ast/node.cpp
+        src/codegen/codegen.cpp
         src/semantic/symbol_table.cpp
         src/semantic/semantic_analyzer.cpp
         ${BISON_Parser_OUTPUTS}

@@ -1,9 +1,12 @@
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include <cstdio>
 #include "parser.tab.hpp"
 #include <spdlog/spdlog.h>
 #include "ast/node.hpp"
 #include "semantic/semantic_analyzer.hpp"
+#include "codegen/codegen.hpp"
 
 extern FILE* yyin;
 extern void yyrestart(FILE* input_file);
@@ -11,15 +14,32 @@ extern void yyrestart(FILE* input_file);
 ast::ProgramNode* global_ast_root = nullptr;
 
 int main(int argc, char** argv){
-    if (argc > 1){
-        FILE* file = std::fopen(argv[1], "r");
+    std::string input_path;
+    std::string output_path;
+    bool emit_llvm = false;
+
+    for (int i = 1; i < argc; ++i){
+        std::string arg = argv[i];
+        if (arg == "--emit-llvm"){
+            emit_llvm = true;
+        }
+        else if (arg == "-o" && i + 1 < argc){
+            output_path = argv[++i];
+        }
+        else if (input_path.empty()){
+            input_path = arg;
+        }
+    }
+
+    if (!input_path.empty()){
+        FILE* file = std::fopen(input_path.c_str(), "r");
 
         if (!file){
-            std::cerr << "Error: Could not open input file: " << argv[1] << std::endl;
+            std::cerr << "Error: Could not open input file: " << input_path << std::endl;
             return 1;
         }
 
-        std::cout << "[DEBUG] Successfully opened: " << argv[1] << std::endl;
+        std::cout << "[DEBUG] Successfully opened: " << input_path << std::endl;
 
         yyin = file;
         yyrestart(file);
@@ -37,7 +57,7 @@ int main(int argc, char** argv){
     std::cout << "[DEBUG] Parsing finished with code: " << parse_result << std::endl;
     spdlog::shutdown();
 
-    if (argc > 1 && yyin){
+    if (!input_path.empty() && yyin){
         std::fclose(yyin);
     }
 
@@ -54,6 +74,29 @@ int main(int argc, char** argv){
         }
         else{
             std::cout << "Semantic analysis passed." << std::endl;
+
+            codegen::CodeGenerator codegen;
+            std::stringstream ir_stream;
+            bool codegen_ok = codegen.generate(global_ast_root, ir_stream);
+
+            if (!codegen_ok){
+                std::cerr << "Codegen failed." << std::endl;
+                parse_result = 1;
+            }
+            else{
+                if (!output_path.empty()){
+                    std::ofstream ofs(output_path);
+                    if (ofs.is_open()){
+                        ofs << ir_stream.str();
+                    }
+                    else{
+                        std::cerr << "Error: Could not open output file: " << output_path << std::endl;
+                    }
+                }
+                if (emit_llvm){
+                    std::cout << ir_stream.str() << std::endl;
+                }
+            }
         }
     }
 

@@ -46,6 +46,7 @@ private:
     // Dispatchers and helpers
     void analyze_statement(ast::Node* node);
     TypeInfo analyze_expression(ast::Node* node);
+    TypeInfo analyze_expression_impl(ast::Node* node);
     TypeInfo analyze_lvalue(ast::Node* node);
     TypeInfo analyze_builtin_call(ast::FunctionCallNode* node);
 

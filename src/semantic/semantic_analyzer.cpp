@@ -300,7 +300,13 @@ void SemanticAnalyzer::visit(FunctionNode* node){
         if (!table_.declare_symbol(p->identifier_, t)){
             error("parameter '" + p->identifier_ + "' shadows an existing global symbol");
         }
+        p->set_cached_type(t);
     }
+
+    if (node->return_signature_){
+        node->return_signature_->set_cached_type(current_function_->return_type);
+    }
+    node->set_cached_type(current_function_->return_type);
 
     visit(node->fn_block_);
 
@@ -366,6 +372,7 @@ void SemanticAnalyzer::visit(VariableNode* node){
                 check_assignable(elem, et, ctx + " (element " + std::to_string(idx) + ")");
                 ++idx;
             }
+            list->set_cached_type(declared);
         }
         else if (dynamic_cast<FunctionCallNode*>(node->init_exp_)){
             TypeInfo v = analyze_expression(node->init_exp_);
@@ -383,6 +390,8 @@ void SemanticAnalyzer::visit(VariableNode* node){
         check_assignable(declared, v, ctx);
     }
 
+    sym->set_cached_type(declared);
+    node->set_cached_type(declared);
     table_.declare_symbol(name, declared);
 }
 
@@ -425,7 +434,7 @@ void SemanticAnalyzer::analyze_statement(Node* n){
     }
 
     if (auto* p = dynamic_cast<FunctionCallNode*>(n)){
-        (void)visit(p);
+        (void)analyze_expression(p);
         return;
     }
 
@@ -454,6 +463,7 @@ TypeInfo SemanticAnalyzer::analyze_lvalue(Node* n){
         if (t.mutability == Mutability::CONST){
             error("cannot assign to const '" + id->Identifier_ + "'");
         }
+        n->set_cached_type(t);
         return t;
     }
     if (auto* acc = dynamic_cast<ArrayAccessNode*>(n)){
@@ -466,7 +476,9 @@ TypeInfo SemanticAnalyzer::analyze_lvalue(Node* n){
             error("cannot assign to element of const array '" + acc->Identifier_ + "'");
         }
         check_array_index(arr, acc->Identifier_, acc->Index_, true);
-        return TypeInfo::make_scalar(arr.primitive_type, arr.secrecy);
+        TypeInfo elem = TypeInfo::make_scalar(arr.primitive_type, arr.secrecy);
+        acc->set_cached_type(elem);   // element type of the store target (index node is cached via analyze_expression)
+        return elem;
     }
     error("invalid assignment target");
 }
@@ -542,11 +554,20 @@ void SemanticAnalyzer::visit(ZeroizeNode* node){
 }
 
 // Expressions
+
+// Evaluates an expression's type and caches it directly on the node
+// so CodeGen knows the integer width and secrecy (sec/pub).
 TypeInfo SemanticAnalyzer::analyze_expression(Node* n){
     if (!n){
         error("internal error: null expression");
     }
 
+    TypeInfo t = analyze_expression_impl(n);
+    n->set_cached_type(t);
+    return t;
+}
+
+TypeInfo SemanticAnalyzer::analyze_expression_impl(Node* n){
     if (auto* p = dynamic_cast<IdentifierNode*>(n)){
         return visit(p);
     }
@@ -965,6 +986,7 @@ TypeInfo SemanticAnalyzer::mutable_array_target(Node* node, const std::string& c
     if (t.mutability == Mutability::CONST){
         error(ctx + ": '" + id->Identifier_ + "' is const");
     }
+    id->set_cached_type(t);
     return t;
 }
 

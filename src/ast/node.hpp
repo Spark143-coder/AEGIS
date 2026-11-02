@@ -3,6 +3,10 @@
 #include <string>
 #include <vector>
 
+#include "ast/types.hpp"
+
+namespace codegen { class CodeGenerator; }
+
 namespace semantic { class SemanticAnalyzer; }
 
 namespace ast{
@@ -16,13 +20,29 @@ public:
 
     virtual std::string to_string(std::size_t indent = 0) const = 0;
 
+    // Frozen type information, filled in by SemanticAnalyzer during the analysis
+    // pass (bottom-up, i.e. exactly when the visit() result propagates upward).
+    // Codegen reads this instead of re-deriving width/secrecy/arrayness.
+    // Kept silent in to_string() so parser/integration golden dumps stay identical.
+    void set_cached_type(const TypeInfo& info){
+        cached_type_ = info;
+        type_cached_ = true;
+    }
+
+    const TypeInfo& cached_type() const { return cached_type_; }
+    bool has_cached_type() const { return type_cached_; }
+
 protected:
     static std::string to_string_make_indent(std::size_t indent = 0);
+
+    TypeInfo cached_type_;     // valid only when type_cached_ is true
+    bool type_cached_ = false;
 };
 
 
 class ProgramNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ProgramNode(std::vector<Node*> declarations);
     ~ProgramNode() override;
@@ -32,33 +52,6 @@ private:
     std::vector<Node*> declarations_;
 };
 
-
-enum class Secrecy{
-    SEC,
-    PUB
-};
-
-
-enum class PrimitiveType{
-    BOOL,
-    U8,
-    U16,
-    U32,
-    U64,
-    U128
-};
-
-
-enum class SymbolType{
-    VARIABLE,
-    ARRAY
-};
-
-
-enum class Mutability{
-    CONST,
-    MUT
-};
 
 //Binary Operators including arithmetic,logical, bitwise
 enum class Operator{
@@ -101,6 +94,7 @@ enum class AEGISOperator{
 
 class SymbolNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     SymbolNode(Mutability mutability,Secrecy secrecy,PrimitiveType primitive_type,SymbolType symbol_type,std::string identifier,std::size_t array_size);
     std::string to_string(std::size_t indent) const override;
@@ -116,6 +110,7 @@ private:
 
 class ArgumentNode : public Node {
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ArgumentNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::string identifier, std::size_t array_size, bool is_const_ref);
     std::string to_string(std::size_t indent) const override;
@@ -130,6 +125,7 @@ private:
 
 class ReturnTypeNode : public Node {
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ReturnTypeNode(Secrecy secrecy, PrimitiveType primitive_type, SymbolType symbol_type, std::size_t array_size);
     std::string to_string(std::size_t indent) const override;
@@ -143,6 +139,7 @@ private:
 //AST Nodes for specific blocks {}
 class BlockNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     BlockNode(std::vector<Node*> BlockStatements);
     ~BlockNode() override;
@@ -156,6 +153,7 @@ private:
 //AST Nodes for function
 class FunctionNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     FunctionNode(std::string fn_identifier,std::vector<ArgumentNode*> fn_arguments,ReturnTypeNode* return_signature,BlockNode* fn_block);
     ~FunctionNode() override;
@@ -172,6 +170,7 @@ private:
 //AST node for variable declaration
 class VariableNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     VariableNode(SymbolNode* variable,Node* init_exp);
     ~VariableNode() override;
@@ -186,6 +185,7 @@ private:
 //AST node for Assignments
 class AssignmentNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     AssignmentNode(Node* target,Node* expression);
     ~AssignmentNode() override;
@@ -200,6 +200,7 @@ private:
 //AST node for if/else
 class IfNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     IfNode(Node* condExp,BlockNode* IfBody,BlockNode* ElseBody);
     ~IfNode() override;
@@ -215,6 +216,7 @@ private:
 //AST node for for loop
 class ForLoopNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ForLoopNode(Node* InitStatement,Node* CondExpression,Node* UpdateStatement,BlockNode* Body);
     ~ForLoopNode() override;
@@ -232,6 +234,7 @@ private:
 //AST node for while loop
 class WhileLoopNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     WhileLoopNode(Node* CondExpression,BlockNode* Body);
     ~WhileLoopNode() override;
@@ -245,6 +248,7 @@ private:
 //AST node for returning statement of function
 class ReturnNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ReturnNode(Node* ReturnExp);
     ~ReturnNode() override;
@@ -257,6 +261,7 @@ private:
 //AST node for zeroize
 class ZeroizeNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ZeroizeNode(Node* Target);
     ~ZeroizeNode() override;
@@ -268,6 +273,7 @@ private:
 
 class BinaryOperationNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     BinaryOperationNode(Node* LeftExp,Operator BinOp,Node* RightExp);
     ~BinaryOperationNode() override;
@@ -281,6 +287,7 @@ private:
 
 class UnaryOperationNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     UnaryOperationNode(UnaryOperator UnOp,Node* TargetExp);
     ~UnaryOperationNode() override;
@@ -293,6 +300,7 @@ private:
 
 class TernaryNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     TernaryNode(Node* CondExpression,Node* TruePath,Node* FalsePath);
     ~TernaryNode() override;
@@ -306,6 +314,7 @@ private:
 
 class TypeCastNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     TypeCastNode(Node* Expression,PrimitiveType Type);
     ~TypeCastNode() override;
@@ -318,6 +327,7 @@ private:
 
 class FunctionCallNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     FunctionCallNode(std::string FnName,std::vector<Node*> Arguments);
     ~FunctionCallNode() override;
@@ -330,6 +340,7 @@ private:
 
 class AEGISNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     AEGISNode(AEGISOperator Op,std::vector<Node*> Arguments);
     ~AEGISNode() override;
@@ -342,6 +353,7 @@ private:
 
 class ArrayAccessNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ArrayAccessNode(std::string Identifier,Node* Index);
     ~ArrayAccessNode() override;
@@ -354,6 +366,7 @@ private:
 
 class IdentifierNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     IdentifierNode(std::string Identifier);
 
@@ -364,6 +377,7 @@ private:
 
 class IntegerNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     IntegerNode(std::string RawValue);
 
@@ -376,6 +390,7 @@ private:
 
 class BooleanNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     BooleanNode(bool value);
 
@@ -386,6 +401,7 @@ private:
 
 class ArrayInitNode : public Node{
     friend class semantic::SemanticAnalyzer;
+    friend class codegen::CodeGenerator;
 public:
     ArrayInitNode(std::vector<Node*> InitValue);
     ~ArrayInitNode() override;

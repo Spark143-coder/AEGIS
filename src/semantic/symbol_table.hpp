@@ -1,5 +1,6 @@
 #pragma once
 #include "ast/node.hpp"
+#include "ast/types.hpp"
 #include <cstddef>
 #include <string>
 #include <unordered_map>
@@ -7,40 +8,11 @@
 
 namespace semantic {
 
-__extension__ typedef unsigned __int128 u128;
-
-std::size_t bit_width(ast::PrimitiveType type);
-bool literal_fits(u128 value, ast::PrimitiveType type);
-ast::Secrecy join(ast::Secrecy a, ast::Secrecy b);
-std::string primitive_name(ast::PrimitiveType type);
-std::string u128_to_string(u128 value);
-
-// Type information for variables, expressions, and return types
-struct TypeInfo {
-    ast::PrimitiveType primitive_type = ast::PrimitiveType::U32;
-    ast::Secrecy secrecy = ast::Secrecy::PUB;
-    ast::Mutability mutability = ast::Mutability::MUT;
-    ast::SymbolType symbol_type = ast::SymbolType::VARIABLE;
-    std::size_t array_size = 0;
-
-    bool is_void = false;
-    bool is_int_literal = false;
-    u128 literal_value = 0;
-    bool is_constant_value = false;
-
-    static TypeInfo make_void();
-    static TypeInfo make_scalar(ast::PrimitiveType type, ast::Secrecy secrecy, ast::Mutability mutability = ast::Mutability::MUT);
-    static TypeInfo make_array(ast::PrimitiveType type, ast::Secrecy secrecy, std::size_t size, ast::Mutability mutability = ast::Mutability::MUT);
-    static TypeInfo make_literal(u128 value);
-
-    bool is_array() const { return symbol_type == ast::SymbolType::ARRAY; }
-    bool is_scalar() const { return !is_void && !is_array(); }
-    bool is_secret() const { return secrecy == ast::Secrecy::SEC; }
-    bool is_bool() const { return is_scalar() && !is_int_literal && primitive_type == ast::PrimitiveType::BOOL; }
-
-    bool same_base_type(const TypeInfo& other) const;
-    std::string to_string() const;
-};
+// The type vocabulary now lives in ast/types.hpp (shared with the AST nodes,
+// which need to cache TypeInfo for codegen). These aliases keep every
+// existing unqualified use inside namespace semantic compiling unchanged.
+using TypeInfo = ast::TypeInfo;
+using u128 = ast::u128;
 
 struct FunctionInfo {
     std::string name;
