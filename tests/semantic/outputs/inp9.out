@@ -1,0 +1,20 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp9.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: sec_logical_forbidden
+		Arguments:
+			Argument: sec bool a
+			Argument: sec bool b
+		Return Type:
+			Return Type: sec bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec bool c
+					Initialized with:
+						Binary Operation Node: &&
+							Identifier Node: a
+							Identifier Node: b
+				Return Node:
+					Identifier Node: c
+Semantic error: in function 'sec_logical_forbidden': operator '&&': logical operators require public bool operands (secret-dependent evaluation is a timing side channel)

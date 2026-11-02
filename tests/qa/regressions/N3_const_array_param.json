@@ -1,1 +1,12 @@
-{"defect": "N3", "stage": "INT", "description": "REGRESSION N3: const array parameters are enforced. is_const_ref_ is propagated into parameter TypeInfo (was hardcoded Mutability::MUT), and const array arguments are allowed only for const parameters. This program contains an intentionally invalid function (w_bad) plus a valid one (r_ok); the invalid part must produce 'cannot assign to element of const array'.", "expect": {"kind": "pipeline_reject", "stage": "semantic", "error_contains": ["cannot assign to element of const array 'arr'"]}}
+{
+    "defect": "N3",
+    "stage": "INT",
+    "description": "REGRESSION N3: const array parameters are enforced. is_const_ref_ is propagated into parameter TypeInfo (was hardcoded Mutability::MUT), and const array arguments are allowed only for const parameters. This program contains an intentionally invalid function (w_bad) plus a valid one (r_ok); the invalid part must produce 'cannot assign to element of const array'.",
+    "expect": {
+        "kind": "pipeline_reject",
+        "stage": "semantic",
+        "error_contains": [
+            "cannot assign to element of const array 'arr'"
+        ]
+    }
+}

@@ -1,4 +1,4 @@
-[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/semantic/inputs/inp6.aegis
+[DEBUG] Successfully opened: tests/semantic/inputs/inp6.aegis
 [DEBUG] Parsing finished with code: 0
 ProgramNode:
 	Function Node: test_illegal_flow

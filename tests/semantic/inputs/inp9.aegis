@@ -1,0 +1,6 @@
+// REGRESSION fail5: && and || are pub bool only
+// This program intentionally uses sec bool operands and must be REJECTED.
+fn sec_logical_forbidden(sec bool a, sec bool b) -> sec bool {
+    let sec bool c = a && b;
+    return c;
+}

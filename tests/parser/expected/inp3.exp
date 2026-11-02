@@ -1,0 +1,3 @@
+[DEBUG] Successfully opened: tests/parser/inputs/inp3.aegis
+[DEBUG] Parsing finished with code: 1
+Syntax error at line 2: Unterminated block comment

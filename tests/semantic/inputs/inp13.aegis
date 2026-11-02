@@ -1,0 +1,10 @@
+
+// no error as declassified
+fn func(sec u32 a,sec u32 b){
+    let pub u32 c = declassify(a+b);
+    c = declassify(a-b);
+    c = declassify(ct_mul(a,b));
+    c = declassify(ct_div(a,b));
+    c = declassify((a > b)?a:b);
+    c = declassify(a^b);
+}

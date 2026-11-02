@@ -1,0 +1,12 @@
+
+
+fn test(sec u32 cond){
+    let pub u32 i = 0;
+    while(i < declassify(cond)){
+        i = i + 2;
+    }
+    for(let pub u32 j = 0; j < cond; j = j + 2){
+        j = j - 1;
+    }
+    
+}

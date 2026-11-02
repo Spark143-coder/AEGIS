@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp12.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: func
+		Arguments:
+			Argument: sec u32 a
+			Argument: sec u32 b
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: a
+							Identifier Node: b
+Semantic error: in function 'func': initializer of 'c': secret value would flow into a public location (use declassify to reveal it explicitly)

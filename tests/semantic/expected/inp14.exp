@@ -1,0 +1,38 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp14.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: func
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32[2] array
+					Initialized with:
+						ArrayInit Node: 
+							Integer Node: 0x10
+							Integer Node: 0x12
+				Variable Declaration:
+					Symbol Node: mut pub u32 b
+					Initialized with:
+						Integer Node: 0
+				If Node:
+					Condition:
+						Binary Operation Node: >
+							Array Access Node: array
+								Index Expression:
+									Integer Node: 0
+							Integer Node: 8
+					If Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: b
+								Integer Node: 1
+					Else Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: b
+								Integer Node: 8
+				Return Node:
+					Identifier Node: b
+Semantic error: in function 'func': if condition depends on secret data; secret-dependent control flow is forbidden (timing side channel)

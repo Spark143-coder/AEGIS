@@ -1,0 +1,20 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp17.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: func
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[280] array
+				Variable Declaration:
+					Symbol Node: mut sec u32 id
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 a
+					Initialized with:
+						AEGIS Intrinsic: declassify
+							Array Access Node: array
+								Index Expression:
+									Identifier Node: id
+Semantic error: in function 'func': secret index into 'array' (280 elements): tables larger than 256 cannot be lowered to an oblivious scan

@@ -1,0 +1,13 @@
+
+//semantic error : only public expressions allowed in condition of branch statements
+fn func() -> pub u32{
+    let sec u32[2] array= [0x10, 0x12];
+    let pub u32 b = 0;
+    if(array[0] > 8){
+        b = 1;
+    }
+    else{
+        b = 8;
+    }
+    return b;
+}

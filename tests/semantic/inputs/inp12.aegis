@@ -1,0 +1,4 @@
+//semantic error as secret data flowing into public
+fn func(sec u32 a,sec u32 b){
+    let pub u32 c = (a+b);
+}

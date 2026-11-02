@@ -1,0 +1,5 @@
+fn func(){
+    let pub u32[280] array;
+    let sec u32 id = 0;
+    let pub u32 a = declassify(array[id]);
+}

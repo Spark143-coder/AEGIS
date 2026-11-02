@@ -1,0 +1,22 @@
+[DEBUG] Successfully opened: tests/parser/inputs/inp4.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: func
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[16] arr
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Array Access Node: arr
+								Index Expression:
+									Integer Node: 0
+							Integer Node: 8
+					If Path:
+						Block Node:
+							Return Node:
+								Integer Node: 32
+Semantic error: in function 'func': not all control paths return a value of type pub u32

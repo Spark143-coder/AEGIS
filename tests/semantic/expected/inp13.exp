@@ -1,0 +1,53 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp13.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: func
+		Arguments:
+			Argument: sec u32 a
+			Argument: sec u32 b
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						AEGIS Intrinsic: declassify
+							Binary Operation Node: +
+								Identifier Node: a
+								Identifier Node: b
+				Assignment Node:
+					Identifier Node: c
+					AEGIS Intrinsic: declassify
+						Binary Operation Node: -
+							Identifier Node: a
+							Identifier Node: b
+				Assignment Node:
+					Identifier Node: c
+					AEGIS Intrinsic: declassify
+						AEGIS Intrinsic: ct_mul
+							Identifier Node: a
+							Identifier Node: b
+				Assignment Node:
+					Identifier Node: c
+					AEGIS Intrinsic: declassify
+						AEGIS Intrinsic: ct_div
+							Identifier Node: a
+							Identifier Node: b
+				Assignment Node:
+					Identifier Node: c
+					AEGIS Intrinsic: declassify
+						Ternary Node:
+							Condition:
+								Binary Operation Node: >
+									Identifier Node: a
+									Identifier Node: b
+							True Path:
+								Identifier Node: a
+							False Path:
+								Identifier Node: b
+				Assignment Node:
+					Identifier Node: c
+					AEGIS Intrinsic: declassify
+						Binary Operation Node: ^
+							Identifier Node: a
+							Identifier Node: b

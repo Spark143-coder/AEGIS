@@ -1,0 +1,49 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp16.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test
+		Arguments:
+			Argument: sec u32 cond
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 i
+					Initialized with:
+						Integer Node: 0
+				While Loop Node:
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							AEGIS Intrinsic: declassify
+								Identifier Node: cond
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: i
+								Binary Operation Node: +
+									Identifier Node: i
+									Integer Node: 2
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 j
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: j
+							Identifier Node: cond
+					Update:
+						Assignment Node:
+							Identifier Node: j
+							Binary Operation Node: +
+								Identifier Node: j
+								Integer Node: 2
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: j
+								Binary Operation Node: -
+									Identifier Node: j
+									Integer Node: 1
+Semantic error: in function 'test': for-loop condition depends on secret data; secret-dependent control flow is forbidden (timing side channel)

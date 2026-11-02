@@ -1,4 +1,4 @@
-[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/semantic/inputs/inp5.aegis
+[DEBUG] Successfully opened: tests/semantic/inputs/inp5.aegis
 [DEBUG] Parsing finished with code: 0
 ProgramNode:
 	Function Node: test_secret_write

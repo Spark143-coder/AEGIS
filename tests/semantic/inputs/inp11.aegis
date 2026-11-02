@@ -1,0 +1,10 @@
+
+fn func(sec u32 id,sec u32[2] arr) {
+    arr[0] = id;
+}
+
+fn fun() {
+    let pub u32 ID = 90;
+    let sec u32[2] arr = [9,9];
+    func(ID,arr);
+}

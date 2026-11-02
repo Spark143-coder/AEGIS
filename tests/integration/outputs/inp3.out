@@ -1,4 +1,4 @@
-[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/integration/inputs/inp3.aegis
+[DEBUG] Successfully opened: tests/integration/inputs/inp3.aegis
 [DEBUG] Parsing finished with code: 0
 Semantic analysis passed.
 ProgramNode:

@@ -1,1 +1,8 @@
-{"defect": "N2", "stage": "INT", "description": "REGRESSION N2: array size literals parse consistently (decimal/hex, no octal). u8[010]=10, u8[09]=9, u8[0x10]=16. Fixed in parser.yy array_type_int by passing the base explicitly to std::stoull.", "expect": {"kind": "pipeline_accept"}}
+{
+    "defect": "N2",
+    "stage": "INT",
+    "description": "REGRESSION N2: array size literals parse consistently (decimal/hex, no octal). u8[010]=10, u8[09]=9, u8[0x10]=16. Fixed in parser.yy array_type_int by passing the base explicitly to std::stoull.",
+    "expect": {
+        "kind": "pipeline_accept"
+    }
+}

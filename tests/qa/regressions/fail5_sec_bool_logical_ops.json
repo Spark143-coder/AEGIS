@@ -1,1 +1,12 @@
-{"defect": "fail5", "stage": "INT", "description": "REGRESSION fail5: && / || on sec bool must be a compile error (spec 3.3). Fixed in semantic_analyzer.cpp visit(BinaryOperationNode) by rejecting logical operators whose joined operand secrecy is SEC.", "expect": {"kind": "pipeline_reject", "stage": "semantic", "error_contains": ["logical operators require public bool operands"]}}
+{
+    "defect": "fail5",
+    "stage": "INT",
+    "description": "REGRESSION fail5: && / || on sec bool must be a compile error (spec 3.3). Fixed in semantic_analyzer.cpp visit(BinaryOperationNode) by rejecting logical operators whose joined operand secrecy is SEC.",
+    "expect": {
+        "kind": "pipeline_reject",
+        "stage": "semantic",
+        "error_contains": [
+            "logical operators require public bool operands"
+        ]
+    }
+}

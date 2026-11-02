@@ -1,0 +1,8 @@
+
+// Not all paths end up in return statement
+fn func() -> pub u32{
+    let pub u32[16] arr;
+    if(arr[0] == 8) {
+        return 32;
+    }
+}

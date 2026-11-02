@@ -1,0 +1,5 @@
+fn func() -> pub u32{
+    let pub u32 N;
+    N = 7;
+    return N;
+}

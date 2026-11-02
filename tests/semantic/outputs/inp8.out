@@ -1,6 +1,5 @@
-[DEBUG] Successfully opened: /home/spark/Documents/Compilers/project/AEGIS/tests/semantic/inputs/inp8.aegis
+[DEBUG] Successfully opened: tests/semantic/inputs/inp8.aegis
 [DEBUG] Parsing finished with code: 0
-Semantic analysis passed.
 ProgramNode:
 	Function Node: modify_readonly
 		Arguments:
@@ -12,3 +11,4 @@ ProgramNode:
 						Index Expression:
 							Integer Node: 0
 					Integer Node: 42
+Semantic error: in function 'modify_readonly': cannot assign to element of const array 'arr'
