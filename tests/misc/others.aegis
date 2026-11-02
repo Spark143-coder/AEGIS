@@ -1,0 +1,44 @@
+fn verify_token(pub u8[16] input, sec u8[16] secret) -> pub bool {
+    let sec bool matches = (input == secret);
+    return declassify(matches);
+}
+
+fn chacha_quarter_round(sec u32[16] state, pub u32 a, pub u32 b, pub u32 c, pub u32 d) {
+    state[a] = state[a] + state[b];
+    state[d] = rotl(state[d] ^ state[a], 16);
+    state[c] = state[c] + state[d];
+    state[b] = rotl(state[b] ^ state[c], 12);
+    state[a] = state[a] + state[b];
+    state[d] = rotl(state[d] ^ state[a], 8);
+    state[c] = state[c] + state[d];
+    state[b] = rotl(state[b] ^ state[c], 7);
+}
+
+fn poly1305_mul_add(sec u64 h0, sec u64 r0, pub u64 m0) -> sec u64 {
+    let sec u128 sum = (h0 as u128) + (m0 as u128);
+    let sec u128 prod = sum * (r0 as u128);
+    let sec u64 low = prod as u64;
+    return low;
+}
+
+fn sha256_step(sec u32[8] h, pub u32 k_t, sec u32 w_t) {
+    let sec u32 s1 = rotr(h[4], 6) ^ rotr(h[4], 11) ^ rotr(h[4], 25);
+    let sec u32 ch = (h[4] & h[5]) ^ (~h[4] & h[6]);
+    let sec u32 temp1 = h[7] + s1 + ch + k_t + w_t;
+    let sec u32 s0 = rotr(h[0], 2) ^ rotr(h[0], 13) ^ rotr(h[0], 22);
+    let sec u32 maj = (h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]);
+    let sec u32 temp2 = s0 + maj;
+    h[7] = h[6]; h[6] = h[5]; h[5] = h[4]; h[4] = h[3] + temp1;
+    h[3] = h[2]; h[2] = h[1]; h[1] = h[0]; h[0] = temp1 + temp2;
+}
+
+fn ct_swap_coordinates(sec bool bit, sec u64[4] x2, sec u64[4] x3) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let sec u64 tmp2 = bit ? x3[i] : x2[i];
+        let sec u64 tmp3 = bit ? x2[i] : x3[i];
+        x2[i] = tmp2;
+        x3[i] = tmp3;
+    }
+}
+
+fn process_block(pub u32 block_id, sec u8[16] key) -> sec u8 { return key[0]; }

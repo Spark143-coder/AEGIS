@@ -1,0 +1,6 @@
+const pub u64 BIG = 1 << 40;
+const pub u8 MASK = 0xFF & 0x0F;
+const pub u8[0x4] T = [1, 2, 3, 4];
+fn f(pub u32 a) -> pub bool { return true; }
+fn g(pub u32 a, pub u32 b) -> pub u32 { return f(a) ? a : b; }
+fn h() -> pub u32 { return g(1, 2); }
