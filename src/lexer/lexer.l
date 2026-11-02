@@ -16,7 +16,7 @@ auto logger = []() {
 #define YY_USER_ACTION \
     yylloc->step(); \
     yylloc->columns(yyleng); \
-    if (yytext[0] != ' ' && yytext[0] != '\t' && yytext[0] != '\n') { \
+    if (yytext[0] != ' ' && yytext[0] != '\t' && yytext[0] != '\r' && yytext[0] != '\n') { \
         logger->info("[Lexer] Line {}:{}-{}: '{}'", \
                       yylloc->begin.line, yylloc->begin.column, yylloc->end.column, yytext); \
     }
@@ -38,7 +38,7 @@ todo: insert later
 
 %%
 
-[ \t]+                          { /* whitespaces */ }
+[ \t\r]+                        { /* whitespaces (\r so CRLF files lex) */ }
 \n                              { yylloc->lines(yyleng); }
 "//".*                          { /* single line comments */ }
 
@@ -60,6 +60,7 @@ todo: insert later
 
 "bool"                          { return yy::parser::make_BOOL(*yylloc); }
 "u8"                            { return yy::parser::make_U8(*yylloc); }
+"char"                          { return yy::parser::make_U8(*yylloc); }
 "u16"                           { return yy::parser::make_U16(*yylloc); }
 "u32"                           { return yy::parser::make_U32(*yylloc); }
 "u64"                           { return yy::parser::make_U64(*yylloc); }
@@ -70,6 +71,8 @@ todo: insert later
 "else"                          { return yy::parser::make_ELSE(*yylloc); }
 "while"                         { return yy::parser::make_WHILE(*yylloc); }
 "for"                           { return yy::parser::make_FOR(*yylloc); }
+"true"                          { return yy::parser::make_BOOL_TRUE(*yylloc); }
+"false"                         { return yy::parser::make_BOOL_FALSE(*yylloc); }
 "?"                             { return yy::parser::make_TERNARY_QUESTION(*yylloc); }
 ":"                             { return yy::parser::make_TERNARY_COLON(*yylloc); }
 

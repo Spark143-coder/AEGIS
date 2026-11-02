@@ -25,12 +25,7 @@ bool is_builtin_name(const std::string& n){
 }
 
 bool parse_integer_literal(const std::string& raw, u128& out){
-    std::string s;
-    for (char c : raw){
-        if (c != '_'){
-            s += c;
-        }
-    }
+    const std::string& s = raw;
 
     if (s.empty()){
         return false;
@@ -40,11 +35,6 @@ bool parse_integer_literal(const std::string& raw, u128& out){
     std::size_t pos = 0;
     if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')){
         base = 16;
-        pos = 2;
-    }
-
-    else if (s.size() > 2 && s[0] == '0' && (s[1] == 'b' || s[1] == 'B')){
-        base = 2;
         pos = 2;
     }
 
@@ -283,6 +273,10 @@ bool SemanticAnalyzer::declare_function(FunctionNode* fn){
         info.parameters.push_back(TypeInfo{p->primitive_type_, p->secrecy_,
                                            p->is_const_ref_ ? Mutability::CONST : Mutability::MUT,
                                            p->symbol_type_, p->array_size_});
+    }
+
+    if (fn->return_signature_ && fn->return_signature_->symbol_type_ == SymbolType::ARRAY){
+        error("function '" + name + "': functions cannot return arrays; arrays are passed by reference, so write the result into an array parameter");
     }
     info.return_type = fn->return_signature_ ? TypeInfo{fn->return_signature_->primitive_type_, fn->return_signature_->secrecy_, Mutability::MUT, fn->return_signature_->symbol_type_, fn->return_signature_->array_size_} : TypeInfo::make_void();
 

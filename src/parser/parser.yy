@@ -9,7 +9,10 @@
 %param { yy::location* yylloc }
 
 %code requires {
+    #include <cstddef>
+    #include <stdexcept>
     #include <string>
+    #include <vector>
     #include <iostream>
     #include "ast/node.hpp"
 
@@ -41,6 +44,7 @@
 %token RETURN
 
 %token BOOL U8 U16 U32 U64 U128
+%token BOOL_TRUE BOOL_FALSE
 %token AS
 
 %token IF ELSE
@@ -84,14 +88,14 @@
 %type <ast::Node*> raw_int
 %type <ast::PrimitiveType> int_type
 %type <ast::Node*> ternary array_access const_time_eval_ops function_call
-%type <std::vector<ast::Node*>> fn_call_list
+%type <std::vector<ast::Node*>> fn_call_list fn_call_list_nonempty
 %type <ast::Node*> statement assign_statement modify_statement return_statement iteration_statement selection_statement
 %type <std::vector<ast::Node*>> statement_list
 %type <ast::BlockNode*> optional_else
 %type <ast::Mutability> modifiability
 %type <ast::Secrecy> secrecy
 %type <ast::Node*>  for_assign_statement for_evaluatable_expr for_modify_statement
-%type <std::vector<ast::ArgumentNode*>> argument_list
+%type <std::vector<ast::ArgumentNode*>> argument_list argument_list_nonempty
 %type <ast::ArgumentNode*> argument_declaration
 %type <ast::ReturnTypeNode*> return_type
 %type <ArrayTypeData> array_type_int
@@ -138,7 +142,7 @@
 %precedence AS
 
 // unary (logical not and bitwise not): highest preference
-%right UNARY_OPERATOR
+%precedence UNARY_OPERATOR
 
 
 
@@ -216,6 +220,8 @@ int_type
 
 evaluatable_expr
     : raw_int   {$$ = $1;}
+    | BOOL_TRUE     {$$ = new ast::BooleanNode(true);}
+    | BOOL_FALSE    {$$ = new ast::BooleanNode(false);}
     | IDENTIFIER    {$$ = new ast::IdentifierNode($1);}
     | evaluatable_expr AS int_type  {$$ = new ast::TypeCastNode($1,$3);}
     | function_call {$$ = $1;}
@@ -315,8 +321,7 @@ array_init_int
     ;
 array_init_int_helper
     : raw_int   {$$ = std::vector<ast::Node*>{$1};}
-    | raw_int COMMA array_init_int_helper   {$$ = $3; $$.insert($$.begin(), $1);}
-    | %empty    {$$ = std::vector<ast::Node*>();}
+    | array_init_int_helper COMMA raw_int   {$$ = $1; $$.push_back($3);}
     ;
 
 
@@ -327,15 +332,23 @@ function_call
 
 fn_call_list
     : %empty    {$$ = std::vector<ast::Node*>();}
-    | evaluatable_expr  {$$ = std::vector<ast::Node*> {$1};}
-    | evaluatable_expr COMMA fn_call_list   {$$ = $3; $$.insert($$.begin(),$1);}
+    | fn_call_list_nonempty {$$ = $1;}
+    ;
+
+fn_call_list_nonempty
+    : evaluatable_expr  {$$ = std::vector<ast::Node*> {$1};}
+    | fn_call_list_nonempty COMMA evaluatable_expr  {$$ = $1; $$.push_back($3);}
     ;
 
 
 argument_list
+    : %empty    {$$ = std::vector<ast::ArgumentNode*>();}
+    | argument_list_nonempty    {$$ = $1;}
+    ;
+
+argument_list_nonempty
     : argument_declaration  {$$ = std::vector<ast::ArgumentNode*> {$1};}
-    | argument_declaration COMMA argument_list  {$$ = $3; $$.insert($$.begin(),$1);}
-    | %empty    {$$ = std::vector<ast::ArgumentNode*>();}
+    | argument_list_nonempty COMMA argument_declaration {$$ = $1; $$.push_back($3);}
     ;
 
 
@@ -349,8 +362,7 @@ argument_declaration
 
 return_type
     : secrecy int_type  {$$ = new ast::ReturnTypeNode($1,$2,ast::SymbolType::VARIABLE,0);}
-    // I don't think so we are allowing to return arrays
-    //| secrecy array_type_int
+    // arrays cannot be returned: they are passed by reference
     | secrecy BOOL      {$$ = new ast::ReturnTypeNode($1,ast::PrimitiveType::BOOL,ast::SymbolType::VARIABLE,0);}
     ;
 
