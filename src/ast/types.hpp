@@ -111,6 +111,7 @@ struct TypeInfo {
     bool is_void = false;
     bool is_int_literal = false;
     u128 literal_value = 0;
+    bool is_constant_value = false;
 
     static TypeInfo make_void(){
         TypeInfo t;
@@ -138,6 +139,7 @@ struct TypeInfo {
         TypeInfo t = make_scalar(PrimitiveType::U32, Secrecy::PUB);
         t.is_int_literal = true;
         t.literal_value = value;
+        t.is_constant_value = true;
         return t;
     }
 
