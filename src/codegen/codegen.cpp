@@ -747,18 +747,19 @@ void CodeGenerator::emit_ret_void(){
     terminated_ = true;
 }
 
+// Scrub stores are volatile: LLVM may delete plain stores to non-escaping allocas.
 void CodeGenerator::epilogue_zeroize_stores(){
     for (const ZeroBuf& z : zeroize_list_){
         const std::string et = ir_type(z.type.primitive_type);
         if (!z.is_array){
-            emit("store " + et + " 0, ptr " + z.slot);
+            emit("store volatile " + et + " 0, ptr " + z.slot);
         }
         else{
             for (std::size_t k = 0; k < z.type.array_size; ++k){
                 const std::string g = new_tmp();
                 emit(g + " = getelementptr [" + std::to_string(z.type.array_size) + " x " + et
                      + "], ptr " + z.slot + ", i64 0, i64 " + std::to_string(k));
-                emit("store " + et + " 0, ptr " + g);
+                emit("store volatile " + et + " 0, ptr " + g);
             }
         }
     }
@@ -786,18 +787,18 @@ void CodeGenerator::gen_zeroize_buf(const Binding& b){
             const std::string g = new_tmp();
             emit(g + " = getelementptr [" + std::to_string(b.type.array_size) + " x " + et
                  + "], ptr " + b.ptr + ", i64 0, i64 " + std::to_string(k));
-            emit("store " + et + " 0, ptr " + g);
+            emit("store volatile " + et + " 0, ptr " + g);
         }
     }
     else if (b.storage == Storage::ElementPtr){
         for (std::size_t k = 0; k < b.type.array_size; ++k){
             const std::string g = new_tmp();
             emit(g + " = getelementptr " + et + ", ptr " + b.ptr + ", i64 " + std::to_string(k));
-            emit("store " + et + " 0, ptr " + g);
+            emit("store volatile " + et + " 0, ptr " + g);
         }
     }
     else{
-        emit("store " + et + " 0, ptr " + b.ptr);
+        emit("store volatile " + et + " 0, ptr " + b.ptr);
     }
     emit("call void asm sideeffect \"\", \"~{memory}\"() nounwind");
 }
