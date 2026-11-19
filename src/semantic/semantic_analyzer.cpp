@@ -761,10 +761,26 @@ TypeInfo SemanticAnalyzer::visit(BinaryOperationNode* node){
     if (l.is_constant_value && r.is_constant_value){
         if ((op == Operator::DIV || op == Operator::MODULO) && r.literal_value == 0){
             error(ctx + ": division by zero in constant expression");
+            return TypeInfo::make_literal(0);
         }
         u128 folded = 0;
         if (fold_literals(op, l.literal_value, r.literal_value, folded)){
             return TypeInfo::make_literal(folded);
+        }
+        if (op == Operator::MINUS){
+            error(ctx + ": constant expression is negative (" + u128_to_string(l.literal_value)
+                  + " - " + u128_to_string(r.literal_value) + " is below zero)");
+            return TypeInfo::make_literal(0);
+        }
+        if (op == Operator::PLUS || op == Operator::MUL){
+            error(ctx + ": constant expression does not fit in 128 bits");
+            return TypeInfo::make_literal(0);
+        }
+        if (op == Operator::BIT_SHIFT_LEFT){
+            error(ctx + (r.literal_value >= 128
+                             ? ": shift amount must be less than 128 in a constant expression"
+                             : ": constant shift does not fit in 128 bits"));
+            return TypeInfo::make_literal(0);
         }
     }
 
