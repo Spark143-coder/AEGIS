@@ -473,8 +473,10 @@ void CodeGenerator::gen_decl(ast::VariableNode* node){
             (void)gen_call(call, &slot);
         }
         else {
-            emit("store [" + std::to_string(t.array_size) + " x " + ir_type(t.primitive_type)
-                 + "] zeroinitializer, ptr " + slot);
+            const std::size_t bytes = t.array_size * (ast::bit_width(t.primitive_type) / 8);
+            ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
+            emit("call void @llvm.memset.p0.i64(ptr " + slot + ", i8 0, i64 "
+                 + std::to_string(bytes) + ", i1 false)");
         }
     }
     else{

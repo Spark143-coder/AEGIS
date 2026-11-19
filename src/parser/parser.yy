@@ -306,6 +306,14 @@ array_type_int
             YYERROR;
         }
 
+        const std::size_t max_array_bytes = (std::size_t(1) << 63) - 1;
+        if (arr_size > max_array_bytes / (ast::bit_width($1) / 8)){
+            error(@3, "Array size is too large: total size must not exceed 2^63-1 bytes");
+            delete size_node;
+            $3 = nullptr;
+            YYERROR;
+        }
+
         delete size_node;
         $$ = {$1, arr_size};
     }
