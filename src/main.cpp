@@ -33,18 +33,41 @@ static void remove_stale_output(const std::string& output_path, const std::strin
 int main(int argc, char** argv){
     std::string input_path;
     std::string output_path;
+    bool output_given = false;
     bool emit_llvm = false;
+
+    auto usage_error = [](const std::string& message){
+        std::cerr << "Error: " << message << std::endl;
+        std::cerr << "Usage: aegis <input.aegis> [--emit-llvm] [-o <output.ll>]" << std::endl;
+        return 1;
+    };
 
     for (int i = 1; i < argc; ++i){
         std::string arg = argv[i];
+        if (arg.empty()){
+            return usage_error("empty argument");
+        }
         if (arg == "--emit-llvm"){
             emit_llvm = true;
         }
-        else if (arg == "-o" && i + 1 < argc){
+        else if (arg == "-o"){
+            if (i + 1 >= argc || argv[i + 1][0] == '-' || argv[i + 1][0] == '\0'){
+                return usage_error("option -o requires a file name");
+            }
+            if (output_given){
+                return usage_error("option -o given more than once");
+            }
             output_path = argv[++i];
+            output_given = true;
+        }
+        else if (arg.size() > 1 && arg[0] == '-'){
+            return usage_error("unknown option: " + arg);
         }
         else if (input_path.empty()){
             input_path = arg;
+        }
+        else{
+            return usage_error("unexpected extra argument: " + arg);
         }
     }
 
