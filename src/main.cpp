@@ -87,11 +87,17 @@ int main(int argc, char** argv){
             else{
                 if (!output_path.empty()){
                     std::ofstream ofs(output_path);
-                    if (ofs.is_open()){
-                        ofs << ir_stream.str();
+                    if (!ofs.is_open()){
+                        std::cerr << "Error: Could not open output file: " << output_path << std::endl;
+                        parse_result = 1;
                     }
                     else{
-                        std::cerr << "Error: Could not open output file: " << output_path << std::endl;
+                        ofs << ir_stream.str();
+                        ofs.close();
+                        if (ofs.fail()){
+                            std::cerr << "Error: Could not write output file: " << output_path << std::endl;
+                            parse_result = 1;
+                        }
                     }
                 }
                 if (emit_llvm){
