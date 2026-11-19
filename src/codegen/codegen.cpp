@@ -37,6 +37,14 @@ PrimitiveType literal_default_type(u128 v){
     return PrimitiveType::U128;
 }
 
+Value make_literal_value(u128 val){
+    Value v;
+    v.type = TypeInfo::make_literal(val);
+    v.type.primitive_type = literal_default_type(val);
+    v.operand = ast::u128_to_string(val);
+    return v;
+}
+
 u128 parse_raw_integer(const std::string& raw){
     std::string s;
     for (char c : raw){
@@ -812,12 +820,7 @@ Value CodeGenerator::gen_expr(ast::Node* n){
         return gen_identifier(p);
     }
     if (auto* p = dynamic_cast<ast::IntegerNode*>(n)){
-        Value v;
-        u128 val = parse_raw_integer(p->get_value());
-        v.type = TypeInfo::make_literal(val);
-        v.type.primitive_type = literal_default_type(val);
-        v.operand = ast::u128_to_string(val);
-        return v;
+        return make_literal_value(parse_raw_integer(p->get_value()));
     }
     if (auto* p = dynamic_cast<ast::BooleanNode*>(n)){
         Value v;
@@ -829,6 +832,9 @@ Value CodeGenerator::gen_expr(ast::Node* n){
         return gen_array_access(p);
     }
     if (auto* p = dynamic_cast<ast::BinaryOperationNode*>(n)){
+        if (p->has_cached_type() && p->cached_type().is_int_literal){
+            return make_literal_value(p->cached_type().literal_value);
+        }
         return gen_binary(p);
     }
     if (auto* p = dynamic_cast<ast::UnaryOperationNode*>(n)){
