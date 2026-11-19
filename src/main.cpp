@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <cstdio>
+#include <filesystem>
 #include "parser.tab.hpp"
 #include <spdlog/spdlog.h>
 #include "ast/node.hpp"
@@ -12,6 +13,22 @@ extern FILE* yyin;
 extern void yyrestart(FILE* input_file);
 
 ast::ProgramNode* global_ast_root = nullptr;
+
+namespace fs = std::filesystem;
+
+static void remove_stale_output(const std::string& output_path, const std::string& input_path){
+    if (output_path.empty()){
+        return;
+    }
+    std::error_code ec;
+    if (!fs::is_regular_file(output_path, ec)){
+        return;
+    }
+    if (!input_path.empty() && fs::exists(input_path, ec) && fs::equivalent(output_path, input_path, ec)){
+        return;
+    }
+    fs::remove(output_path, ec);
+}
 
 int main(int argc, char** argv){
     std::string input_path;
@@ -36,6 +53,7 @@ int main(int argc, char** argv){
 
         if (!file){
             std::cerr << "Error: Could not open input file: " << input_path << std::endl;
+            remove_stale_output(output_path, input_path);
             return 1;
         }
 
@@ -115,6 +133,10 @@ int main(int argc, char** argv){
         }
         delete global_ast_root;
         global_ast_root = nullptr;
+    }
+
+    if (parse_result != 0){
+        remove_stale_output(output_path, input_path);
     }
 
     return parse_result;
