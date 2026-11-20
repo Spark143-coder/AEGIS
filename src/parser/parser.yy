@@ -86,7 +86,7 @@
 // AST Node Types
 %type <ast::Node*> evaluatable_expr
 %type <ast::Node*> raw_int
-%type <ast::PrimitiveType> int_type
+%type <ast::PrimitiveType> int_type array_elem_type
 %type <ast::Node*> ternary array_access const_time_eval_ops function_call
 %type <std::vector<ast::Node*>> fn_call_list fn_call_list_nonempty
 %type <ast::Node*> statement assign_statement modify_statement return_statement iteration_statement selection_statement
@@ -285,8 +285,14 @@ array_access
     ;
 
 
+// Array element types: any primitive type, including bool (spec 1.3: T[N] for a primitive T)
+array_elem_type
+    : int_type  {$$ = $1;}
+    | BOOL      {$$ = ast::PrimitiveType::BOOL;}
+    ;
+
 array_type_int
-    : int_type SQUARE_BRACKET_OPEN raw_int SQUARE_BRACKET_CLOSE {
+    : array_elem_type SQUARE_BRACKET_OPEN raw_int SQUARE_BRACKET_CLOSE {
         ast::IntegerNode* size_node = static_cast<ast::IntegerNode*>($3);
         std::size_t arr_size = 0;
 
@@ -307,7 +313,7 @@ array_type_int
         }
 
         const std::size_t max_array_bytes = (std::size_t(1) << 63) - 1;
-        if (arr_size > max_array_bytes / (ast::bit_width($1) / 8)){
+        if (arr_size > max_array_bytes / ast::byte_width($1)){
             error(@3, "Array size is too large: total size must not exceed 2^63-1 bytes");
             delete size_node;
             $3 = nullptr;

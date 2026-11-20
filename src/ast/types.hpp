@@ -56,6 +56,10 @@ inline std::size_t bit_width(PrimitiveType type){
     return 0;
 }
 
+inline std::size_t byte_width(PrimitiveType type){
+    return (bit_width(type) + 7) / 8;
+}
+
 inline bool literal_fits(u128 value, PrimitiveType type){
     if (type == PrimitiveType::BOOL){
         return false;

@@ -255,6 +255,9 @@ bool CodeGenerator::generate(ast::ProgramNode* program, std::ostream& out){
 
     // Append declarations and helpers
     out << module_.str() << helpers_.str();
+    if (simd_){
+        out << "\nattributes #0 = { \"target-features\"=\"+ssse3\" }\n";
+    }
     return ok;
 }
 
@@ -398,7 +401,7 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
     else{
         fn_ss << ir_type(sig_.ret.primitive_type);
     }
-    fn_ss << " " << fn_symbol(sig_.name) << "(" << e << ") {\n";
+    fn_ss << " " << fn_symbol(sig_.name) << "(" << e << ")" << (simd_ ? " #0" : "") << " {\n";
 
     // Parameter bindings
     for (std::size_t i = 0; i < node->fn_arguments_.size(); ++i){
@@ -543,7 +546,7 @@ void CodeGenerator::gen_decl(ast::VariableNode* node){
             (void)gen_call(call, &slot);
         }
         else {
-            const std::size_t bytes = t.array_size * (ast::bit_width(t.primitive_type) / 8);
+            const std::size_t bytes = t.array_size * ast::byte_width(t.primitive_type);
             ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
             emit("call void @llvm.memset.p0.i64(ptr " + slot + ", i8 0, i64 "
                  + std::to_string(bytes) + ", i1 false)");
@@ -684,6 +687,9 @@ void CodeGenerator::gen_if(ast::IfNode* node){
 }
 
 void CodeGenerator::gen_for(ast::ForLoopNode* node){
+    if (try_gen_batched_lookup_loop(node)){
+        return;
+    }
     scopes_.emplace_back();
 
     gen_stmt(node->InitStatement_);
@@ -790,7 +796,7 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
         if (!v.pointer){
             throw std::runtime_error("internal: array return value must be a pointer");
         }
-        const std::size_t bytes = sig_.ret.array_size * (ast::bit_width(sig_.ret.primitive_type) / 8);
+        const std::size_t bytes = sig_.ret.array_size * ast::byte_width(sig_.ret.primitive_type);
         ensure_declared_intrinsic("declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)");
         emit("call void @llvm.memcpy.p0.p0.i64(ptr %ret, ptr " + v.operand + ", i64 "
              + std::to_string(bytes) + ", i1 false)");
@@ -833,7 +839,7 @@ void CodeGenerator::scrub(const std::string& ptr, const TypeInfo& type){
         }
     }
     else{
-        const std::size_t bytes = type.array_size * ((ast::bit_width(type.primitive_type) + 7) / 8);
+        const std::size_t bytes = type.array_size * ast::byte_width(type.primitive_type);
         ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
         emit("call void @llvm.memset.p0.i64(ptr " + ptr + ", i8 0, i64 " + std::to_string(bytes) + ", i1 true)");
     }
@@ -1407,24 +1413,34 @@ Value CodeGenerator::gen_array_access(ast::ArrayAccessNode* node){
 
 // Constant-time array lookup: looped scan over 0..N-1 with masked select.
 Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
+    Value v;
+    v.operand = gen_batched_scan(arr, {idx}).at(0);
+    v.type = TypeInfo::make_scalar(arr.type.primitive_type, Secrecy::SEC);
+    return v;
+}
+
+std::vector<std::string> CodeGenerator::gen_batched_scan(const Binding& arr, const std::vector<Value>& idxs){
+    if (simd_ && simd_eligible(arr, idxs)){
+        return gen_batched_scan_simd(arr, idxs);
+    }
+
     const std::string et = ir_type(arr.type.primitive_type);
     const unsigned ie = static_cast<unsigned>(ast::bit_width(arr.type.primitive_type));
-    const unsigned iw = static_cast<unsigned>(ast::bit_width(idx.type.is_int_literal
-        ? PrimitiveType::U32 : idx.type.primitive_type));
-    const unsigned w = (iw > ie) ? iw : ie;
-    const std::string wt = ir_type_from_bits(w);
 
-    // Extend secret index to comparison width before entering the loop.
-    std::string idx_w = idx.operand;
-    if (iw < w){
-        const std::string z = new_tmp();
-        emit(z + " = zext " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to " + wt);
-        idx_w = z;
-    }
-    else if (iw > w){
-        const std::string tr = new_tmp();
-        emit(tr + " = trunc " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to " + wt);
-        idx_w = tr;
+    struct Lane { std::string idx_w; unsigned w; std::string wt; };
+    std::vector<Lane> lanes;
+    for (const Value& idx : idxs){
+        const unsigned iw = static_cast<unsigned>(ast::bit_width(idx.type.is_int_literal
+            ? PrimitiveType::U32 : idx.type.primitive_type));
+        Lane l;
+        l.w = (iw > ie) ? iw : ie;
+        l.wt = ir_type_from_bits(l.w);
+        l.idx_w = idx.operand;
+        if (iw < l.w){
+            l.idx_w = new_tmp();
+            emit(l.idx_w + " = zext " + ir_type_from_bits(iw) + " " + idx.operand + " to " + l.wt);
+        }
+        lanes.push_back(l);
     }
 
     const std::string pre_l  = new_label();
@@ -1437,12 +1453,17 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     emit("br label %" + head_l);
 
     start_block(head_l);
-    const std::string k_var   = new_tmp();
-    const std::string acc_var = new_tmp();
-    const std::string k_next  = new_tmp();
-    const std::string na_var  = new_tmp();
+    const std::string k_var  = new_tmp();
+    const std::string k_next = new_tmp();
+    std::vector<std::string> acc(lanes.size()), next(lanes.size());
+    for (std::size_t j = 0; j < lanes.size(); ++j){
+        acc[j] = new_tmp();
+        next[j] = new_tmp();
+    }
     emit(k_var + " = phi i64 [ 0, %" + pre_l + " ], [ " + k_next + ", %" + body_l + " ]");
-    emit(acc_var + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + na_var + ", %" + body_l + " ]");
+    for (std::size_t j = 0; j < lanes.size(); ++j){
+        emit(acc[j] + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + next[j] + ", %" + body_l + " ]");
+    }
     const std::string cond = new_tmp();
     emit(cond + " = icmp ult i64 " + k_var + ", " + std::to_string(arr.type.array_size));
     emit("br i1 " + cond + ", label %" + body_l + ", label %" + exit_l);
@@ -1452,64 +1473,276 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     const std::string e = new_tmp();
     emit(e + " = load " + et + ", ptr " + g.operand);
 
-    std::string k_w = k_var;
-    if (w < 64){
-        k_w = new_tmp();
-        emit(k_w + " = trunc i64 " + k_var + " to " + wt);
+    std::unordered_map<unsigned, std::string> k_at_width;
+    for (std::size_t j = 0; j < lanes.size(); ++j){
+        const Lane& l = lanes[j];
+        std::string& k_w = k_at_width[l.w];
+        if (k_w.empty()){
+            k_w = k_var;
+            if (l.w < 64){
+                k_w = new_tmp();
+                emit(k_w + " = trunc i64 " + k_var + " to " + l.wt);
+            }
+            else if (l.w > 64){
+                k_w = new_tmp();
+                emit(k_w + " = zext i64 " + k_var + " to " + l.wt);
+            }
+        }
+        const std::string diff = new_tmp();
+        emit(diff + " = xor " + l.wt + " " + l.idx_w + ", " + k_w);
+        const std::string eq = new_tmp();
+        emit(eq + " = icmp eq " + l.wt + " " + diff + ", 0");
+        const std::string z = new_tmp();
+        emit(z + " = zext i1 " + eq + " to " + l.wt);
+        const std::string msk = new_tmp();
+        emit(msk + " = sub " + l.wt + " 0, " + z);
+        std::string msk_e = asm_mask_barrier(msk, l.w);
+        if (l.w > ie){
+            const std::string tr = new_tmp();
+            emit(tr + " = trunc " + l.wt + " " + msk_e + " to " + et);
+            msk_e = tr;
+        }
+        const std::string masked = new_tmp();
+        emit(masked + " = and " + et + " " + e + ", " + msk_e);
+        emit(next[j] + " = or " + et + " " + acc[j] + ", " + masked);
     }
-    else if (w > 64){
-        k_w = new_tmp();
-        emit(k_w + " = zext i64 " + k_var + " to " + wt);
-    }
-
-    const std::string diff = new_tmp();
-    emit(diff + " = xor " + wt + " " + idx_w + ", " + k_w);
-    const std::string eq = new_tmp();
-    emit(eq + " = icmp eq " + wt + " " + diff + ", 0");
-    const std::string z = new_tmp();
-    emit(z + " = zext i1 " + eq + " to " + wt);
-    const std::string msk = new_tmp();
-    emit(msk + " = sub " + wt + " 0, " + z);
-    const std::string msk2 = asm_mask_barrier(msk, w);
-
-    std::string msk_e = msk2;
-    if (w > ie){
-        const std::string tr = new_tmp();
-        emit(tr + " = trunc " + wt + " " + msk2 + " to " + et);
-        msk_e = tr;
-    }
-
-    const std::string masked = new_tmp();
-    emit(masked + " = and " + et + " " + e + ", " + msk_e);
-    emit(na_var + " = or " + et + " " + acc_var + ", " + masked);
     emit(k_next + " = add i64 " + k_var + ", 1");
     emit("br label %" + head_l);
 
     start_block(exit_l);
+    return acc;
+}
 
-    Value v;
-    v.operand = acc_var;
-    v.type = TypeInfo::make_scalar(arr.type.primitive_type, Secrecy::SEC);
-    return v;
+bool CodeGenerator::simd_eligible(const Binding& arr, const std::vector<Value>& idxs) const {
+    if (arr.type.primitive_type != PrimitiveType::U8 || arr.type.array_size > 256){
+        return false;
+    }
+    for (const Value& idx : idxs){
+        if (idx.type.is_int_literal || idx.type.primitive_type != PrimitiveType::U8){
+            return false;
+        }
+    }
+    return true;
+}
+
+namespace {
+    std::string splat16(unsigned v){
+        std::string s = "<";
+        for (int i = 0; i < 16; ++i){
+            s += (i ? ", i8 " : "i8 ") + std::to_string(v);
+        }
+        return s + ">";
+    }
+}
+
+std::vector<std::string> CodeGenerator::gen_batched_scan_simd(const Binding& arr, const std::vector<Value>& idxs){
+    const std::size_t n = arr.type.array_size;
+    const std::size_t chunks = (n + 15) / 16;
+    const std::string v16 = "<16 x i8>";
+    ensure_declared_intrinsic("declare <16 x i8> @llvm.x86.ssse3.pshuf.b.128(<16 x i8>, <16 x i8>)");
+
+    std::vector<std::string> chunk(chunks);
+    for (std::size_t h = 0; h < chunks; ++h){
+        if (16 * h + 16 <= n){
+            Value g = gen_array_element_ptr(arr, std::to_string(16 * h));
+            chunk[h] = new_tmp();
+            emit(chunk[h] + " = load " + v16 + ", ptr " + g.operand + ", align 1");
+        }
+        else{
+            std::string acc = "zeroinitializer";
+            for (std::size_t i = 16 * h; i < n; ++i){
+                Value g = gen_array_element_ptr(arr, std::to_string(i));
+                const std::string x = new_tmp();
+                emit(x + " = load i8, ptr " + g.operand);
+                const std::string ins = new_tmp();
+                emit(ins + " = insertelement " + v16 + " " + acc + ", i8 " + x + ", i32 " + std::to_string(i - 16 * h));
+                acc = ins;
+            }
+            chunk[h] = acc;
+        }
+    }
+
+    std::vector<std::string> out;
+    for (std::size_t base = 0; base < idxs.size(); base += 16){
+        const std::size_t lanes = std::min<std::size_t>(16, idxs.size() - base);
+        std::string iv = "zeroinitializer";
+        for (std::size_t j = 0; j < lanes; ++j){
+            const std::string ins = new_tmp();
+            emit(ins + " = insertelement " + v16 + " " + iv + ", i8 " + idxs[base + j].operand + ", i32 " + std::to_string(j));
+            iv = ins;
+        }
+        const std::string lo = new_tmp();
+        emit(lo + " = and " + v16 + " " + iv + ", " + splat16(15));
+        const std::string hi = new_tmp();
+        emit(hi + " = lshr " + v16 + " " + iv + ", " + splat16(4));
+
+        std::string acc = "zeroinitializer";
+        for (std::size_t h = 0; h < chunks; ++h){
+            const std::string r = new_tmp();
+            emit(r + " = call " + v16 + " @llvm.x86.ssse3.pshuf.b.128(" + v16 + " " + chunk[h] + ", " + v16 + " " + lo + ")");
+            const std::string eq = new_tmp();
+            emit(eq + " = icmp eq " + v16 + " " + hi + ", " + splat16(static_cast<unsigned>(h)));
+            const std::string m = new_tmp();
+            emit(m + " = sext <16 x i1> " + eq + " to " + v16);
+            const std::string mb = new_tmp();
+            emit(mb + " = call " + v16 + " asm sideeffect \"\", \"=x,0\"(" + v16 + " " + m + ") nounwind");
+            const std::string t = new_tmp();
+            emit(t + " = and " + v16 + " " + r + ", " + mb);
+            const std::string na = new_tmp();
+            emit(na + " = or " + v16 + " " + acc + ", " + t);
+            acc = na;
+        }
+        for (std::size_t j = 0; j < lanes; ++j){
+            const std::string x = new_tmp();
+            emit(x + " = extractelement " + v16 + " " + acc + ", i32 " + std::to_string(j));
+            out.push_back(x);
+        }
+    }
+    return out;
+}
+
+bool CodeGenerator::is_identifier(ast::Node* n, const std::string& name){
+    auto* id = dynamic_cast<ast::IdentifierNode*>(n);
+    return id && id->Identifier_ == name;
+}
+
+bool CodeGenerator::batch_safe_expr(ast::Node* n, const std::string& counter, const std::string& dst){
+    if (!n){
+        return false;
+    }
+    if (dynamic_cast<ast::IntegerNode*>(n) || dynamic_cast<ast::BooleanNode*>(n)){
+        return true;
+    }
+    if (auto* id = dynamic_cast<ast::IdentifierNode*>(n)){
+        return id->Identifier_ != dst;
+    }
+    if (auto* a = dynamic_cast<ast::ArrayAccessNode*>(n)){
+        if (a->Identifier_ == dst && !is_identifier(a->Index_, counter)){
+            return false;
+        }
+        return batch_safe_expr(a->Index_, counter, dst);
+    }
+    if (auto* b = dynamic_cast<ast::BinaryOperationNode*>(n)){
+        return batch_safe_expr(b->LeftExp_, counter, dst) && batch_safe_expr(b->RightExp_, counter, dst);
+    }
+    if (auto* u = dynamic_cast<ast::UnaryOperationNode*>(n)){
+        return batch_safe_expr(u->TargetExp_, counter, dst);
+    }
+    if (auto* c = dynamic_cast<ast::TypeCastNode*>(n)){
+        return batch_safe_expr(c->Expression_, counter, dst);
+    }
+    if (auto* t = dynamic_cast<ast::TernaryNode*>(n)){
+        return batch_safe_expr(t->CondExpression_, counter, dst) && batch_safe_expr(t->TruePath_, counter, dst)
+            && batch_safe_expr(t->FalsePath_, counter, dst);
+    }
+    if (auto* g = dynamic_cast<ast::AEGISNode*>(n)){
+        for (ast::Node* arg : g->Arguments_){
+            if (!batch_safe_expr(arg, counter, dst)){
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+namespace {
+    bool folded_constant(ast::Node* n, u128& out){
+        if (n && n->has_cached_type() && n->cached_type().is_int_literal && n->cached_type().is_constant_value){
+            out = n->cached_type().literal_value;
+            return true;
+        }
+        return false;
+    }
+    constexpr u128 kMaxBatchLanes = 64;
+}
+
+bool CodeGenerator::try_gen_batched_lookup_loop(ast::ForLoopNode* node){
+    auto* init = dynamic_cast<ast::VariableNode*>(node->InitStatement_);
+    if (!init || !init->variable_ || init->variable_->symbol_type_ != SymbolType::VARIABLE
+        || init->variable_->secrecy_ != Secrecy::PUB){
+        return false;
+    }
+    const std::string j = init->variable_->identifier_;
+    u128 a = 0, b = 0, one = 0;
+    if (!folded_constant(init->init_exp_, a)){
+        return false;
+    }
+    auto* cond = dynamic_cast<ast::BinaryOperationNode*>(node->CondExpression_);
+    if (!cond || cond->BinOp_ != Operator::LESS_THAN || !is_identifier(cond->LeftExp_, j)
+        || !folded_constant(cond->RightExp_, b)){
+        return false;
+    }
+    if (b <= a || b - a < 2 || b - a > kMaxBatchLanes || !ast::literal_fits(b, init->variable_->primitive_type_)){
+        return false;
+    }
+    auto* upd = dynamic_cast<ast::AssignmentNode*>(node->UpdateStatement_);
+    if (!upd || !is_identifier(upd->target_, j)){
+        return false;
+    }
+    auto* inc = dynamic_cast<ast::BinaryOperationNode*>(upd->expression_);
+    if (!inc || inc->BinOp_ != Operator::PLUS
+        || !((is_identifier(inc->LeftExp_, j) && folded_constant(inc->RightExp_, one) && one == 1)
+             || (is_identifier(inc->RightExp_, j) && folded_constant(inc->LeftExp_, one) && one == 1))){
+        return false;
+    }
+    if (!node->Body_ || node->Body_->BlockStatements_.size() != 1){
+        return false;
+    }
+    auto* st = dynamic_cast<ast::AssignmentNode*>(node->Body_->BlockStatements_[0]);
+    auto* dst = st ? dynamic_cast<ast::ArrayAccessNode*>(st->target_) : nullptr;
+    auto* src = st ? dynamic_cast<ast::ArrayAccessNode*>(st->expression_) : nullptr;
+    if (!dst || !src || !is_identifier(dst->Index_, j) || src->Identifier_ == dst->Identifier_){
+        return false;
+    }
+    ast::Node* e = src->Index_;
+    if (!e || !e->has_cached_type() || !e->cached_type().is_secret() || e->cached_type().is_int_literal){
+        return false;
+    }
+    const Binding tb = lookup(src->Identifier_);
+    const Binding db = lookup(dst->Identifier_);
+    if (!tb.type.is_array() || !db.type.is_array() || tb.type.primitive_type != db.type.primitive_type
+        || b > db.type.array_size){
+        return false;
+    }
+
+    if (!(tb.storage == Storage::GlobalArray || tb.storage == Storage::LocalAlloca
+          || db.storage == Storage::LocalAlloca)){
+        return false;
+    }
+    if (!batch_safe_expr(e, j, dst->Identifier_)){
+        return false;
+    }
+
+    scopes_.emplace_back();
+    gen_stmt(init);
+    const Binding jb = lookup(j);
+    const std::string jt = ir_type(jb.type.primitive_type);
+    std::vector<Value> idxs;
+    for (u128 v = a; v < b; ++v){
+        emit("store " + jt + " " + ast::u128_to_string(v) + ", ptr " + jb.ptr);
+        idxs.push_back(gen_expr(e));
+    }
+    const std::vector<std::string> res = gen_batched_scan(tb, idxs);
+    const std::string et = ir_type(db.type.primitive_type);
+    for (std::size_t lane = 0; lane < res.size(); ++lane){
+        Value g = gen_array_element_ptr(db, ast::u128_to_string(a + lane));
+        emit("store " + et + " " + res[lane] + ", ptr " + g.operand);
+    }
+    emit("store " + jt + " " + ast::u128_to_string(b) + ", ptr " + jb.ptr);
+    scopes_.pop_back();
+    return true;
 }
 
 std::string CodeGenerator::ir_type_from_bits(unsigned bits){
     return "i" + std::to_string(bits);
 }
 
-// Calls
-
 Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sret_dest){
     // I/O builtins are lowered to type-specific runtime entry points, so the runtime knows the
-    // exact width it reads/prints and, for arrays, the element count (T = bool/u8/.../u128):
-    //   read(x), read(a[i])  -> void @aegis_read_T(ptr)
-    //   read_hex(a)          -> void @aegis_read_hex_T_array(ptr, i64 N)
-    //   print(x) / print_hex(x) -> void @aegis_print[_hex]_T(T)            (one call per argument)
-    //   print(a) / print_hex(a) -> void @aegis_print[_hex]_T_array(ptr, i64 N)
-    // Distinct names per type also avoid conflicting declarations of one symbol in the module.
-    // Narrow scalars are passed zeroext, as C callees expect.
+    // exact width it reads/prints and, for arrays, the element count (T = bool/u8/.../u128)
     if (node->FnName_ == "read" || node->FnName_ == "read_hex"){
-        ast::Node* a_node = node->Arguments_.at(0);   // the analyzer enforces exactly one argument
+        ast::Node* a_node = node->Arguments_.at(0);
         if (auto* id = dynamic_cast<ast::IdentifierNode*>(a_node)){
             const Binding& b = lookup(id->Identifier_);
             const std::string sfx = ast::primitive_name(b.type.primitive_type);
@@ -1567,6 +1800,9 @@ Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sr
                 emit("call void " + fn + "(" + param + " " + a.operand + ")");
             }
         }
+
+        ensure_declared_intrinsic("declare void @aegis_print_end()");
+        emit("call void @aegis_print_end()");
         Value out;
         out.type = TypeInfo::make_void();
         return out;

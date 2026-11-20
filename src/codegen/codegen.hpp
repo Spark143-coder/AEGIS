@@ -45,6 +45,7 @@ struct FunctionSig {
 class CodeGenerator {
 public:
     bool generate(ast::ProgramNode* program, std::ostream& out);
+    void set_simd(bool on){ simd_ = on; }
 
     static std::string ir_type(ast::PrimitiveType t);
     static std::string ir_type_from_bits(unsigned bits);
@@ -102,6 +103,13 @@ private:
     Value gen_array_access(ast::ArrayAccessNode* n);
     Value gen_array_element_ptr(const Binding& arr, const std::string& idx_operand);
     Value gen_oblivious_scan(const Binding& arr, const Value& idx);
+    
+    std::vector<std::string> gen_batched_scan(const Binding& arr, const std::vector<Value>& idxs);
+    std::vector<std::string> gen_batched_scan_simd(const Binding& arr, const std::vector<Value>& idxs);
+    bool simd_eligible(const Binding& arr, const std::vector<Value>& idxs) const;
+    bool try_gen_batched_lookup_loop(ast::ForLoopNode* n);
+    static bool batch_safe_expr(ast::Node* n, const std::string& counter, const std::string& dst);
+    static bool is_identifier(ast::Node* n, const std::string& name);
     Value gen_call(ast::FunctionCallNode* n, const std::string* sret_dest);
     Value gen_aegis(ast::AEGISNode* n);
     Value promote_literal(const Value& v, ast::PrimitiveType target);
@@ -115,6 +123,7 @@ private:
     std::unordered_map<std::string, FunctionSig> fns_;
     std::unordered_set<std::string> declared_intrinsics_;
     std::unordered_set<std::string> emitted_helpers_;
+    bool simd_ = false;
 
     // Per-function state
     std::ostringstream pro_;

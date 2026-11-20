@@ -35,10 +35,11 @@ int main(int argc, char** argv){
     std::string output_path;
     bool output_given = false;
     bool emit_llvm = false;
+    bool simd = false;
 
     auto usage_error = [](const std::string& message){
         std::cerr << "Error: " << message << std::endl;
-        std::cerr << "Usage: aegis <input.aegis> [--emit-llvm] [-o <output.ll>]" << std::endl;
+        std::cerr << "Usage: aegis <input.aegis> [--emit-llvm] [--simd] [-o <output.ll>]" << std::endl;
         return 1;
     };
 
@@ -49,6 +50,9 @@ int main(int argc, char** argv){
         }
         if (arg == "--emit-llvm"){
             emit_llvm = true;
+        }
+        else if (arg == "--simd"){
+            simd = true;
         }
         else if (arg == "-o"){
             if (i + 1 >= argc || argv[i + 1][0] == '-' || argv[i + 1][0] == '\0'){
@@ -117,6 +121,7 @@ int main(int argc, char** argv){
             std::cout << "Semantic analysis passed." << std::endl;
 
             codegen::CodeGenerator codegen;
+            codegen.set_simd(simd);
             std::stringstream ir_stream;
             bool codegen_ok = codegen.generate(global_ast_root, ir_stream);
 

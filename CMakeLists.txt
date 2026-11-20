@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(compilers2_project LANGUAGES CXX)
+project(compilers2_project LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -72,3 +72,11 @@ target_include_directories(compiler_binary PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}
 )
 target_link_libraries(compiler_binary PRIVATE spdlog::spdlog_header_only fmt::fmt-header-only)
+
+
+# AEGIS runtime: print/read builtins for compiled AEGIS programs (runtime/aegis_rt.h).
+# Link a program with:  clang prog.ll build/libaegis_rt.a -o prog
+add_library(aegis_rt STATIC runtime/aegis_rt.c)
+set_target_properties(aegis_rt PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+target_include_directories(aegis_rt PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/runtime)
+target_compile_options(aegis_rt PRIVATE -Wall -Wextra)
