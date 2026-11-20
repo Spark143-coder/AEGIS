@@ -1,3 +1,4 @@
+// AEGIS textual LLVM IR emission.
 #include "codegen/codegen.hpp"
 
 #include <cstdint>
@@ -86,6 +87,33 @@ u128 parse_raw_integer(const std::string& raw){
         value = value * base + digit;
     }
     return value;
+}
+
+// Inline asm barrier for helper functions, splitting i128 into two i64 barriers
+// so 64-bit backends do not reject "=r,0" on a 128-bit scalar.
+std::string emit_helper_barrier(std::ostringstream& out, unsigned bits,
+                                const std::string& val, const std::string& prefix){
+    if (bits == 128){
+        out << "  %" << prefix << "_lo = trunc i128 " << val << " to i64\n";
+        out << "  %" << prefix << "_lo_b = call i64 asm sideeffect \""
+            << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+            << "\"(i64 %" << prefix << "_lo) nounwind\n";
+        out << "  %" << prefix << "_hi_sh = lshr i128 " << val << ", 64\n";
+        out << "  %" << prefix << "_hi = trunc i128 %" << prefix << "_hi_sh to i64\n";
+        out << "  %" << prefix << "_hi_b = call i64 asm sideeffect \""
+            << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+            << "\"(i64 %" << prefix << "_hi) nounwind\n";
+        out << "  %" << prefix << "_lo_z = zext i64 %" << prefix << "_lo_b to i128\n";
+        out << "  %" << prefix << "_hi_z = zext i64 %" << prefix << "_hi_b to i128\n";
+        out << "  %" << prefix << "_hi_l = shl i128 %" << prefix << "_hi_z, 64\n";
+        out << "  %" << prefix << "_bar = or i128 %" << prefix << "_hi_l, %" << prefix << "_lo_z\n";
+        return "%" + prefix + "_bar";
+    }
+    const std::string it = CodeGenerator::ir_type_from_bits(bits);
+    out << "  %" << prefix << "_bar = call " << it << " asm sideeffect \""
+        << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+        << "\"(" << it << " " << val << ") nounwind\n";
+    return "%" + prefix + "_bar";
 }
 
 }   // anonymous namespace
@@ -182,6 +210,7 @@ bool CodeGenerator::generate(ast::ProgramNode* program, std::ostream& out){
     fns_.clear();
     declared_intrinsics_.clear();
     emitted_helpers_.clear();
+    scopes_.clear();
     tmp_ = 0;
     label_ = 0;
 
@@ -728,17 +757,10 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
         if (!v.pointer){
             throw std::runtime_error("internal: array return value must be a pointer");
         }
-        const std::string et = ir_type(sig_.ret.primitive_type);
-        const std::string comp = "[" + std::to_string(sig_.ret.array_size) + " x " + et + "]";
-        for (std::size_t k = 0; k < sig_.ret.array_size; ++k){
-            const std::string sgep = new_tmp();
-            emit(sgep + " = getelementptr " + et + ", ptr " + v.operand + ", i64 " + std::to_string(k));
-            const std::string dgep = new_tmp();
-            emit(dgep + " = getelementptr " + comp + ", ptr %ret, i64 0, i64 " + std::to_string(k));
-            const std::string x = new_tmp();
-            emit(x + " = load " + et + ", ptr " + sgep);
-            emit("store " + et + " " + x + ", ptr " + dgep);
-        }
+        const std::size_t bytes = sig_.ret.array_size * (ast::bit_width(sig_.ret.primitive_type) / 8);
+        ensure_declared_intrinsic("declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)");
+        emit("call void @llvm.memcpy.p0.p0.i64(ptr %ret, ptr " + v.operand + ", i64 "
+             + std::to_string(bytes) + ", i1 false)");
         epilogue_zeroize_stores();
         emit("ret void");
         terminated_ = true;
@@ -765,11 +787,19 @@ void CodeGenerator::epilogue_zeroize_stores(){
             emit("store volatile " + et + " 0, ptr " + z.slot);
         }
         else{
-            for (std::size_t k = 0; k < z.type.array_size; ++k){
-                const std::string g = new_tmp();
-                emit(g + " = getelementptr [" + std::to_string(z.type.array_size) + " x " + et
-                     + "], ptr " + z.slot + ", i64 0, i64 " + std::to_string(k));
-                emit("store volatile " + et + " 0, ptr " + g);
+            const std::size_t bytes = z.type.array_size * (ast::bit_width(z.type.primitive_type) / 8);
+            if (z.type.array_size > 4){
+                ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
+                emit("call void @llvm.memset.p0.i64(ptr " + z.slot + ", i8 0, i64 "
+                     + std::to_string(bytes) + ", i1 true)");
+            }
+            else{
+                for (std::size_t k = 0; k < z.type.array_size; ++k){
+                    const std::string g = new_tmp();
+                    emit(g + " = getelementptr [" + std::to_string(z.type.array_size) + " x " + et
+                         + "], ptr " + z.slot + ", i64 0, i64 " + std::to_string(k));
+                    emit("store volatile " + et + " 0, ptr " + g);
+                }
             }
         }
     }
@@ -792,7 +822,13 @@ void CodeGenerator::gen_zeroize_intrinsic(ast::ZeroizeNode* node){
 
 void CodeGenerator::gen_zeroize_buf(const Binding& b){
     const std::string et = ir_type(b.type.primitive_type);
-    if (b.storage == Storage::LocalAlloca || b.storage == Storage::GlobalArray){
+    const std::size_t bytes = b.type.array_size * (ast::bit_width(b.type.primitive_type) / 8);
+    if (b.type.array_size > 4){
+        ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
+        emit("call void @llvm.memset.p0.i64(ptr " + b.ptr + ", i8 0, i64 "
+             + std::to_string(bytes) + ", i1 true)");
+    }
+    else if (b.storage == Storage::LocalAlloca || b.storage == Storage::GlobalArray){
         for (std::size_t k = 0; k < b.type.array_size; ++k){
             const std::string g = new_tmp();
             emit(g + " = getelementptr [" + std::to_string(b.type.array_size) + " x " + et
@@ -896,6 +932,28 @@ Value CodeGenerator::gen_binary(ast::BinaryOperationNode* n){
 
 // Inline asm barrier: keeps mask opaque to optimizer
 std::string CodeGenerator::asm_mask_barrier(const std::string& mask_ssa, unsigned width){
+    if (width == 128){
+        const std::string lo = new_tmp();
+        emit(lo + " = trunc i128 " + mask_ssa + " to i64");
+        const std::string lo_b = asm_mask_barrier(lo, 64);
+
+        const std::string hi_sh = new_tmp();
+        emit(hi_sh + " = lshr i128 " + mask_ssa + ", 64");
+        const std::string hi = new_tmp();
+        emit(hi + " = trunc i128 " + hi_sh + " to i64");
+        const std::string hi_b = asm_mask_barrier(hi, 64);
+
+        const std::string lo_z = new_tmp();
+        emit(lo_z + " = zext i64 " + lo_b + " to i128");
+        const std::string hi_z = new_tmp();
+        emit(hi_z + " = zext i64 " + hi_b + " to i128");
+        const std::string hi_l = new_tmp();
+        emit(hi_l + " = shl i128 " + hi_z + ", 64");
+        const std::string out = new_tmp();
+        emit(out + " = or i128 " + hi_l + ", " + lo_z);
+        return out;
+    }
+
     const std::string it = ir_type_from_bits(width);
     const std::string out = new_tmp();
     emit(out + " = call " + it + " asm sideeffect \"" + kMaskBarrierTemplate + "\", \"" + kMaskBarrierConstraints + "\"(" + it + " " + mask_ssa + ") nounwind");
@@ -1041,7 +1099,7 @@ Value CodeGenerator::gen_binary_arith(ast::BinaryOperationNode* n, Value l, Valu
     return v;
 }
 
-// Constant-time array equality: XOR-accumulate over all elements without early exit.
+// Constant-time array equality: looped XOR-accumulate over all N elements without early exit.
 Value CodeGenerator::gen_array_equality(ast::BinaryOperationNode* n, Value l, Value r, bool want_equality){
     if (!l.pointer || !r.pointer){
         throw std::runtime_error("internal: array equality requires whole-array operands");
@@ -1051,30 +1109,56 @@ Value CodeGenerator::gen_array_equality(ast::BinaryOperationNode* n, Value l, Va
     }
     const Secrecy s = ast::join(l.type.secrecy, r.type.secrecy);
     const std::string et = ir_type(l.type.primitive_type);
+    const unsigned ebits = static_cast<unsigned>(ast::bit_width(l.type.primitive_type));
 
-    std::string acc = "0";
-    for (std::size_t k = 0; k < l.type.array_size; ++k){
-        const std::string s_k = std::to_string(k);
-        const std::string lgep = new_tmp();
-        emit(lgep + " = getelementptr " + et + ", ptr " + l.operand + ", i64 " + s_k);
-        const std::string lx = new_tmp();
-        emit(lx + " = load " + et + ", ptr " + lgep);
+    const std::string pre_l  = new_label();
+    const std::string head_l = new_label();
+    const std::string body_l = new_label();
+    const std::string exit_l = new_label();
 
-        const std::string rgep = new_tmp();
-        emit(rgep + " = getelementptr " + et + ", ptr " + r.operand + ", i64 " + s_k);
-        const std::string rx = new_tmp();
-        emit(rx + " = load " + et + ", ptr " + rgep);
+    emit("br label %" + pre_l);
+    start_block(pre_l);
+    emit("br label %" + head_l);
 
-        const std::string d = new_tmp();
-        emit(d + " = xor " + et + " " + lx + ", " + rx);
-        const std::string na = new_tmp();
-        emit(na + " = or " + et + " " + acc + ", " + d);
-        acc = na;
+    start_block(head_l);
+    const std::string k_var   = new_tmp();
+    const std::string acc_var = new_tmp();
+    const std::string k_next  = new_tmp();
+    const std::string na_var  = new_tmp();
+    emit(k_var + " = phi i64 [ 0, %" + pre_l + " ], [ " + k_next + ", %" + body_l + " ]");
+    emit(acc_var + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + na_var + ", %" + body_l + " ]");
+    const std::string cond = new_tmp();
+    emit(cond + " = icmp ult i64 " + k_var + ", " + std::to_string(l.type.array_size));
+    emit("br i1 " + cond + ", label %" + body_l + ", label %" + exit_l);
+
+    start_block(body_l);
+    const std::string lgep = new_tmp();
+    emit(lgep + " = getelementptr " + et + ", ptr " + l.operand + ", i64 " + k_var);
+    const std::string lx = new_tmp();
+    emit(lx + " = load " + et + ", ptr " + lgep);
+
+    const std::string rgep = new_tmp();
+    emit(rgep + " = getelementptr " + et + ", ptr " + r.operand + ", i64 " + k_var);
+    const std::string rx = new_tmp();
+    emit(rx + " = load " + et + ", ptr " + rgep);
+
+    const std::string d = new_tmp();
+    emit(d + " = xor " + et + " " + lx + ", " + rx);
+    std::string contrib = d;
+    if (s == Secrecy::SEC){
+        // Keep per-element diff opaque so LoopIdiomRecognize cannot rewrite
+        // the loop into a short-circuiting bcmp/memcmp.
+        contrib = asm_mask_barrier(d, ebits);
     }
+    emit(na_var + " = or " + et + " " + acc_var + ", " + contrib);
+    emit(k_next + " = add i64 " + k_var + ", 1");
+    emit("br label %" + head_l);
+
+    start_block(exit_l);
 
     const std::string cmp_op = want_equality ? "eq" : "ne";
     const std::string cmp = new_tmp();
-    emit(cmp + " = icmp " + cmp_op + " " + et + " " + acc + ", 0");
+    emit(cmp + " = icmp " + cmp_op + " " + et + " " + acc_var + ", 0");
 
     std::string final_op = cmp;
     if (s == Secrecy::SEC){
@@ -1287,7 +1371,7 @@ Value CodeGenerator::gen_array_access(ast::ArrayAccessNode* node){
     return v;
 }
 
-// Constant-time array lookup: unrolled scan with masked select.
+// Constant-time array lookup: looped scan over 0..N-1 with masked select.
 Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     const std::string et = ir_type(arr.type.primitive_type);
     const unsigned ie = static_cast<unsigned>(ast::bit_width(arr.type.primitive_type));
@@ -1296,7 +1380,7 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     const unsigned w = (iw > ie) ? iw : ie;
     const std::string wt = ir_type_from_bits(w);
 
-    // Extend secret index to comparison width
+    // Extend secret index to comparison width before entering the loop.
     std::string idx_w = idx.operand;
     if (iw < w){
         const std::string z = new_tmp();
@@ -1309,40 +1393,68 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
         idx_w = tr;
     }
 
-    std::string acc = "0";
-    for (std::size_t k = 0; k < arr.type.array_size; ++k){
-        Value g = gen_array_element_ptr(arr, std::to_string(k));
-        const std::string e = new_tmp();
-        emit(e + " = load " + et + ", ptr " + g.operand);
+    const std::string pre_l  = new_label();
+    const std::string head_l = new_label();
+    const std::string body_l = new_label();
+    const std::string exit_l = new_label();
 
-        const std::string diff = new_tmp();
-        emit(diff + " = xor " + wt + " " + idx_w + ", " + std::to_string(k));
-        const std::string eq = new_tmp();
-        emit(eq + " = icmp eq " + wt + " " + diff + ", 0");
-        const std::string z = new_tmp();
-        emit(z + " = zext i1 " + eq + " to " + wt);
-        const std::string msk = new_tmp();
-        emit(msk + " = sub " + wt + " 0, " + z);
-        const std::string msk2 = new_tmp();
-        emit(msk2 + " = call " + wt
-             + " asm sideeffect \"\", \"=r,0\"(" + wt + " " + msk + ") nounwind");
+    emit("br label %" + pre_l);
+    start_block(pre_l);
+    emit("br label %" + head_l);
 
-        std::string msk_e = msk2;
-        if (w > ie){
-            const std::string tr = new_tmp();
-            emit(tr + " = trunc " + wt + " " + msk2 + " to " + et);
-            msk_e = tr;
-        }
+    start_block(head_l);
+    const std::string k_var   = new_tmp();
+    const std::string acc_var = new_tmp();
+    const std::string k_next  = new_tmp();
+    const std::string na_var  = new_tmp();
+    emit(k_var + " = phi i64 [ 0, %" + pre_l + " ], [ " + k_next + ", %" + body_l + " ]");
+    emit(acc_var + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + na_var + ", %" + body_l + " ]");
+    const std::string cond = new_tmp();
+    emit(cond + " = icmp ult i64 " + k_var + ", " + std::to_string(arr.type.array_size));
+    emit("br i1 " + cond + ", label %" + body_l + ", label %" + exit_l);
 
-        const std::string masked = new_tmp();
-        emit(masked + " = and " + et + " " + e + ", " + msk_e);
-        const std::string na = new_tmp();
-        emit(na + " = or " + et + " " + acc + ", " + masked);
-        acc = na;
+    start_block(body_l);
+    Value g = gen_array_element_ptr(arr, k_var);
+    const std::string e = new_tmp();
+    emit(e + " = load " + et + ", ptr " + g.operand);
+
+    std::string k_w = k_var;
+    if (w < 64){
+        k_w = new_tmp();
+        emit(k_w + " = trunc i64 " + k_var + " to " + wt);
+    }
+    else if (w > 64){
+        k_w = new_tmp();
+        emit(k_w + " = zext i64 " + k_var + " to " + wt);
     }
 
+    const std::string diff = new_tmp();
+    emit(diff + " = xor " + wt + " " + idx_w + ", " + k_w);
+    const std::string eq = new_tmp();
+    emit(eq + " = icmp eq " + wt + " " + diff + ", 0");
+    const std::string z = new_tmp();
+    emit(z + " = zext i1 " + eq + " to " + wt);
+    const std::string msk = new_tmp();
+    emit(msk + " = sub " + wt + " 0, " + z);
+    const std::string msk2 = asm_mask_barrier(msk, w);
+
+    std::string msk_e = msk2;
+    if (w > ie){
+        const std::string tr = new_tmp();
+        emit(tr + " = trunc " + wt + " " + msk2 + " to " + et);
+        msk_e = tr;
+    }
+
+    const std::string masked = new_tmp();
+    emit(masked + " = and " + et + " " + e + ", " + msk_e);
+    emit(na_var + " = or " + et + " " + acc_var + ", " + masked);
+    emit(k_next + " = add i64 " + k_var + ", 1");
+    emit("br label %" + head_l);
+
+    start_block(exit_l);
+
     Value v;
-    v.operand = acc;
+    v.operand = acc_var;
     v.type = TypeInfo::make_scalar(arr.type.primitive_type, Secrecy::SEC);
     return v;
 }
@@ -1354,79 +1466,81 @@ std::string CodeGenerator::ir_type_from_bits(unsigned bits){
 // Calls
 
 Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sret_dest){
-    if (node->FnName_ == "read" || node->FnName_ == "read_hex"){
-        std::vector<std::string> arg_strs;
-        for (ast::Node* a_node : node->Arguments_){
-            if (auto* id = dynamic_cast<ast::IdentifierNode*>(a_node)){
-                Binding& b = lookup(id->Identifier_);
-                arg_strs.push_back("ptr " + b.ptr);
-            } else if (auto* acc = dynamic_cast<ast::ArrayAccessNode*>(a_node)){
-                Binding& b = lookup(acc->Identifier_);
-                Value idx = gen_expr(acc->Index_);
-                std::string idx_op = idx.operand;
-                if (!idx.type.is_int_literal){
-                    const unsigned w = static_cast<unsigned>(ast::bit_width(idx.type.primitive_type));
-                    if (w < 64){
-                        const std::string z = new_tmp();
-                        emit(z + " = zext " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
-                        idx_op = z;
-                    } else if (w > 64){
-                        const std::string t = new_tmp();
-                        emit(t + " = trunc " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
-                        idx_op = t;
-                    }
+    if (node->FnName_ == "read"){
+        ast::Node* a_node = node->Arguments_[0];
+        std::string ptr_op;
+        PrimitiveType prim;
+        if (auto* id = dynamic_cast<ast::IdentifierNode*>(a_node)){
+            Binding& b = lookup(id->Identifier_);
+            ptr_op = b.ptr;
+            prim = b.type.primitive_type;
+        }
+        else if (auto* acc = dynamic_cast<ast::ArrayAccessNode*>(a_node)){
+            Binding& b = lookup(acc->Identifier_);
+            Value idx = gen_expr(acc->Index_);
+            std::string idx_op = idx.operand;
+            if (!idx.type.is_int_literal){
+                const unsigned w = static_cast<unsigned>(ast::bit_width(idx.type.primitive_type));
+                if (w < 64){
+                    idx_op = new_tmp();
+                    emit(idx_op + " = zext " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
+                } else if (w > 64){
+                    idx_op = new_tmp();
+                    emit(idx_op + " = trunc " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
                 }
-                Value g = gen_array_element_ptr(b, idx_op);
-                arg_strs.push_back("ptr " + g.operand);
-            } else {
-                Value a = gen_expr(a_node);
-                arg_strs.push_back("ptr " + a.operand);
             }
+            ptr_op = gen_array_element_ptr(b, idx_op).operand;
+            prim = b.type.primitive_type;
         }
-        std::string p_sig;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) p_sig += ", ";
-            p_sig += "ptr";
+        else{
+            throw std::runtime_error("internal: read() requires an lvalue");
         }
-        ensure_declared_intrinsic("declare void @" + node->FnName_ + "(" + p_sig + ")");
-        std::string call_args;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) call_args += ", ";
-            call_args += arg_strs[i];
+        const std::string fn = "@aegis_read_" + ir_type(prim);
+        ensure_declared_intrinsic("declare void " + fn + "(ptr)");
+        emit("call void " + fn + "(ptr " + ptr_op + ")");
+        Value out;
+        out.type = TypeInfo::make_void();
+        return out;
+    }
+
+    if (node->FnName_ == "read_hex"){
+        auto* id = dynamic_cast<ast::IdentifierNode*>(node->Arguments_[0]);
+        if (!id){
+            throw std::runtime_error("internal: read_hex() requires an array variable");
         }
-        emit("call void @" + node->FnName_ + "(" + call_args + ")");
+        Binding& b = lookup(id->Identifier_);
+        const std::size_t bytes = b.type.array_size * (ast::bit_width(b.type.primitive_type) / 8);
+        ensure_declared_intrinsic("declare void @aegis_read_hex(ptr, i64)");
+        emit("call void @aegis_read_hex(ptr " + b.ptr + ", i64 " + std::to_string(bytes) + ")");
         Value out;
         out.type = TypeInfo::make_void();
         return out;
     }
 
     if (node->FnName_ == "print" || node->FnName_ == "print_hex"){
-        std::vector<std::string> arg_strs;
-        std::vector<std::string> param_types;
+        const bool hex = (node->FnName_ == "print_hex");
         for (ast::Node* a_node : node->Arguments_){
             Value a = gen_expr(a_node);
             if (a.type.is_array() || a.pointer){
-                arg_strs.push_back("ptr " + a.operand);
-                param_types.push_back("ptr");
+                const std::size_t bytes = a.type.array_size * (ast::bit_width(a.type.primitive_type) / 8);
+                if (hex){
+                    ensure_declared_intrinsic("declare void @aegis_print_hex_bytes(ptr, i64)");
+                    emit("call void @aegis_print_hex_bytes(ptr " + a.operand + ", i64 " + std::to_string(bytes) + ")");
+                } else {
+                    const std::string et = ir_type(a.type.primitive_type);
+                    const std::string fn = "@aegis_print_arr_" + et;
+                    ensure_declared_intrinsic("declare void " + fn + "(ptr, i64)");
+                    emit("call void " + fn + "(ptr " + a.operand + ", i64 " + std::to_string(a.type.array_size) + ")");
+                }
             } else {
-                std::string t = ir_type(a.type.primitive_type);
-                arg_strs.push_back(t + " " + a.operand);
-                param_types.push_back(t);
+                const std::string t = ir_type(a.type.primitive_type);
+                const std::string fn = std::string(hex ? "@aegis_print_hex_" : "@aegis_print_") + t;
+                ensure_declared_intrinsic("declare void " + fn + "(" + t + ")");
+                emit("call void " + fn + "(" + t + " " + a.operand + ")");
             }
         }
-        std::string p_sig;
-        for (std::size_t i = 0; i < param_types.size(); ++i){
-            if (i > 0) p_sig += ", ";
-            p_sig += param_types[i];
-        }
-        ensure_declared_intrinsic("declare void @" + node->FnName_ + "(" + p_sig + ")");
-
-        std::string call_args;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) call_args += ", ";
-            call_args += arg_strs[i];
-        }
-        emit("call void @" + node->FnName_ + "(" + call_args + ")");
+        ensure_declared_intrinsic("declare void @aegis_print_nl()");
+        emit("call void @aegis_print_nl()");
         Value out;
         out.type = TypeInfo::make_void();
         return out;
@@ -1609,107 +1723,69 @@ void CodeGenerator::ensure_ct_helper(ast::PrimitiveType w, bool div_mode, bool r
 void CodeGenerator::emit_ct_mul_helper(ast::PrimitiveType w){
     const std::string it = ir_type(w);
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
+
     helpers_ << "define internal " << it << " @aegis_ct_mul_" << it << "(" << it << " %a, " << it << " %b) {\n";
     helpers_ << "entry:\n";
-    std::string acc = "0";
-    for (unsigned i = 0; i < bits; ++i){
-        std::string a_shift = "%a";
-        if (i > 0){
-            a_shift = "%a_sh_" + std::to_string(i);
-            helpers_ << "  " << a_shift << " = shl " << it << " %a, " << i << "\n";
-        }
-        std::string b_sh = "%b";
-        if (i > 0){
-            b_sh = "%b_sh_" + std::to_string(i);
-            helpers_ << "  " << b_sh << " = lshr " << it << " %b, " << i << "\n";
-        }
-        std::string b_bit = "%b_bit_" + std::to_string(i);
-        helpers_ << "  " << b_bit << " = and " << it << " " << b_sh << ", 1\n";
-        std::string msk = "%msk_" + std::to_string(i);
-        helpers_ << "  " << msk << " = sub " << it << " 0, " << b_bit << "\n";
-        std::string msk_bar = "%msk_bar_" + std::to_string(i);
-        helpers_ << "  " << msk_bar << " = call " << it
-                << " asm sideeffect \"\", \"=r,0\"(" << it << " " << msk << ") nounwind\n";
-        std::string term = "%term_" + std::to_string(i);
-        helpers_ << "  " << term << " = and " << it << " " << a_shift << ", " << msk_bar << "\n";
-        std::string next_acc = "%acc_" + std::to_string(i);
-        helpers_ << "  " << next_acc << " = add " << it << " " << acc << ", " << term << "\n";
-        acc = next_acc;
-    }
-    helpers_ << "  ret " << it << " " << acc << "\n";
+    helpers_ << "  br label %loop.head\n";
+    helpers_ << "loop.head:\n";
+    helpers_ << "  %i = phi " << it << " [ 0, %entry ], [ %i.next, %loop.body ]\n";
+    helpers_ << "  %acc = phi " << it << " [ 0, %entry ], [ %acc.next, %loop.body ]\n";
+    helpers_ << "  %cond = icmp ult " << it << " %i, " << bits << "\n";
+    helpers_ << "  br i1 %cond, label %loop.body, label %loop.exit\n";
+    helpers_ << "loop.body:\n";
+    helpers_ << "  %a_sh = shl " << it << " %a, %i\n";
+    helpers_ << "  %b_sh = lshr " << it << " %b, %i\n";
+    helpers_ << "  %b_bit = and " << it << " %b_sh, 1\n";
+    helpers_ << "  %msk_raw = sub " << it << " 0, %b_bit\n";
+    const std::string msk_bar = emit_helper_barrier(helpers_, bits, "%msk_raw", "msk");
+    helpers_ << "  %term = and " << it << " %a_sh, " << msk_bar << "\n";
+    helpers_ << "  %acc.next = add " << it << " %acc, %term\n";
+    helpers_ << "  %i.next = add " << it << " %i, 1\n";
+    helpers_ << "  br label %loop.head\n";
+    helpers_ << "loop.exit:\n";
+    helpers_ << "  ret " << it << " %acc\n";
     helpers_ << "}\n\n";
 }
 
-static void emit_div_or_rem(std::ostringstream& module, ast::PrimitiveType w, bool is_rem){
+static void emit_div_or_rem(std::ostringstream& out, ast::PrimitiveType w, bool is_rem){
     const std::string it = CodeGenerator::ir_type(w);
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
     const std::string fn_name = std::string(is_rem ? "@aegis_ct_rem_" : "@aegis_ct_div_") + it;
 
-    module << "define internal " << it << " " << fn_name << "(" << it << " %a, " << it << " %b) {\n";
-    module << "entry:\n";
-
-    module << "  %b_is_nz = icmp ne " << it << " %b, 0\n";
-    module << "  %b_nz_z = zext i1 %b_is_nz to " << it << "\n";
-    module << "  %nz_mask_raw = sub " << it << " 0, %b_nz_z\n";
-    module << "  %nz_mask = call " << it << " asm sideeffect \"\", \"=r,0\"(" << it << " %nz_mask_raw) nounwind\n";
-
-    std::string rem = "0";
-    std::string quot = "0";
-
-    for (int i = static_cast<int>(bits) - 1; i >= 0; --i){
-        std::string a_sh = "%a";
-        if (i > 0){
-            a_sh = "%a_sh_" + std::to_string(i);
-            module << "  " << a_sh << " = lshr " << it << " %a, " << i << "\n";
-        }
-        std::string bit = "%bit_" + std::to_string(i);
-        module << "  " << bit << " = and " << it << " " << a_sh << ", 1\n";
-
-        std::string rem_sh = "%rem_sh_" + std::to_string(i);
-        if (rem == "0"){
-            rem_sh = bit;
-        } else {
-            std::string sh1 = "%sh1_" + std::to_string(i);
-            module << "  " << sh1 << " = shl " << it << " " << rem << ", 1\n";
-            module << "  " << rem_sh << " = or " << it << " " << sh1 << ", " << bit << "\n";
-        }
-
-        std::string ge = "%ge_" + std::to_string(i);
-        module << "  " << ge << " = icmp uge " << it << " " << rem_sh << ", %b\n";
-        std::string ge_z = "%ge_z_" + std::to_string(i);
-        module << "  " << ge_z << " = zext i1 " << ge << " to " << it << "\n";
-        std::string msk = "%sub_msk_" + std::to_string(i);
-        module << "  " << msk << " = sub " << it << " 0, " << ge_z << "\n";
-        std::string msk_bar = "%sub_bar_" + std::to_string(i);
-        module << "  " << msk_bar << " = call " << it << " asm sideeffect \"\", \"=r,0\"(" << it << " " << msk << ") nounwind\n";
-
-        std::string b_sub = "%bsub_" + std::to_string(i);
-        module << "  " << b_sub << " = and " << it << " %b, " << msk_bar << "\n";
-        std::string next_rem = "%next_rem_" + std::to_string(i);
-        module << "  " << next_rem << " = sub " << it << " " << rem_sh << ", " << b_sub << "\n";
-        rem = next_rem;
-
-        std::string qbit = "%qbit_" + std::to_string(i);
-        module << "  " << qbit << " = and " << it << " " << msk_bar << ", 1\n";
-        std::string bit_pos = "%bit_pos_" + std::to_string(i);
-        if (i == 0){
-            bit_pos = qbit;
-        } else {
-            module << "  " << bit_pos << " = shl " << it << " " << qbit << ", " << i << "\n";
-        }
-        std::string next_quot = "%next_q_" + std::to_string(i);
-        if (quot == "0"){
-            next_quot = bit_pos;
-        } else {
-            module << "  " << next_quot << " = or " << it << " " << quot << ", " << bit_pos << "\n";
-        }
-        quot = next_quot;
-    }
-
-    std::string res = is_rem ? rem : quot;
-    module << "  %res_safe = and " << it << " " << res << ", %nz_mask\n";
-    module << "  ret " << it << " %res_safe\n";
-    module << "}\n\n";
+    out << "define internal " << it << " " << fn_name << "(" << it << " %a, " << it << " %b) {\n";
+    out << "entry:\n";
+    out << "  %b_is_nz = icmp ne " << it << " %b, 0\n";
+    out << "  %b_nz_z = zext i1 %b_is_nz to " << it << "\n";
+    out << "  %nz_mask_raw = sub " << it << " 0, %b_nz_z\n";
+    const std::string nz_mask = emit_helper_barrier(out, bits, "%nz_mask_raw", "nz");
+    out << "  br label %loop.head\n";
+    out << "loop.head:\n";
+    out << "  %step = phi " << it << " [ 0, %entry ], [ %step.next, %loop.body ]\n";
+    out << "  %rem = phi " << it << " [ 0, %entry ], [ %rem.next, %loop.body ]\n";
+    out << "  %quot = phi " << it << " [ 0, %entry ], [ %quot.next, %loop.body ]\n";
+    out << "  %cond = icmp ult " << it << " %step, " << bits << "\n";
+    out << "  br i1 %cond, label %loop.body, label %loop.exit\n";
+    out << "loop.body:\n";
+    out << "  %shift = sub " << it << " " << (bits - 1) << ", %step\n";
+    out << "  %a_sh = lshr " << it << " %a, %shift\n";
+    out << "  %bit = and " << it << " %a_sh, 1\n";
+    out << "  %rem_sh1 = shl " << it << " %rem, 1\n";
+    out << "  %rem_cur = or " << it << " %rem_sh1, %bit\n";
+    out << "  %ge = icmp uge " << it << " %rem_cur, %b\n";
+    out << "  %ge_z = zext i1 %ge to " << it << "\n";
+    out << "  %sub_msk_raw = sub " << it << " 0, %ge_z\n";
+    const std::string sub_bar = emit_helper_barrier(out, bits, "%sub_msk_raw", "sub");
+    out << "  %b_sub = and " << it << " %b, " << sub_bar << "\n";
+    out << "  %rem.next = sub " << it << " %rem_cur, %b_sub\n";
+    out << "  %qbit = and " << it << " " << sub_bar << ", 1\n";
+    out << "  %q_pos = shl " << it << " %qbit, %shift\n";
+    out << "  %quot.next = or " << it << " %quot, %q_pos\n";
+    out << "  %step.next = add " << it << " %step, 1\n";
+    out << "  br label %loop.head\n";
+    out << "loop.exit:\n";
+    out << "  %res_safe = and " << it << " " << (is_rem ? "%rem" : "%quot") << ", " << nz_mask << "\n";
+    out << "  ret " << it << " %res_safe\n";
+    out << "}\n\n";
 }
 
 void CodeGenerator::emit_ct_div_helper(ast::PrimitiveType w){
