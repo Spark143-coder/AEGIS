@@ -1,0 +1,9 @@
+fn func() -> pub u32{
+    let pub u32 a = 0;
+    let sec u32 j = 0;
+    for(let pub u32 i = 0; i < 10; j=j+1){
+        a = a + i;
+        i = i + 1;
+    }
+    return 0;
+}

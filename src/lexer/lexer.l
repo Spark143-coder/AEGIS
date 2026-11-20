@@ -27,15 +27,6 @@ auto logger = []() {
 %option noinput
 %x C_COMMENT
 
-/*
-todo: insert later
-"read"                          { return yy::parser::make_READ(*yylloc); }
-"read_hex"                      { return yy::parser::make_READ_HEX(*yylloc); }
-"print"                         { return yy::parser::make_PRINT(*yylloc); }
-"print_hex"                     { return yy::parser::make_PRINT_HEX(*yylloc); }
-*/
-
-
 %%
 
 [ \t\r]+                        { /* whitespaces (\r so CRLF files lex) */ }
@@ -84,6 +75,10 @@ todo: insert later
 "ct_mul"                        { return yy::parser::make_CT_MUL(*yylloc); }
 "ct_rem"                        { return yy::parser::make_CT_REM(*yylloc); }
 "zeroize"                       { return yy::parser::make_ZEROIZE(*yylloc); }
+"read"                          { return yy::parser::make_READ(*yylloc); }
+"read_hex"                      { return yy::parser::make_READ_HEX(*yylloc); }
+"print"                         { return yy::parser::make_PRINT(*yylloc); }
+"print_hex"                     { return yy::parser::make_PRINT_HEX(*yylloc); }
 
 "+"                             { return yy::parser::make_PLUS(*yylloc); }
 "-"                             { return yy::parser::make_MINUS(*yylloc); }

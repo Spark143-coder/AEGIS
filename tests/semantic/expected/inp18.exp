@@ -1,0 +1,47 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp18.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: func
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 a
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut sec u32 j
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 10
+					Update:
+						Assignment Node:
+							Identifier Node: j
+							Binary Operation Node: +
+								Identifier Node: j
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: a
+								Binary Operation Node: +
+									Identifier Node: a
+									Identifier Node: i
+							Assignment Node:
+								Identifier Node: i
+								Binary Operation Node: +
+									Identifier Node: i
+									Integer Node: 1
+				Return Node:
+					Integer Node: 0
