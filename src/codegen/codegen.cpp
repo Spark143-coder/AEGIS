@@ -1,3 +1,4 @@
+// AEGIS textual LLVM IR emission.
 #include "codegen/codegen.hpp"
 
 #include <cstdint>
@@ -98,6 +99,33 @@ bool is_c_entry_main(const FunctionSig& sig){
     return sig.name == "main" && sig.ret.is_void && sig.params.empty();
 }
 
+// Inline asm barrier for helper functions, splitting i128 into two i64 barriers
+// so 64-bit backends do not reject "=r,0" on a 128-bit scalar.
+std::string emit_helper_barrier(std::ostringstream& out, unsigned bits,
+                                const std::string& val, const std::string& prefix){
+    if (bits == 128){
+        out << "  %" << prefix << "_lo = trunc i128 " << val << " to i64\n";
+        out << "  %" << prefix << "_lo_b = call i64 asm sideeffect \""
+            << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+            << "\"(i64 %" << prefix << "_lo) nounwind\n";
+        out << "  %" << prefix << "_hi_sh = lshr i128 " << val << ", 64\n";
+        out << "  %" << prefix << "_hi = trunc i128 %" << prefix << "_hi_sh to i64\n";
+        out << "  %" << prefix << "_hi_b = call i64 asm sideeffect \""
+            << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+            << "\"(i64 %" << prefix << "_hi) nounwind\n";
+        out << "  %" << prefix << "_lo_z = zext i64 %" << prefix << "_lo_b to i128\n";
+        out << "  %" << prefix << "_hi_z = zext i64 %" << prefix << "_hi_b to i128\n";
+        out << "  %" << prefix << "_hi_l = shl i128 %" << prefix << "_hi_z, 64\n";
+        out << "  %" << prefix << "_bar = or i128 %" << prefix << "_hi_l, %" << prefix << "_lo_z\n";
+        return "%" + prefix + "_bar";
+    }
+    const std::string it = CodeGenerator::ir_type_from_bits(bits);
+    out << "  %" << prefix << "_bar = call " << it << " asm sideeffect \""
+        << kMaskBarrierTemplate << "\", \"" << kMaskBarrierConstraints
+        << "\"(" << it << " " << val << ") nounwind\n";
+    return "%" + prefix + "_bar";
+}
+
 }   // anonymous namespace
 
 // Helpers
@@ -192,6 +220,7 @@ bool CodeGenerator::generate(ast::ProgramNode* program, std::ostream& out){
     fns_.clear();
     declared_intrinsics_.clear();
     emitted_helpers_.clear();
+    scopes_.clear();
     tmp_ = 0;
     label_ = 0;
 
@@ -761,17 +790,10 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
         if (!v.pointer){
             throw std::runtime_error("internal: array return value must be a pointer");
         }
-        const std::string et = ir_type(sig_.ret.primitive_type);
-        const std::string comp = "[" + std::to_string(sig_.ret.array_size) + " x " + et + "]";
-        for (std::size_t k = 0; k < sig_.ret.array_size; ++k){
-            const std::string sgep = new_tmp();
-            emit(sgep + " = getelementptr " + et + ", ptr " + v.operand + ", i64 " + std::to_string(k));
-            const std::string dgep = new_tmp();
-            emit(dgep + " = getelementptr " + comp + ", ptr %ret, i64 0, i64 " + std::to_string(k));
-            const std::string x = new_tmp();
-            emit(x + " = load " + et + ", ptr " + sgep);
-            emit("store " + et + " " + x + ", ptr " + dgep);
-        }
+        const std::size_t bytes = sig_.ret.array_size * (ast::bit_width(sig_.ret.primitive_type) / 8);
+        ensure_declared_intrinsic("declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)");
+        emit("call void @llvm.memcpy.p0.p0.i64(ptr %ret, ptr " + v.operand + ", i64 "
+             + std::to_string(bytes) + ", i1 false)");
         emit(kScrubPlaceholder);
         emit("ret void");
         terminated_ = true;
@@ -930,6 +952,28 @@ Value CodeGenerator::gen_binary(ast::BinaryOperationNode* n){
 
 // Inline asm barrier: keeps mask opaque to optimizer
 std::string CodeGenerator::asm_mask_barrier(const std::string& mask_ssa, unsigned width){
+    if (width == 128){
+        const std::string lo = new_tmp();
+        emit(lo + " = trunc i128 " + mask_ssa + " to i64");
+        const std::string lo_b = asm_mask_barrier(lo, 64);
+
+        const std::string hi_sh = new_tmp();
+        emit(hi_sh + " = lshr i128 " + mask_ssa + ", 64");
+        const std::string hi = new_tmp();
+        emit(hi + " = trunc i128 " + hi_sh + " to i64");
+        const std::string hi_b = asm_mask_barrier(hi, 64);
+
+        const std::string lo_z = new_tmp();
+        emit(lo_z + " = zext i64 " + lo_b + " to i128");
+        const std::string hi_z = new_tmp();
+        emit(hi_z + " = zext i64 " + hi_b + " to i128");
+        const std::string hi_l = new_tmp();
+        emit(hi_l + " = shl i128 " + hi_z + ", 64");
+        const std::string out = new_tmp();
+        emit(out + " = or i128 " + hi_l + ", " + lo_z);
+        return out;
+    }
+
     const std::string it = ir_type_from_bits(width);
     const std::string out = new_tmp();
     emit(out + " = call " + it + " asm sideeffect \"" + kMaskBarrierTemplate + "\", \"" + kMaskBarrierConstraints + "\"(" + it + " " + mask_ssa + ") nounwind");
@@ -1089,7 +1133,7 @@ Value CodeGenerator::gen_binary_arith(ast::BinaryOperationNode* n, Value l, Valu
     return v;
 }
 
-// Constant-time array equality: XOR-accumulate over all elements without early exit.
+// Constant-time array equality: looped XOR-accumulate over all N elements without early exit.
 Value CodeGenerator::gen_array_equality(ast::BinaryOperationNode* n, Value l, Value r, bool want_equality){
     if (!l.pointer || !r.pointer){
         throw std::runtime_error("internal: array equality requires whole-array operands");
@@ -1099,30 +1143,56 @@ Value CodeGenerator::gen_array_equality(ast::BinaryOperationNode* n, Value l, Va
     }
     const Secrecy s = ast::join(l.type.secrecy, r.type.secrecy);
     const std::string et = ir_type(l.type.primitive_type);
+    const unsigned ebits = static_cast<unsigned>(ast::bit_width(l.type.primitive_type));
 
-    std::string acc = "0";
-    for (std::size_t k = 0; k < l.type.array_size; ++k){
-        const std::string s_k = std::to_string(k);
-        const std::string lgep = new_tmp();
-        emit(lgep + " = getelementptr " + et + ", ptr " + l.operand + ", i64 " + s_k);
-        const std::string lx = new_tmp();
-        emit(lx + " = load " + et + ", ptr " + lgep);
+    const std::string pre_l  = new_label();
+    const std::string head_l = new_label();
+    const std::string body_l = new_label();
+    const std::string exit_l = new_label();
 
-        const std::string rgep = new_tmp();
-        emit(rgep + " = getelementptr " + et + ", ptr " + r.operand + ", i64 " + s_k);
-        const std::string rx = new_tmp();
-        emit(rx + " = load " + et + ", ptr " + rgep);
+    emit("br label %" + pre_l);
+    start_block(pre_l);
+    emit("br label %" + head_l);
 
-        const std::string d = new_tmp();
-        emit(d + " = xor " + et + " " + lx + ", " + rx);
-        const std::string na = new_tmp();
-        emit(na + " = or " + et + " " + acc + ", " + d);
-        acc = na;
+    start_block(head_l);
+    const std::string k_var   = new_tmp();
+    const std::string acc_var = new_tmp();
+    const std::string k_next  = new_tmp();
+    const std::string na_var  = new_tmp();
+    emit(k_var + " = phi i64 [ 0, %" + pre_l + " ], [ " + k_next + ", %" + body_l + " ]");
+    emit(acc_var + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + na_var + ", %" + body_l + " ]");
+    const std::string cond = new_tmp();
+    emit(cond + " = icmp ult i64 " + k_var + ", " + std::to_string(l.type.array_size));
+    emit("br i1 " + cond + ", label %" + body_l + ", label %" + exit_l);
+
+    start_block(body_l);
+    const std::string lgep = new_tmp();
+    emit(lgep + " = getelementptr " + et + ", ptr " + l.operand + ", i64 " + k_var);
+    const std::string lx = new_tmp();
+    emit(lx + " = load " + et + ", ptr " + lgep);
+
+    const std::string rgep = new_tmp();
+    emit(rgep + " = getelementptr " + et + ", ptr " + r.operand + ", i64 " + k_var);
+    const std::string rx = new_tmp();
+    emit(rx + " = load " + et + ", ptr " + rgep);
+
+    const std::string d = new_tmp();
+    emit(d + " = xor " + et + " " + lx + ", " + rx);
+    std::string contrib = d;
+    if (s == Secrecy::SEC){
+        // Keep per-element diff opaque so LoopIdiomRecognize cannot rewrite
+        // the loop into a short-circuiting bcmp/memcmp.
+        contrib = asm_mask_barrier(d, ebits);
     }
+    emit(na_var + " = or " + et + " " + acc_var + ", " + contrib);
+    emit(k_next + " = add i64 " + k_var + ", 1");
+    emit("br label %" + head_l);
+
+    start_block(exit_l);
 
     const std::string cmp_op = want_equality ? "eq" : "ne";
     const std::string cmp = new_tmp();
-    emit(cmp + " = icmp " + cmp_op + " " + et + " " + acc + ", 0");
+    emit(cmp + " = icmp " + cmp_op + " " + et + " " + acc_var + ", 0");
 
     std::string final_op = cmp;
     if (s == Secrecy::SEC){
@@ -1335,7 +1405,7 @@ Value CodeGenerator::gen_array_access(ast::ArrayAccessNode* node){
     return v;
 }
 
-// Constant-time array lookup: unrolled scan with masked select.
+// Constant-time array lookup: looped scan over 0..N-1 with masked select.
 Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     const std::string et = ir_type(arr.type.primitive_type);
     const unsigned ie = static_cast<unsigned>(ast::bit_width(arr.type.primitive_type));
@@ -1344,7 +1414,7 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
     const unsigned w = (iw > ie) ? iw : ie;
     const std::string wt = ir_type_from_bits(w);
 
-    // Extend secret index to comparison width
+    // Extend secret index to comparison width before entering the loop.
     std::string idx_w = idx.operand;
     if (iw < w){
         const std::string z = new_tmp();
@@ -1357,40 +1427,68 @@ Value CodeGenerator::gen_oblivious_scan(const Binding& arr, const Value& idx){
         idx_w = tr;
     }
 
-    std::string acc = "0";
-    for (std::size_t k = 0; k < arr.type.array_size; ++k){
-        Value g = gen_array_element_ptr(arr, std::to_string(k));
-        const std::string e = new_tmp();
-        emit(e + " = load " + et + ", ptr " + g.operand);
+    const std::string pre_l  = new_label();
+    const std::string head_l = new_label();
+    const std::string body_l = new_label();
+    const std::string exit_l = new_label();
 
-        const std::string diff = new_tmp();
-        emit(diff + " = xor " + wt + " " + idx_w + ", " + std::to_string(k));
-        const std::string eq = new_tmp();
-        emit(eq + " = icmp eq " + wt + " " + diff + ", 0");
-        const std::string z = new_tmp();
-        emit(z + " = zext i1 " + eq + " to " + wt);
-        const std::string msk = new_tmp();
-        emit(msk + " = sub " + wt + " 0, " + z);
-        const std::string msk2 = new_tmp();
-        emit(msk2 + " = call " + wt
-             + " asm sideeffect \"\", \"=r,0\"(" + wt + " " + msk + ") nounwind");
+    emit("br label %" + pre_l);
+    start_block(pre_l);
+    emit("br label %" + head_l);
 
-        std::string msk_e = msk2;
-        if (w > ie){
-            const std::string tr = new_tmp();
-            emit(tr + " = trunc " + wt + " " + msk2 + " to " + et);
-            msk_e = tr;
-        }
+    start_block(head_l);
+    const std::string k_var   = new_tmp();
+    const std::string acc_var = new_tmp();
+    const std::string k_next  = new_tmp();
+    const std::string na_var  = new_tmp();
+    emit(k_var + " = phi i64 [ 0, %" + pre_l + " ], [ " + k_next + ", %" + body_l + " ]");
+    emit(acc_var + " = phi " + et + " [ 0, %" + pre_l + " ], [ " + na_var + ", %" + body_l + " ]");
+    const std::string cond = new_tmp();
+    emit(cond + " = icmp ult i64 " + k_var + ", " + std::to_string(arr.type.array_size));
+    emit("br i1 " + cond + ", label %" + body_l + ", label %" + exit_l);
 
-        const std::string masked = new_tmp();
-        emit(masked + " = and " + et + " " + e + ", " + msk_e);
-        const std::string na = new_tmp();
-        emit(na + " = or " + et + " " + acc + ", " + masked);
-        acc = na;
+    start_block(body_l);
+    Value g = gen_array_element_ptr(arr, k_var);
+    const std::string e = new_tmp();
+    emit(e + " = load " + et + ", ptr " + g.operand);
+
+    std::string k_w = k_var;
+    if (w < 64){
+        k_w = new_tmp();
+        emit(k_w + " = trunc i64 " + k_var + " to " + wt);
+    }
+    else if (w > 64){
+        k_w = new_tmp();
+        emit(k_w + " = zext i64 " + k_var + " to " + wt);
     }
 
+    const std::string diff = new_tmp();
+    emit(diff + " = xor " + wt + " " + idx_w + ", " + k_w);
+    const std::string eq = new_tmp();
+    emit(eq + " = icmp eq " + wt + " " + diff + ", 0");
+    const std::string z = new_tmp();
+    emit(z + " = zext i1 " + eq + " to " + wt);
+    const std::string msk = new_tmp();
+    emit(msk + " = sub " + wt + " 0, " + z);
+    const std::string msk2 = asm_mask_barrier(msk, w);
+
+    std::string msk_e = msk2;
+    if (w > ie){
+        const std::string tr = new_tmp();
+        emit(tr + " = trunc " + wt + " " + msk2 + " to " + et);
+        msk_e = tr;
+    }
+
+    const std::string masked = new_tmp();
+    emit(masked + " = and " + et + " " + e + ", " + msk_e);
+    emit(na_var + " = or " + et + " " + acc_var + ", " + masked);
+    emit(k_next + " = add i64 " + k_var + ", 1");
+    emit("br label %" + head_l);
+
+    start_block(exit_l);
+
     Value v;
-    v.operand = acc;
+    v.operand = acc_var;
     v.type = TypeInfo::make_scalar(arr.type.primitive_type, Secrecy::SEC);
     return v;
 }
@@ -1658,105 +1756,66 @@ void CodeGenerator::emit_ct_mul_helper(ast::PrimitiveType w){
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
     helpers_ << "define internal " << it << " @aegis.ct_mul." << it << "(" << it << " %a, " << it << " %b) {\n";
     helpers_ << "entry:\n";
-    std::string acc = "0";
-    for (unsigned i = 0; i < bits; ++i){
-        std::string a_shift = "%a";
-        if (i > 0){
-            a_shift = "%a_sh_" + std::to_string(i);
-            helpers_ << "  " << a_shift << " = shl " << it << " %a, " << i << "\n";
-        }
-        std::string b_sh = "%b";
-        if (i > 0){
-            b_sh = "%b_sh_" + std::to_string(i);
-            helpers_ << "  " << b_sh << " = lshr " << it << " %b, " << i << "\n";
-        }
-        std::string b_bit = "%b_bit_" + std::to_string(i);
-        helpers_ << "  " << b_bit << " = and " << it << " " << b_sh << ", 1\n";
-        std::string msk = "%msk_" + std::to_string(i);
-        helpers_ << "  " << msk << " = sub " << it << " 0, " << b_bit << "\n";
-        std::string msk_bar = "%msk_bar_" + std::to_string(i);
-        helpers_ << "  " << msk_bar << " = call " << it
-                << " asm sideeffect \"\", \"=r,0\"(" << it << " " << msk << ") nounwind\n";
-        std::string term = "%term_" + std::to_string(i);
-        helpers_ << "  " << term << " = and " << it << " " << a_shift << ", " << msk_bar << "\n";
-        std::string next_acc = "%acc_" + std::to_string(i);
-        helpers_ << "  " << next_acc << " = add " << it << " " << acc << ", " << term << "\n";
-        acc = next_acc;
-    }
-    helpers_ << "  ret " << it << " " << acc << "\n";
+    helpers_ << "  br label %loop.head\n";
+    helpers_ << "loop.head:\n";
+    helpers_ << "  %i = phi " << it << " [ 0, %entry ], [ %i.next, %loop.body ]\n";
+    helpers_ << "  %acc = phi " << it << " [ 0, %entry ], [ %acc.next, %loop.body ]\n";
+    helpers_ << "  %cond = icmp ult " << it << " %i, " << bits << "\n";
+    helpers_ << "  br i1 %cond, label %loop.body, label %loop.exit\n";
+    helpers_ << "loop.body:\n";
+    helpers_ << "  %a_sh = shl " << it << " %a, %i\n";
+    helpers_ << "  %b_sh = lshr " << it << " %b, %i\n";
+    helpers_ << "  %b_bit = and " << it << " %b_sh, 1\n";
+    helpers_ << "  %msk_raw = sub " << it << " 0, %b_bit\n";
+    const std::string msk_bar = emit_helper_barrier(helpers_, bits, "%msk_raw", "msk");
+    helpers_ << "  %term = and " << it << " %a_sh, " << msk_bar << "\n";
+    helpers_ << "  %acc.next = add " << it << " %acc, %term\n";
+    helpers_ << "  %i.next = add " << it << " %i, 1\n";
+    helpers_ << "  br label %loop.head\n";
+    helpers_ << "loop.exit:\n";
+    helpers_ << "  ret " << it << " %acc\n";
     helpers_ << "}\n\n";
 }
 
-static void emit_div_or_rem(std::ostringstream& module, ast::PrimitiveType w, bool is_rem){
+static void emit_div_or_rem(std::ostringstream& out, ast::PrimitiveType w, bool is_rem){
     const std::string it = CodeGenerator::ir_type(w);
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
     const std::string fn_name = std::string(is_rem ? "@aegis.ct_rem." : "@aegis.ct_div.") + it;
 
-    module << "define internal " << it << " " << fn_name << "(" << it << " %a, " << it << " %b) {\n";
-    module << "entry:\n";
-
-    module << "  %b_is_nz = icmp ne " << it << " %b, 0\n";
-    module << "  %b_nz_z = zext i1 %b_is_nz to " << it << "\n";
-    module << "  %nz_mask_raw = sub " << it << " 0, %b_nz_z\n";
-    module << "  %nz_mask = call " << it << " asm sideeffect \"\", \"=r,0\"(" << it << " %nz_mask_raw) nounwind\n";
-
-    std::string rem = "0";
-    std::string quot = "0";
-
-    for (int i = static_cast<int>(bits) - 1; i >= 0; --i){
-        std::string a_sh = "%a";
-        if (i > 0){
-            a_sh = "%a_sh_" + std::to_string(i);
-            module << "  " << a_sh << " = lshr " << it << " %a, " << i << "\n";
-        }
-        std::string bit = "%bit_" + std::to_string(i);
-        module << "  " << bit << " = and " << it << " " << a_sh << ", 1\n";
-
-        std::string rem_sh = "%rem_sh_" + std::to_string(i);
-        if (rem == "0"){
-            rem_sh = bit;
-        } else {
-            std::string sh1 = "%sh1_" + std::to_string(i);
-            module << "  " << sh1 << " = shl " << it << " " << rem << ", 1\n";
-            module << "  " << rem_sh << " = or " << it << " " << sh1 << ", " << bit << "\n";
-        }
-
-        std::string ge = "%ge_" + std::to_string(i);
-        module << "  " << ge << " = icmp uge " << it << " " << rem_sh << ", %b\n";
-        std::string ge_z = "%ge_z_" + std::to_string(i);
-        module << "  " << ge_z << " = zext i1 " << ge << " to " << it << "\n";
-        std::string msk = "%sub_msk_" + std::to_string(i);
-        module << "  " << msk << " = sub " << it << " 0, " << ge_z << "\n";
-        std::string msk_bar = "%sub_bar_" + std::to_string(i);
-        module << "  " << msk_bar << " = call " << it << " asm sideeffect \"\", \"=r,0\"(" << it << " " << msk << ") nounwind\n";
-
-        std::string b_sub = "%bsub_" + std::to_string(i);
-        module << "  " << b_sub << " = and " << it << " %b, " << msk_bar << "\n";
-        std::string next_rem = "%next_rem_" + std::to_string(i);
-        module << "  " << next_rem << " = sub " << it << " " << rem_sh << ", " << b_sub << "\n";
-        rem = next_rem;
-
-        std::string qbit = "%qbit_" + std::to_string(i);
-        module << "  " << qbit << " = and " << it << " " << msk_bar << ", 1\n";
-        std::string bit_pos = "%bit_pos_" + std::to_string(i);
-        if (i == 0){
-            bit_pos = qbit;
-        } else {
-            module << "  " << bit_pos << " = shl " << it << " " << qbit << ", " << i << "\n";
-        }
-        std::string next_quot = "%next_q_" + std::to_string(i);
-        if (quot == "0"){
-            next_quot = bit_pos;
-        } else {
-            module << "  " << next_quot << " = or " << it << " " << quot << ", " << bit_pos << "\n";
-        }
-        quot = next_quot;
-    }
-
-    std::string res = is_rem ? rem : quot;
-    module << "  %res_safe = and " << it << " " << res << ", %nz_mask\n";
-    module << "  ret " << it << " %res_safe\n";
-    module << "}\n\n";
+    out << "define internal " << it << " " << fn_name << "(" << it << " %a, " << it << " %b) {\n";
+    out << "entry:\n";
+    out << "  %b_is_nz = icmp ne " << it << " %b, 0\n";
+    out << "  %b_nz_z = zext i1 %b_is_nz to " << it << "\n";
+    out << "  %nz_mask_raw = sub " << it << " 0, %b_nz_z\n";
+    const std::string nz_mask = emit_helper_barrier(out, bits, "%nz_mask_raw", "nz");
+    out << "  br label %loop.head\n";
+    out << "loop.head:\n";
+    out << "  %step = phi " << it << " [ 0, %entry ], [ %step.next, %loop.body ]\n";
+    out << "  %rem = phi " << it << " [ 0, %entry ], [ %rem.next, %loop.body ]\n";
+    out << "  %quot = phi " << it << " [ 0, %entry ], [ %quot.next, %loop.body ]\n";
+    out << "  %cond = icmp ult " << it << " %step, " << bits << "\n";
+    out << "  br i1 %cond, label %loop.body, label %loop.exit\n";
+    out << "loop.body:\n";
+    out << "  %shift = sub " << it << " " << (bits - 1) << ", %step\n";
+    out << "  %a_sh = lshr " << it << " %a, %shift\n";
+    out << "  %bit = and " << it << " %a_sh, 1\n";
+    out << "  %rem_sh1 = shl " << it << " %rem, 1\n";
+    out << "  %rem_cur = or " << it << " %rem_sh1, %bit\n";
+    out << "  %ge = icmp uge " << it << " %rem_cur, %b\n";
+    out << "  %ge_z = zext i1 %ge to " << it << "\n";
+    out << "  %sub_msk_raw = sub " << it << " 0, %ge_z\n";
+    const std::string sub_bar = emit_helper_barrier(out, bits, "%sub_msk_raw", "sub");
+    out << "  %b_sub = and " << it << " %b, " << sub_bar << "\n";
+    out << "  %rem.next = sub " << it << " %rem_cur, %b_sub\n";
+    out << "  %qbit = and " << it << " " << sub_bar << ", 1\n";
+    out << "  %q_pos = shl " << it << " %qbit, %shift\n";
+    out << "  %quot.next = or " << it << " %quot, %q_pos\n";
+    out << "  %step.next = add " << it << " %step, 1\n";
+    out << "  br label %loop.head\n";
+    out << "loop.exit:\n";
+    out << "  %res_safe = and " << it << " " << (is_rem ? "%rem" : "%quot") << ", " << nz_mask << "\n";
+    out << "  ret " << it << " %res_safe\n";
+    out << "}\n\n";
 }
 
 void CodeGenerator::emit_ct_div_helper(ast::PrimitiveType w){
