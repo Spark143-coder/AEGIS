@@ -161,15 +161,6 @@ namespace{
         }
     }
 
-    std::string SymbolType_to_string(SymbolType symbolType){
-
-        switch(symbolType){
-            case SymbolType::ARRAY: return "array";
-            case SymbolType::VARIABLE: return "variable";
-            default : return "unknown";
-        }
-    }
-
     std::string Mutability_to_string(Mutability mutability){
 
         switch(mutability){

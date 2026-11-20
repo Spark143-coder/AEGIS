@@ -1,0 +1,4 @@
+fn func() -> pub u32{
+    let pub bool[8] arr;
+    return ;
+}

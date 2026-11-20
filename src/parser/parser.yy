@@ -58,8 +58,8 @@
 %token ROTR
 %token CT_DIV CT_MUL CT_REM
 %token ZEROIZE
-/* %token READ READ_HEX
-%token PRINT PRINT_HEX */
+%token READ READ_HEX
+%token PRINT PRINT_HEX
 
 %token PLUS MINUS MUL DIV MODULO
 %token BIT_AND BIT_OR BIT_NOT BIT_XOR BIT_SHIFT_LEFT BIT_SHIFT_RIGHT
@@ -343,6 +343,10 @@ array_init_int_helper
 
 function_call
     : IDENTIFIER PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE {$$ = new ast::FunctionCallNode($1,$3);}
+    | READ PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE       {$$ = new ast::FunctionCallNode("read",$3);}
+    | READ_HEX PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE   {$$ = new ast::FunctionCallNode("read_hex",$3);}
+    | PRINT PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE      {$$ = new ast::FunctionCallNode("print",$3);}
+    | PRINT_HEX PARENTHESIS_OPEN fn_call_list PARENTHESIS_CLOSE  {$$ = new ast::FunctionCallNode("print_hex",$3);}
     ;
 
 
