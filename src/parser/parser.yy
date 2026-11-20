@@ -439,18 +439,28 @@ iteration_statement
 //     ;
 
 for_assign_statement
-    : %empty    {$$ = nullptr;} // can this be empty @language
-    | assign_statement {$$ = $1;}
+    : assign_statement {$$ = $1;}
+    | IDENTIFIER ASSIGN evaluatable_expr {
+        ast::Node* target = new ast::IdentifierNode($1);
+        $$ = new ast::AssignmentNode(target, $3);
+    }
+    | array_access ASSIGN evaluatable_expr {
+        $$ = new ast::AssignmentNode($1, $3);
+    }
     ;
 
 for_evaluatable_expr
-    : evaluatable_expr  {$$ = $1;}
-    // cannot be empty because no break/return, @language, correct?
+    : evaluatable_expr {$$ = $1;}
     ;
 
 for_modify_statement
-    : %empty    {$$ = nullptr;} // can this be empty @language
-    | modify_statement  {$$ = $1;}
+    : IDENTIFIER ASSIGN evaluatable_expr {
+        ast::Node* target = new ast::IdentifierNode($1);
+        $$ = new ast::AssignmentNode(target, $3);
+    }
+    | array_access ASSIGN evaluatable_expr {
+        $$ = new ast::AssignmentNode($1, $3);
+    }
     ;
 
 

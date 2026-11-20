@@ -375,8 +375,12 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
         }
     }
 
+    const bool is_void_main = (sig_.name == "main" && sig_.ret.is_void);
     fn_ss << "define ";
-    if (ret_array || sig_.ret.is_void){
+    if (is_void_main){
+        fn_ss << "i32";
+    }
+    else if (ret_array || sig_.ret.is_void){
         fn_ss << "void";
     }
     else{
@@ -775,7 +779,12 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
 }
 
 void CodeGenerator::emit_ret_void(){
-    emit("ret void");
+    if (sig_.name == "main" && sig_.ret.is_void){
+        emit("ret i32 0");
+    }
+    else{
+        emit("ret void");
+    }
     terminated_ = true;
 }
 
@@ -908,6 +917,47 @@ Value CodeGenerator::gen_identifier(ast::IdentifierNode* n){
 }
 
 Value CodeGenerator::gen_binary(ast::BinaryOperationNode* n){
+    if (n->BinOp_ == Operator::LOGICAL_AND || n->BinOp_ == Operator::LOGICAL_OR){
+        Value l = gen_expr(n->LeftExp_);
+        if (l.type.is_secret() || !l.type.is_bool()){
+            throw std::runtime_error("internal: logical operator requires pub bool");
+        }
+        const bool is_and = (n->BinOp_ == Operator::LOGICAL_AND);
+        const std::string lhs_l     = new_label();
+        const std::string rhs_l     = new_label();
+        const std::string rhs_end_l = new_label();
+        const std::string end_l     = new_label();
+
+        emit("br label %" + lhs_l);
+        start_block(lhs_l);
+        if (is_and){
+            emit("br i1 " + l.operand + ", label %" + rhs_l + ", label %" + end_l);
+        }
+        else{
+            emit("br i1 " + l.operand + ", label %" + end_l + ", label %" + rhs_l);
+        }
+
+        start_block(rhs_l);
+        Value r = gen_expr(n->RightExp_);
+        if (r.type.is_secret() || !r.type.is_bool()){
+            throw std::runtime_error("internal: logical operator requires pub bool");
+        }
+        emit("br label %" + rhs_end_l);
+
+        start_block(rhs_end_l);
+        emit("br label %" + end_l);
+
+        start_block(end_l);
+        const std::string res = new_tmp();
+        const std::string short_val = is_and ? "false" : "true";
+        emit(res + " = phi i1 [ " + short_val + ", %" + lhs_l + " ], [ " + r.operand + ", %" + rhs_end_l + " ]");
+
+        Value v;
+        v.type = TypeInfo::make_scalar(PrimitiveType::BOOL, Secrecy::PUB);
+        v.operand = res;
+        return v;
+    }
+
     Value l = gen_expr(n->LeftExp_);
     Value r = gen_expr(n->RightExp_);
 
@@ -1091,6 +1141,18 @@ Value CodeGenerator::gen_binary_arith(ast::BinaryOperationNode* n, Value l, Valu
 
     l = promote_literal(l, prim);
     r = promote_literal(r, prim);
+
+    if (is_shift){
+        const unsigned w = static_cast<unsigned>(ast::bit_width(prim));
+        if (r.type.is_int_literal){
+            r.operand = ast::u128_to_string(r.type.literal_value & (w - 1));
+        }
+        else{
+            const std::string masked_r = new_tmp();
+            emit(masked_r + " = and " + it + " " + r.operand + ", " + std::to_string(w - 1));
+            r.operand = masked_r;
+        }
+    }
 
     Value v;
     v.type = TypeInfo::make_scalar(prim, s);
@@ -1289,7 +1351,12 @@ Value CodeGenerator::gen_cast(ast::TypeCastNode* node){
     Value v;
     v.type = TypeInfo::make_scalar(target, src.type.secrecy);
     if (src.type.is_int_literal){
-        v.operand = ast::u128_to_string(src.type.literal_value);
+        u128 masked = src.type.literal_value;
+        const std::size_t tw = ast::bit_width(target);
+        if (tw < 128){
+            masked &= (static_cast<u128>(1) << tw) - 1;
+        }
+        v.operand = ast::u128_to_string(masked);
         return v;
     }
 
@@ -1599,7 +1666,8 @@ Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sr
     }
 
     if (fsig.ret.is_void){
-        emit("call void " + fn_symbol(fsig.name) + "(" + operands + ")");
+        const std::string ret_ty = (fsig.name == "main") ? "i32" : "void";
+        emit("call " + ret_ty + " " + fn_symbol(fsig.name) + "(" + operands + ")");
         Value out;
         out.type = TypeInfo::make_void();
         (void)arg_ptrs;
@@ -1629,10 +1697,7 @@ Value CodeGenerator::gen_aegis(ast::AEGISNode* node){
             if (!at.is_array()){
                 throw std::runtime_error("internal: len() over a non-array");
             }
-            Value v;
-            v.type = TypeInfo::make_scalar(PrimitiveType::U32, Secrecy::PUB);
-            v.operand = std::to_string(at.array_size);
-            return v;
+            return make_literal_value(at.array_size);
         }
         case AEGISOperator::ROTL:
         case AEGISOperator::ROTR: {
@@ -1648,8 +1713,12 @@ Value CodeGenerator::gen_aegis(ast::AEGISNode* node){
             ensure_declared_intrinsic("declare "
                 + it + " " + intrinsic + "(" + it + ", " + it + ", " + it + ")");
 
-            std::string k_op = k.operand;
-            if (!k.type.is_int_literal){
+            std::string k_op;
+            if (k.type.is_int_literal){
+                const std::size_t w = ast::bit_width(x.type.primitive_type);
+                k_op = ast::u128_to_string(k.type.literal_value % w);
+            }
+            else{
                 k = promote_literal(k, x.type.primitive_type);
                 k_op = k.operand;
             }
