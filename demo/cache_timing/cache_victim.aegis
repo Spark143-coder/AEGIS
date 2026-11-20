@@ -1,4 +1,4 @@
-fn aegis_lookup(const pub u64[256] tbl, sec u32 idx) -> pub u64 {
+fn victim_lookup(const pub u64[256] tbl, sec u32 idx) -> pub u64 {
     let sec u64 val = tbl[idx];
     return declassify(val);
 }
