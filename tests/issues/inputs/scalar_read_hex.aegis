@@ -1,0 +1,6 @@
+fn test_read_hex_scalar() {
+    let pub u32 x = 0;
+    let pub u32[4] arr;
+    read_hex(x);
+    read_hex(arr[0]);
+}

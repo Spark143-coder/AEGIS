@@ -1035,7 +1035,19 @@ TypeInfo SemanticAnalyzer::analyze_builtin_call(FunctionCallNode* node){
 
     if (name == "read_hex"){
         require_arg_count(name, args.size(), 1);
-        (void)mutable_array_target(args[0], "read_hex");
+        if (auto* id = dynamic_cast<IdentifierNode*>(args[0])){
+            TypeInfo t = lookup_variable(id->Identifier_);
+            if (t.mutability == Mutability::CONST){
+                error("read_hex: cannot assign to const '" + id->Identifier_ + "'");
+            }
+            id->set_cached_type(t);
+            return TypeInfo::make_void();
+        }
+        if (auto* acc = dynamic_cast<ArrayAccessNode*>(args[0])){
+            (void)analyze_lvalue(acc);
+            return TypeInfo::make_void();
+        }
+        error("read_hex: argument must be a mutable variable or array element");
         return TypeInfo::make_void();
     }
 

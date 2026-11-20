@@ -1,0 +1,19 @@
+[DEBUG] Successfully opened: tests/issues/inputs/scalar_read_hex.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_read_hex_scalar
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 x
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32[4] arr
+				FunctionCall Node: read_hex
+					Identifier Node: x
+				FunctionCall Node: read_hex
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 0
