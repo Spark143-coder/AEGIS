@@ -17,3 +17,7 @@ build
 
 # temp files
 **/temp*
+
+
+# output test files
+tests/**/outputs/

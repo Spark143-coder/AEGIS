@@ -327,9 +327,11 @@ array_init_int
         $$ = new ast::ArrayInitNode($2);
     }
     ;
+// spec 2.2: `let` arrays take `[ <expr>, ... ]`; the semantic analyzer restricts
+// global const arrays to compile-time constants
 array_init_int_helper
-    : raw_int   {$$ = std::vector<ast::Node*>{$1};}
-    | array_init_int_helper COMMA raw_int   {$$ = $1; $$.push_back($3);}
+    : evaluatable_expr   {$$ = std::vector<ast::Node*>{$1};}
+    | array_init_int_helper COMMA evaluatable_expr   {$$ = $1; $$.push_back($3);}
     ;
 
 
@@ -441,6 +443,7 @@ iteration_statement
 for_assign_statement
     : %empty    {$$ = nullptr;} // can this be empty @language
     | assign_statement {$$ = $1;}
+    | modify_statement {$$ = $1;}   // spec 2.4: the init clause "declares or initializes" the counter
     ;
 
 for_evaluatable_expr

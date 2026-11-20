@@ -85,6 +85,7 @@ private:
     void gen_return(ast::ReturnNode* n);
     void gen_zeroize_intrinsic(ast::ZeroizeNode* n);
     void gen_zeroize_buf(const Binding& b);
+    void scrub(const std::string& ptr, const ast::TypeInfo& type);
     void epilogue_zeroize_stores();
     void emit_ret_void();
 

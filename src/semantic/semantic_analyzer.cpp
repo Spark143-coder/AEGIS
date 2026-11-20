@@ -163,6 +163,12 @@ bool fold_literals(Operator op, u128 a, u128 b, u128& out){
 
 constexpr std::size_t kMaxObliviousTable = 256;
 
+// Global consts are emitted as LLVM `constant` initializers, so their value must be known
+// at compile time: an integer constant expression (literals, folded arithmetic, len()) or true/false.
+bool is_compile_time_constant(const TypeInfo& t, const Node* n){
+    return (t.is_int_literal && t.is_constant_value) || dynamic_cast<const BooleanNode*>(n) != nullptr;
+}
+
 }
 
 void SemanticAnalyzer::error(const std::string& message) const {
@@ -248,6 +254,11 @@ bool SemanticAnalyzer::declare_function(FunctionNode* fn){
 
     if (is_builtin_name(name)){
         error("'" + name + "' is a built-in and cannot be redefined");
+    }
+
+    // The I/O builtins lower to runtime symbols named aegis_<builtin>_<type>[_array]
+    if (name.rfind("aegis_", 0) == 0){
+        error("'" + name + "': function names starting with 'aegis_' are reserved for the compiler runtime");
     }
 
     FunctionInfo info;
@@ -370,6 +381,9 @@ void SemanticAnalyzer::visit(VariableNode* node){
                     error(ctx + ": nested arrays are not supported");
                 }
                 check_assignable(elem, et, ctx + " (element " + std::to_string(idx) + ")");
+                if (table_.is_global_scope() && !is_compile_time_constant(et, e)){
+                    error(ctx + " (element " + std::to_string(idx) + "): global const initializers must be compile-time constants");
+                }
                 ++idx;
             }
             list->set_cached_type(declared);
@@ -388,6 +402,9 @@ void SemanticAnalyzer::visit(VariableNode* node){
         }
         TypeInfo v = analyze_expression(node->init_exp_);
         check_assignable(declared, v, ctx);
+        if (table_.is_global_scope() && !is_compile_time_constant(v, node->init_exp_)){
+            error(ctx + ": global const initializers must be compile-time constants (an integer constant expression or true/false)");
+        }
     }
 
     sym->set_cached_type(declared);
@@ -1051,7 +1068,8 @@ TypeInfo SemanticAnalyzer::visit(AEGISNode* node){
                 error("declassify: argument has no value (void)");
             }
             t.secrecy = Secrecy::PUB;
-            t.mutability = Mutability::MUT;
+            // Keep the operand's mutability: a declassified array still aliases the original
+            // buffer (arrays are passed by reference), so declassify(CONST_TABLE) stays const.
             return t;
         }
         case AEGISOperator::LEN: {

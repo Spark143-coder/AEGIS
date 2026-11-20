@@ -22,6 +22,10 @@ namespace {
 const char* kMaskBarrierTemplate = "";
 const char* kMaskBarrierConstraints = "=r,0";
 
+// Emitted before every `ret`; expanded into the function's full scrub sequence once the whole
+// body is generated (see emit_function).
+const char* kScrubPlaceholder = "; aegis.epilogue.scrub";
+
 inline std::string ir_type(PrimitiveType t){
     return CodeGenerator::ir_type(t);
 }
@@ -86,6 +90,12 @@ u128 parse_raw_integer(const std::string& raw){
         value = value * base + digit;
     }
     return value;
+}
+
+// `fn main()` (no parameters, no return value) is the program's C entry point. C requires
+// `int main`, so it is emitted as `i32 @main()` returning 0 to give a defined exit status.
+bool is_c_entry_main(const FunctionSig& sig){
+    return sig.name == "main" && sig.ret.is_void && sig.params.empty();
 }
 
 }   // anonymous namespace
@@ -259,7 +269,8 @@ void CodeGenerator::emit_global_const(ast::VariableNode* node){
         t = TypeInfo::make_array(sym->primitive_type_, sym->secrecy_, sym->array_size_, sym->mutability_);
     }
 
-    const std::string gname = "@c_" + sym->identifier_;
+    // '.' cannot appear in AEGIS identifiers, so this can never collide with a user function name
+    const std::string gname = "@aegis.const." + sym->identifier_;
 
     auto* list = dynamic_cast<ast::ArrayInitNode*>(node->init_exp_);
     if (is_array){
@@ -332,6 +343,8 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
         e += std::string("ptr sret([") + std::to_string(sig_.ret.array_size) + " x "
            + ir_type(sig_.ret.primitive_type) + "]) %ret";
     }
+    // IR names derived from user identifiers carry a '.'-separated prefix ('.' cannot appear in
+    // AEGIS identifiers), so they never collide with temporaries (%tN), labels (LN) or each other.
     for (std::size_t i = 0; i < node->fn_arguments_.size(); ++i){
         ast::ArgumentNode* a = node->fn_arguments_[i];
         const TypeInfo& t = sig_.params[i];
@@ -339,15 +352,18 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
             e += ", ";
         }
         if (t.is_array()){
-            e += "ptr %" + a->identifier_;
+            e += "ptr %p." + a->identifier_;
         }
         else{
-            e += ir_type(t.primitive_type) + " %" + a->identifier_;
+            e += ir_type(t.primitive_type) + " %p." + a->identifier_;
         }
     }
 
     fn_ss << "define ";
-    if (ret_array || sig_.ret.is_void){
+    if (is_c_entry_main(sig_)){
+        fn_ss << "i32";
+    }
+    else if (ret_array || sig_.ret.is_void){
         fn_ss << "void";
     }
     else{
@@ -361,13 +377,13 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
         const TypeInfo& t = sig_.params[i];
         if (t.is_array()){
             // Array parameters are passed by reference
-            declare(a->identifier_, Binding{"%" + a->identifier_, Storage::ElementPtr, t});
+            declare(a->identifier_, Binding{"%p." + a->identifier_, Storage::ElementPtr, t});
         }
         else{
             // Spill scalar parameter to a local alloca
-            const std::string slot = "%" + a->identifier_ + "_slot";
+            const std::string slot = "%p." + a->identifier_ + ".addr";
             emit_prologue(slot + " = alloca " + ir_type(t.primitive_type));
-            emit("store " + ir_type(t.primitive_type) + " %" + a->identifier_ + ", ptr " + slot);
+            emit("store " + ir_type(t.primitive_type) + " %p." + a->identifier_ + ", ptr " + slot);
             if (t.is_secret()){
                 zeroize_list_.push_back(ZeroBuf{slot, false, t});
             }
@@ -382,11 +398,28 @@ void CodeGenerator::emit_function(ast::FunctionNode* node){
 
     // Implicit void return
     if (!terminated_){
-        epilogue_zeroize_stores();
+        emit(kScrubPlaceholder);
         emit_ret_void();
     }
 
-    fn_ss << pro_.str() << "\n" << body_.str() << "}\n\n";
+    // Each return was emitted with a scrub placeholder. Only now does zeroize_list_ hold every
+    // secret buffer of the function, so expand each placeholder into the full scrub sequence.
+    // (Scrubbing just the buffers declared before the `return` in source order misses buffers
+    // declared later in an enclosing loop, which still hold secrets from earlier iterations.)
+    const std::string body = body_.str();
+    const std::string marker = std::string("  ") + kScrubPlaceholder + "\n";
+    std::string filled;
+    std::size_t pos = 0;
+    for (std::size_t hit; (hit = body.find(marker, pos)) != std::string::npos; pos = hit + marker.size()){
+        filled.append(body, pos, hit - pos);
+        body_.str("");
+        body_.clear();
+        epilogue_zeroize_stores();   // regenerated per return, so any temporaries stay unique
+        filled += body_.str();
+    }
+    filled.append(body, pos, std::string::npos);
+
+    fn_ss << pro_.str() << "\n" << filled << "}\n\n";
     module_ << fn_ss.str();
     scopes_.resize(1);
 }
@@ -456,7 +489,7 @@ void CodeGenerator::gen_decl(ast::VariableNode* node){
         t = TypeInfo::make_array(sym->primitive_type_, sym->secrecy_, sym->array_size_, sym->mutability_);
     }
 
-    const std::string slot = "%" + name + "_slot_" + std::to_string(++tmp_);
+    const std::string slot = "%v." + name + "." + std::to_string(++tmp_);
 
     if (is_array){
         emit_prologue(slot + " = alloca [" + std::to_string(t.array_size) + " x "
@@ -704,7 +737,7 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
         if (node->ReturnExp_){
             throw std::runtime_error("internal: void function returning a value");
         }
-        epilogue_zeroize_stores();
+        emit(kScrubPlaceholder);
         emit_ret_void();
         return;
     }
@@ -718,7 +751,7 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
         if (auto* call = dynamic_cast<ast::FunctionCallNode*>(node->ReturnExp_)){
             const std::string ret_dest = "%ret";
             (void)gen_call(call, &ret_dest);
-            epilogue_zeroize_stores();
+            emit(kScrubPlaceholder);
             emit("ret void");
             terminated_ = true;
             return;
@@ -739,7 +772,7 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
             emit(x + " = load " + et + ", ptr " + sgep);
             emit("store " + et + " " + x + ", ptr " + dgep);
         }
-        epilogue_zeroize_stores();
+        emit(kScrubPlaceholder);
         emit("ret void");
         terminated_ = true;
         return;
@@ -747,34 +780,47 @@ void CodeGenerator::gen_return(ast::ReturnNode* node){
 
     // Scalar return
     Value v = promote_literal(gen_expr(node->ReturnExp_), sig_.ret.primitive_type);
-    epilogue_zeroize_stores();
+    emit(kScrubPlaceholder);
     emit("ret " + ir_type(sig_.ret.primitive_type) + " " + v.operand);
     terminated_ = true;
 }
 
 void CodeGenerator::emit_ret_void(){
-    emit("ret void");
+    emit(is_c_entry_main(sig_) ? "ret i32 0" : "ret void");
     terminated_ = true;
 }
 
-// Scrub stores are volatile: LLVM may delete plain stores to non-escaping allocas.
-void CodeGenerator::epilogue_zeroize_stores(){
-    for (const ZeroBuf& z : zeroize_list_){
-        const std::string et = ir_type(z.type.primitive_type);
-        if (!z.is_array){
-            emit("store volatile " + et + " 0, ptr " + z.slot);
-        }
-        else{
-            for (std::size_t k = 0; k < z.type.array_size; ++k){
-                const std::string g = new_tmp();
-                emit(g + " = getelementptr [" + std::to_string(z.type.array_size) + " x " + et
-                     + "], ptr " + z.slot + ", i64 0, i64 " + std::to_string(k));
-                emit("store volatile " + et + " 0, ptr " + g);
-            }
+// Arrays up to this many elements are scrubbed with one volatile store per element; larger
+// arrays use a single volatile llvm.memset, so the IR stays small for big buffers.
+constexpr std::size_t kScrubUnrollLimit = 64;
+
+// Non-prunable scrub of one buffer (whitepaper 8.2). Volatile stores (and volatile memset) are
+// never removed by the optimizer, even though LLVM may delete plain stores to non-escaping
+// allocas. The pointer is also handed to an empty asm with a memory clobber, so the buffer
+// counts as read after it is zeroed. `ptr` points at the first element in every storage kind.
+void CodeGenerator::scrub(const std::string& ptr, const TypeInfo& type){
+    const std::string et = ir_type(type.primitive_type);
+    if (!type.is_array()){
+        emit("store volatile " + et + " 0, ptr " + ptr);
+    }
+    else if (type.array_size <= kScrubUnrollLimit){
+        for (std::size_t k = 0; k < type.array_size; ++k){
+            const std::string g = new_tmp();
+            emit(g + " = getelementptr " + et + ", ptr " + ptr + ", i64 " + std::to_string(k));
+            emit("store volatile " + et + " 0, ptr " + g);
         }
     }
-    if (!zeroize_list_.empty()){
-        emit("call void asm sideeffect \"\", \"~{memory}\"() nounwind");
+    else{
+        const std::size_t bytes = type.array_size * ((ast::bit_width(type.primitive_type) + 7) / 8);
+        ensure_declared_intrinsic("declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)");
+        emit("call void @llvm.memset.p0.i64(ptr " + ptr + ", i8 0, i64 " + std::to_string(bytes) + ", i1 true)");
+    }
+    emit("call void asm sideeffect \"\", \"r,~{memory}\"(ptr " + ptr + ") nounwind");
+}
+
+void CodeGenerator::epilogue_zeroize_stores(){
+    for (const ZeroBuf& z : zeroize_list_){
+        scrub(z.slot, z.type);
     }
 }
 
@@ -791,31 +837,19 @@ void CodeGenerator::gen_zeroize_intrinsic(ast::ZeroizeNode* node){
 }
 
 void CodeGenerator::gen_zeroize_buf(const Binding& b){
-    const std::string et = ir_type(b.type.primitive_type);
-    if (b.storage == Storage::LocalAlloca || b.storage == Storage::GlobalArray){
-        for (std::size_t k = 0; k < b.type.array_size; ++k){
-            const std::string g = new_tmp();
-            emit(g + " = getelementptr [" + std::to_string(b.type.array_size) + " x " + et
-                 + "], ptr " + b.ptr + ", i64 0, i64 " + std::to_string(k));
-            emit("store volatile " + et + " 0, ptr " + g);
-        }
-    }
-    else if (b.storage == Storage::ElementPtr){
-        for (std::size_t k = 0; k < b.type.array_size; ++k){
-            const std::string g = new_tmp();
-            emit(g + " = getelementptr " + et + ", ptr " + b.ptr + ", i64 " + std::to_string(k));
-            emit("store volatile " + et + " 0, ptr " + g);
-        }
-    }
-    else{
-        emit("store volatile " + et + " 0, ptr " + b.ptr);
-    }
-    emit("call void asm sideeffect \"\", \"~{memory}\"() nounwind");
+    scrub(b.ptr, b.type);
 }
 
 // Expressions
 
 Value CodeGenerator::gen_expr(ast::Node* n){
+    // The analyzer folds constant integer expressions (`1 << 40`, `0xFFFFFFFF * 0xFFFFFFFF`,
+    // `len(a)`, ...) into exact literals so they can initialize any integer width.
+    // Emit that exact value instead of re-evaluating the expression in a default
+    // (possibly too narrow) width. Folded subtrees never contain calls, so nothing is lost.
+    if (n->has_cached_type() && n->cached_type().is_int_literal && n->cached_type().is_constant_value){
+        return make_literal_value(n->cached_type().literal_value);
+    }
     if (auto* p = dynamic_cast<ast::IdentifierNode*>(n)){
         return gen_identifier(p);
     }
@@ -1033,6 +1067,20 @@ Value CodeGenerator::gen_binary_arith(ast::BinaryOperationNode* n, Value l, Valu
 
     l = promote_literal(l, prim);
     r = promote_literal(r, prim);
+
+    // Whitepaper 8.1: shift amounts are masked by (W - 1). LLVM's shl/lshr return poison for an
+    // amount >= W, so an unmasked out-of-range shift is undefined once the optimizer sees it.
+    if (is_shift){
+        const unsigned mask = static_cast<unsigned>(ast::bit_width(prim)) - 1;
+        if (r.type.is_int_literal){
+            r.operand = std::to_string(static_cast<unsigned>(r.type.literal_value & mask));
+        }
+        else{
+            const std::string m = new_tmp();
+            emit(m + " = and " + it + " " + r.operand + ", " + std::to_string(mask));
+            r.operand = m;
+        }
+    }
 
     Value v;
     v.type = TypeInfo::make_scalar(prim, s);
@@ -1354,79 +1402,73 @@ std::string CodeGenerator::ir_type_from_bits(unsigned bits){
 // Calls
 
 Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sret_dest){
+    // I/O builtins are lowered to type-specific runtime entry points, so the runtime knows the
+    // exact width it reads/prints and, for arrays, the element count (T = bool/u8/.../u128):
+    //   read(x), read(a[i])  -> void @aegis_read_T(ptr)
+    //   read_hex(a)          -> void @aegis_read_hex_T_array(ptr, i64 N)
+    //   print(x) / print_hex(x) -> void @aegis_print[_hex]_T(T)            (one call per argument)
+    //   print(a) / print_hex(a) -> void @aegis_print[_hex]_T_array(ptr, i64 N)
+    // Distinct names per type also avoid conflicting declarations of one symbol in the module.
+    // Narrow scalars are passed zeroext, as C callees expect.
     if (node->FnName_ == "read" || node->FnName_ == "read_hex"){
-        std::vector<std::string> arg_strs;
-        for (ast::Node* a_node : node->Arguments_){
-            if (auto* id = dynamic_cast<ast::IdentifierNode*>(a_node)){
-                Binding& b = lookup(id->Identifier_);
-                arg_strs.push_back("ptr " + b.ptr);
-            } else if (auto* acc = dynamic_cast<ast::ArrayAccessNode*>(a_node)){
-                Binding& b = lookup(acc->Identifier_);
-                Value idx = gen_expr(acc->Index_);
-                std::string idx_op = idx.operand;
-                if (!idx.type.is_int_literal){
-                    const unsigned w = static_cast<unsigned>(ast::bit_width(idx.type.primitive_type));
-                    if (w < 64){
-                        const std::string z = new_tmp();
-                        emit(z + " = zext " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
-                        idx_op = z;
-                    } else if (w > 64){
-                        const std::string t = new_tmp();
-                        emit(t + " = trunc " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
-                        idx_op = t;
-                    }
-                }
-                Value g = gen_array_element_ptr(b, idx_op);
-                arg_strs.push_back("ptr " + g.operand);
+        ast::Node* a_node = node->Arguments_.at(0);   // the analyzer enforces exactly one argument
+        if (auto* id = dynamic_cast<ast::IdentifierNode*>(a_node)){
+            const Binding& b = lookup(id->Identifier_);
+            const std::string sfx = ast::primitive_name(b.type.primitive_type);
+            if (b.type.is_array()){
+                const std::string fn = "@aegis_" + node->FnName_ + "_" + sfx + "_array";
+                ensure_declared_intrinsic("declare void " + fn + "(ptr, i64)");
+                emit("call void " + fn + "(ptr " + b.ptr + ", i64 " + std::to_string(b.type.array_size) + ")");
             } else {
-                Value a = gen_expr(a_node);
-                arg_strs.push_back("ptr " + a.operand);
+                const std::string fn = "@aegis_" + node->FnName_ + "_" + sfx;
+                ensure_declared_intrinsic("declare void " + fn + "(ptr)");
+                emit("call void " + fn + "(ptr " + b.ptr + ")");
             }
+        } else if (auto* acc = dynamic_cast<ast::ArrayAccessNode*>(a_node)){
+            const Binding& b = lookup(acc->Identifier_);
+            Value idx = gen_expr(acc->Index_);
+            std::string idx_op = idx.operand;
+            if (!idx.type.is_int_literal){
+                const unsigned w = static_cast<unsigned>(ast::bit_width(idx.type.primitive_type));
+                if (w < 64){
+                    const std::string z = new_tmp();
+                    emit(z + " = zext " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
+                    idx_op = z;
+                } else if (w > 64){
+                    const std::string t = new_tmp();
+                    emit(t + " = trunc " + ir_type(idx.type.primitive_type) + " " + idx.operand + " to i64");
+                    idx_op = t;
+                }
+            }
+            Value g = gen_array_element_ptr(b, idx_op);
+            const std::string fn = "@aegis_" + node->FnName_ + "_" + ast::primitive_name(b.type.primitive_type);
+            ensure_declared_intrinsic("declare void " + fn + "(ptr)");
+            emit("call void " + fn + "(ptr " + g.operand + ")");
+        } else {
+            throw std::runtime_error("internal: " + node->FnName_ + " needs a variable or an array element");
         }
-        std::string p_sig;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) p_sig += ", ";
-            p_sig += "ptr";
-        }
-        ensure_declared_intrinsic("declare void @" + node->FnName_ + "(" + p_sig + ")");
-        std::string call_args;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) call_args += ", ";
-            call_args += arg_strs[i];
-        }
-        emit("call void @" + node->FnName_ + "(" + call_args + ")");
         Value out;
         out.type = TypeInfo::make_void();
         return out;
     }
 
     if (node->FnName_ == "print" || node->FnName_ == "print_hex"){
-        std::vector<std::string> arg_strs;
-        std::vector<std::string> param_types;
         for (ast::Node* a_node : node->Arguments_){
             Value a = gen_expr(a_node);
+            const std::string sfx = ast::primitive_name(a.type.primitive_type);
             if (a.type.is_array() || a.pointer){
-                arg_strs.push_back("ptr " + a.operand);
-                param_types.push_back("ptr");
+                const std::string fn = "@aegis_" + node->FnName_ + "_" + sfx + "_array";
+                ensure_declared_intrinsic("declare void " + fn + "(ptr, i64)");
+                emit("call void " + fn + "(ptr " + a.operand + ", i64 " + std::to_string(a.type.array_size) + ")");
             } else {
-                std::string t = ir_type(a.type.primitive_type);
-                arg_strs.push_back(t + " " + a.operand);
-                param_types.push_back(t);
+                const PrimitiveType pt = a.type.primitive_type;
+                const bool narrow = (pt == PrimitiveType::BOOL || pt == PrimitiveType::U8 || pt == PrimitiveType::U16);
+                const std::string param = ir_type(pt) + (narrow ? " zeroext" : "");
+                const std::string fn = "@aegis_" + node->FnName_ + "_" + sfx;
+                ensure_declared_intrinsic("declare void " + fn + "(" + param + ")");
+                emit("call void " + fn + "(" + param + " " + a.operand + ")");
             }
         }
-        std::string p_sig;
-        for (std::size_t i = 0; i < param_types.size(); ++i){
-            if (i > 0) p_sig += ", ";
-            p_sig += param_types[i];
-        }
-        ensure_declared_intrinsic("declare void @" + node->FnName_ + "(" + p_sig + ")");
-
-        std::string call_args;
-        for (std::size_t i = 0; i < arg_strs.size(); ++i){
-            if (i > 0) call_args += ", ";
-            call_args += arg_strs[i];
-        }
-        emit("call void @" + node->FnName_ + "(" + call_args + ")");
         Value out;
         out.type = TypeInfo::make_void();
         return out;
@@ -1485,7 +1527,12 @@ Value CodeGenerator::gen_call(ast::FunctionCallNode* node, const std::string* sr
     }
 
     if (fsig.ret.is_void){
-        emit("call void " + fn_symbol(fsig.name) + "(" + operands + ")");
+        if (is_c_entry_main(fsig)){
+            emit(new_tmp() + " = call i32 " + fn_symbol(fsig.name) + "()");   // result ignored
+        }
+        else{
+            emit("call void " + fn_symbol(fsig.name) + "(" + operands + ")");
+        }
         Value out;
         out.type = TypeInfo::make_void();
         (void)arg_ptrs;
@@ -1577,7 +1624,7 @@ Value CodeGenerator::gen_aegis(ast::AEGISNode* node){
             ensure_ct_helper(prim, node->Op_ != AEGISOperator::CT_MUL, node->Op_ == AEGISOperator::CT_REM);
             Value v;
             v.operand = new_tmp();
-            emit(v.operand + " = call " + it + " @aegis_ct_" + which + "_" + it
+            emit(v.operand + " = call " + it + " @aegis.ct_" + which + "." + it
                  + "(" + it + " " + a.operand + ", " + it + " " + b.operand + ")");
             v.type = TypeInfo::make_scalar(prim, ast::join(a.type.secrecy, b.type.secrecy));
             return v;
@@ -1609,7 +1656,7 @@ void CodeGenerator::ensure_ct_helper(ast::PrimitiveType w, bool div_mode, bool r
 void CodeGenerator::emit_ct_mul_helper(ast::PrimitiveType w){
     const std::string it = ir_type(w);
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
-    helpers_ << "define internal " << it << " @aegis_ct_mul_" << it << "(" << it << " %a, " << it << " %b) {\n";
+    helpers_ << "define internal " << it << " @aegis.ct_mul." << it << "(" << it << " %a, " << it << " %b) {\n";
     helpers_ << "entry:\n";
     std::string acc = "0";
     for (unsigned i = 0; i < bits; ++i){
@@ -1643,7 +1690,7 @@ void CodeGenerator::emit_ct_mul_helper(ast::PrimitiveType w){
 static void emit_div_or_rem(std::ostringstream& module, ast::PrimitiveType w, bool is_rem){
     const std::string it = CodeGenerator::ir_type(w);
     const unsigned bits = static_cast<unsigned>(ast::bit_width(w));
-    const std::string fn_name = std::string(is_rem ? "@aegis_ct_rem_" : "@aegis_ct_div_") + it;
+    const std::string fn_name = std::string(is_rem ? "@aegis.ct_rem." : "@aegis.ct_div.") + it;
 
     module << "define internal " << it << " " << fn_name << "(" << it << " %a, " << it << " %b) {\n";
     module << "entry:\n";
