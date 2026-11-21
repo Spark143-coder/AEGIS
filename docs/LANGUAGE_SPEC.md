@@ -1,6 +1,6 @@
-# Language Specification: CTDSL
+# Language Specification: AEGIS
 
-This document defines the formal grammar, type system, operators, and compiler constraints for CTDSL.
+This document defines the formal grammar, type system, operators, and compiler constraints for AEGIS.
 
 ## 1. Type System
 
@@ -22,8 +22,6 @@ $$\text{pub} \sqsubseteq \text{sec}$$
 | `u32` | 32 | Unsigned 32 bit integer (`0` to $2^{32}-1$) |
 | `u64` | 64 | Unsigned 64 bit integer (`0` to $2^{64}-1$) |
 | `u128` | 128 | Unsigned 128 bit integer (`0` to $2^{128}-1$) |
-
-String literals evaluate to fixed size byte arrays of type `u8[N]`.
 
 ### 1.3 Composite Types
 
@@ -64,7 +62,7 @@ Rules:
 ## 2. Syntax and Grammar
 
 ### 2.1 Comments
-CTDSL supports both single line and multi line comments:
+AEGIS supports both single line and multi line comments:
 
 ```c
 // This is a single line comment
@@ -114,14 +112,17 @@ fn <name>(<param_list>) -> <return_secrecy> <return_type> {
 
 Rules:
 * Functions returning no value omit the return arrow.
+* Return types are scalar only. Array results are written into an array parameter supplied by the caller.
 * Primitive scalar parameters (`bool`, `u8`, `u16`, `u32`, `u64`, `u128`) are passed by value in CPU registers.
 * Fixed size array parameters (`T[N]`) are automatically passed by reference under the hood. Modifying an array parameter modifies the caller array in place with zero memory copying.
 * Pointers, address of operators, and reference types do not exist in the language.
 
 Example:
 ```c
-fn process_block(pub u32 block_id, sec u8[16] key) -> sec u8[16] {
-    return key;
+fn process_block(pub u32 block_id, sec u8[16] key, sec u8[16] out) {
+    for (let pub u32 i = 0; i < 16; i = i + 1) {
+        out[i] = key[i];
+    }
 }
 ```
 
@@ -142,7 +143,7 @@ for (let pub u32 i = 0; i < 16; i = i + 1) {
 Semantics:
 * The initialization clause declares or initializes a loop counter (for example, `let pub u32 i = 0`).
 * The condition expression must evaluate to type `pub bool` (for example, `i < 16`). Looping on `sec bool` is a compile error.
-* The update expression modifies a public loop variable (for example, `i = i + 1`).
+* The update expression modifies a variable (for example, `i = i + 1`).
 * Standard loops with compile time bounds and monotonic increments guarantee deterministic, fixed execution cycle counts.
 
 #### While Loops
@@ -229,7 +230,7 @@ let val = table[index];
 * **Constant Indices:** If `index` is a compile time constant integer literal and `index >= N`, the compiler rejects the program with a compile error.
 * **Public Dynamic Indices:** When indexed by a public variable, standard memory loads are emitted. For standard bounded loops (`for (let pub u32 i = 0; i < N; i = i + 1)`), bounds safety is guaranteed by construction.
 * **Secret Dynamic Indices:**
-  * If table length $N \le 256$ elements: automatically lowered to an oblivious multiplexer tree.
+  * If table length $N \le 256$ elements: automatically lowered to an oblivious linear multiplexer scan.
   * If table length $N > 256$ elements: compile error.
   * **Out of Bounds Rule for Secrets:** In the oblivious multiplexer scan, if a secret index exceeds $N - 1$, no element matches the scan predicate ($sec\_idx == k$), and the expression safely evaluates to `0` without conditional branching or timing leakage.
 
@@ -244,9 +245,13 @@ let val = table[index];
 | `ct_mul(a, b)` | `(sec uN, sec uN) -> sec uN` | Constant time software shift and add multiplication |
 | `ct_div(a, b)` | `(sec uN, sec uN) -> sec uN` | Constant time software division |
 | `ct_rem(a, b)` | `(sec uN, sec uN) -> sec uN` | Constant time software remainder |
+| `rotl(x, n)` | `(sec uN, pub u32) -> sec uN` | Constant time circular left rotation |
+| `rotr(x, n)` | `(sec uN, pub u32) -> sec uN` | Constant time circular right rotation |
 | `zeroize(buf)` | `sec T[N] -> void` | Explicit non prunable memory scrubbing across any array type |
-| `print(x)` | `pub T -> void` | Prints strings, booleans, numbers, and arrays |
-| `print_hex(x)` | `pub T -> void` | Prints numbers and byte arrays in hexadecimal |
+| `read(x)` | `T -> void` | Reads a number or boolean into a variable or array element |
+| `read_hex(x)` | `T or T[N] -> void` | Reads hex digits into a variable, array element, or whole array |
+| `print(x, ...)` | `pub T -> void` | Prints booleans, numbers, and arrays |
+| `print_hex(x, ...)` | `pub T -> void` | Prints numbers and arrays in hexadecimal |
 
 *Rule on Branchless Selection:* The ternary operator `cond ? a : b` is a first class constant time operator lowered branchlessly with an optimization barrier. Operations such as conditional copy, conditional swap, minimum, and maximum are written directly using `? :` without requiring runtime helper libraries or pointer references.
 
@@ -276,13 +281,11 @@ fn verify_token(pub u8[16] input, sec u8[16] secret) -> pub bool {
 ```c
 const pub u8[256] SBOX = [ 0x63, 0x7c, 0x77, 0x7b, /* 256 entries */ ];
 
-fn sub_bytes(pub u8[16] state, sec u8[16] round_key) -> sec u8[16] {
-    let sec u8[16] output;
+fn sub_bytes(pub u8[16] state, sec u8[16] round_key, sec u8[16] output) {
     for (let pub u32 i = 0; i < 16; i = i + 1) {
         let sec u8 idx = state[i] ^ round_key[i];
         output[i] = SBOX[idx];
     }
-    return output;
 }
 ```
 
@@ -324,3 +327,30 @@ fn ct_swap_coordinates(sec bool bit, sec u64[4] x2, sec u64[4] x3) {
     }
 }
 ```
+
+## 6. Compiler Usage and Runtime
+
+### 6.1 Command Line
+```sh
+aegis <input.aegis> [--emit-llvm] [--simd] [-o <output.ll>]
+```
+* The compiler emits textual LLVM IR (`-o` writes it to a file, `--emit-llvm` also prints it), which is then compiled and linked with `clang`.
+* `--simd` (opt in, x86 SSSE3): secret lookups into `u8` tables of at most 256 entries with `u8` indices are lowered with 128 bit `pshufb` byte shuffles instead of the scalar scan. The table is still read in full, in the same order, on every lookup.
+* A file without `fn main()` compiles to plain functions that a C program can call directly. Scalars are passed by value and arrays as pointers to their first element.
+
+### 6.2 Runtime Library
+The I/O intrinsics are implemented in `runtime/aegis_rt.c` (header `runtime/aegis_rt.h`; CMake also builds it as `libaegis_rt.a`). Any program that uses `read`, `read_hex`, `print`, or `print_hex` must be linked with it:
+```sh
+aegis prog.aegis -o prog.ll
+clang prog.ll runtime/aegis_rt.c -o prog
+```
+I/O formats:
+* `read(x)`: one whitespace separated token. Numbers are decimal or `0x` hex; booleans are `true`/`false`/`1`/`0`.
+* `read_hex(x)`: for a scalar or array element, one token of 1 to 2·W/8 hex digits (optional `0x`). For a whole array, exactly 2·W/8 hex digits per element; whitespace between digits is ignored.
+* `print(a, b, ...)`: arguments separated by one space, followed by a newline. Booleans print as `true`/`false`, numbers in decimal, arrays as `[1, 2, 3]`.
+* `print_hex(a, b, ...)`: each value as zero padded lowercase hex of its full width; array elements are concatenated (`print_hex` of a `u8[4]` prints 8 hex digits).
+* Malformed or out of range input stops the program with an `aegis runtime:` error message.
+
+### 6.3 Reserved Names
+* `read`, `read_hex`, `print`, and `print_hex` are keywords and cannot be used as function or variable names.
+* Function names starting with `aegis_` are reserved for the runtime library and produce a compile error.
