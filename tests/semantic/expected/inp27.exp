@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp27.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_secret_rem_op
+		Arguments:
+			Argument: sec u32 a
+			Argument: sec u32 b
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: %
+						Identifier Node: a
+						Identifier Node: b
+Semantic error: in function 'test_secret_rem_op': operator '%': division/remainder on secret data has variable latency; use ct_div / ct_rem

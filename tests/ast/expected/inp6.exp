@@ -1,0 +1,37 @@
+[DEBUG] Successfully opened: tests/ast/inputs/inp6.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_casts_ast
+		Arguments:
+			Argument: pub u8 byte_val
+			Argument: sec u16 word_val
+		Return Type:
+			Return Type: sec u128
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 wide32
+					Initialized with:
+						TypeCast Node: as u32
+							Identifier Node: byte_val
+				Variable Declaration:
+					Symbol Node: mut pub u64 wide64
+					Initialized with:
+						TypeCast Node: as u64
+							Identifier Node: wide32
+				Variable Declaration:
+					Symbol Node: mut sec u64 sec64
+					Initialized with:
+						TypeCast Node: as u64
+							Identifier Node: word_val
+				Variable Declaration:
+					Symbol Node: mut sec u128 sec128
+					Initialized with:
+						TypeCast Node: as u128
+							Identifier Node: sec64
+				Return Node:
+					Binary Operation Node: +
+						TypeCast Node: as u128
+							Identifier Node: wide64
+						Identifier Node: sec128

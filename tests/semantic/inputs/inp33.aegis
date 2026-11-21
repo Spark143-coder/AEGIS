@@ -1,0 +1,1 @@
+let pub u32 mutable_global = 123;

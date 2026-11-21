@@ -1,0 +1,7 @@
+fn test_branchless_ast(sec bool flag, sec u32 x, sec u32 y, pub u8[4] arr1, pub u8[4] arr2) -> sec u32 {
+    let sec u32 chosen = flag ? x : y;
+    let pub bool eq = (arr1 == arr2);
+    let pub bool ne = (arr1 != arr2);
+    let pub u32 bonus = eq ? 100 : 0;
+    return chosen + (bonus as u32);
+}

@@ -1,0 +1,3 @@
+fn test_secret_shift(pub u32 x, sec u32 shift_amt) -> sec u32 {
+    return x << shift_amt;
+}

@@ -1,0 +1,17 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp21.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_oversized_secret_table
+		Arguments:
+			Argument: sec u32 idx
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[257] table
+				Return Node:
+					Array Access Node: table
+						Index Expression:
+							Identifier Node: idx
+Semantic error: in function 'test_oversized_secret_table': secret index into 'table' (257 elements): tables larger than 256 cannot be lowered to an oblivious scan

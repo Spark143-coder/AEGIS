@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp32.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_array_eq_mismatch
+		Arguments:
+			Argument: pub u8[16] a
+			Argument: pub u8[32] b
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: ==
+						Identifier Node: a
+						Identifier Node: b
+Semantic error: in function 'test_array_eq_mismatch': operator '==': arrays must have the same element type and length

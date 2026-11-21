@@ -1,0 +1,14 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp28.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_assign_to_const
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: const pub u32 MAX_COUNT
+					Initialized with:
+						Integer Node: 100
+				Assignment Node:
+					Identifier Node: MAX_COUNT
+					Integer Node: 200
+Semantic error: in function 'test_assign_to_const': cannot assign to const 'MAX_COUNT'

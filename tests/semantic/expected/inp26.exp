@@ -1,0 +1,11 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp26.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_print_hex_secret
+		Arguments:
+			Argument: sec u32 secret_val
+		Body:
+			Block Node:
+				FunctionCall Node: print_hex
+					Identifier Node: secret_val
+Semantic error: in function 'test_print_hex_secret': 'print_hex' may only print public data; declassify the value first

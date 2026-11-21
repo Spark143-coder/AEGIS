@@ -1,0 +1,25 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp19.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_sec_for_condition
+		Arguments:
+			Argument: sec bool scond
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Identifier Node: scond
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+Semantic error: in function 'test_sec_for_condition': for-loop condition depends on secret data; secret-dependent control flow is forbidden (timing side channel)

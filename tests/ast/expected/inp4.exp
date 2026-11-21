@@ -1,0 +1,51 @@
+[DEBUG] Successfully opened: tests/ast/inputs/inp4.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_intrinsics_ast
+		Arguments:
+			Argument: sec u32 a
+			Argument: sec u32 b
+			Argument: sec u8[16] key
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32 q
+					Initialized with:
+						AEGIS Intrinsic: ct_div
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u32 r
+					Initialized with:
+						AEGIS Intrinsic: ct_rem
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u32 m
+					Initialized with:
+						AEGIS Intrinsic: ct_mul
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 klen
+					Initialized with:
+						AEGIS Intrinsic: len
+							Identifier Node: key
+				Zeroize Node:
+					Identifier Node: key
+				Variable Declaration:
+					Symbol Node: mut pub u32 pub_q
+					Initialized with:
+						AEGIS Intrinsic: declassify
+							Identifier Node: q
+				FunctionCall Node: print
+					Identifier Node: pub_q
+				FunctionCall Node: print_hex
+					Identifier Node: pub_q
+				Return Node:
+					Binary Operation Node: +
+						Identifier Node: pub_q
+						Identifier Node: klen

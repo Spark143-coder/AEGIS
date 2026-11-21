@@ -1,0 +1,10 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp30.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_duplicate_param
+		Arguments:
+			Argument: pub u32 val
+			Argument: pub u32 val
+		Body:
+			Block Node:
+Semantic error: function 'test_duplicate_param': duplicate parameter 'val'

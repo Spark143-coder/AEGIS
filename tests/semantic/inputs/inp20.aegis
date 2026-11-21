@@ -1,0 +1,4 @@
+fn test_sec_while_condition(sec bool scond) {
+    while (scond) {
+    }
+}

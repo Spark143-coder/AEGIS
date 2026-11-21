@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp23.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_secret_shift
+		Arguments:
+			Argument: pub u32 x
+			Argument: sec u32 shift_amt
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: <<
+						Identifier Node: x
+						Identifier Node: shift_amt
+Semantic error: in function 'test_secret_shift': operator '<<': shift amount must be public (variable-latency shift on a secret count)

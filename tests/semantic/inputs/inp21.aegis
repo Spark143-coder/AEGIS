@@ -1,0 +1,4 @@
+fn test_oversized_secret_table(sec u32 idx) -> sec u32 {
+    let pub u32[257] table;
+    return table[idx];
+}

@@ -1,0 +1,15 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp22.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_constant_oob
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[8] arr
+				Return Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 10
+Semantic error: in function 'test_constant_oob': index 10 is out of bounds for 'arr' (size 8)

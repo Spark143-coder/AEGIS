@@ -1,0 +1,10 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp31.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: duplicate_name
+		Body:
+			Block Node:
+	Function Node: duplicate_name
+		Body:
+			Block Node:
+Semantic error: function 'duplicate_name' is defined more than once

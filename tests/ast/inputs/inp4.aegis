@@ -1,0 +1,11 @@
+fn test_intrinsics_ast(sec u32 a, sec u32 b, sec u8[16] key) -> pub u32 {
+    let sec u32 q = ct_div(a, b);
+    let sec u32 r = ct_rem(a, b);
+    let sec u32 m = ct_mul(a, b);
+    let pub u32 klen = len(key);
+    zeroize(key);
+    let pub u32 pub_q = declassify(q);
+    print(pub_q);
+    print_hex(pub_q);
+    return pub_q + klen;
+}

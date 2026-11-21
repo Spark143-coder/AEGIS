@@ -1,0 +1,6 @@
+fn test_out_of_scope_access(pub bool flag) -> pub u32 {
+    if (flag) {
+        let pub u32 local_var = 42;
+    }
+    return local_var;
+}

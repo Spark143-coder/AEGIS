@@ -1,0 +1,14 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp20.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_sec_while_condition
+		Arguments:
+			Argument: sec bool scond
+		Body:
+			Block Node:
+				While Loop Node:
+					Condition:
+						Identifier Node: scond
+					Body:
+						Block Node:
+Semantic error: in function 'test_sec_while_condition': while condition depends on secret data; secret-dependent control flow is forbidden (timing side channel)

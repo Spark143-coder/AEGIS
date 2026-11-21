@@ -1,0 +1,2 @@
+fn test_duplicate_param(pub u32 val, pub u32 val) {
+}

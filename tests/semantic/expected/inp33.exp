@@ -1,0 +1,8 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp33.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: mut pub u32 mutable_global
+		Initialized with:
+			Integer Node: 123
+Semantic error: global 'mutable_global' must be declared 'const' (globals are read-only tables)

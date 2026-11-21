@@ -1,0 +1,4 @@
+fn asdf(pub u8 x) -> pub u8 {
+    let sec u8[64] local_key;
+    return x;
+}

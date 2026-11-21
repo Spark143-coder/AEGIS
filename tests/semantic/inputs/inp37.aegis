@@ -1,0 +1,16 @@
+const pub u8[16] SBOX = [
+    0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7,
+    0x8, 0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf
+];
+
+fn test_valid_ct_pipeline(sec u8[16] key, pub u8[16] input) -> pub bool {
+    let sec u8[16] mixed;
+    for (let pub u32 i = 0; i < 16; i = i + 1) {
+        let sec u8 k = key[i];
+        let pub u8 inp = input[i];
+        let sec u8 s = SBOX[k ^ inp];
+        mixed[i] = s;
+    }
+    let sec bool match = (mixed == input);
+    return declassify(match);
+}

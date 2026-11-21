@@ -1,0 +1,4 @@
+fn test_constant_oob() -> pub u32 {
+    let pub u32[8] arr;
+    return arr[10];
+}

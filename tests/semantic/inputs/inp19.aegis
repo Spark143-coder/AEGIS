@@ -1,0 +1,4 @@
+fn test_sec_for_condition(sec bool scond) {
+    for (let pub u32 i = 0; scond; i = i + 1) {
+    }
+}

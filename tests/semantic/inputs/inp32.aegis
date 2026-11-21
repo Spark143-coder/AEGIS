@@ -1,0 +1,3 @@
+fn test_array_eq_mismatch(pub u8[16] a, pub u8[32] b) -> pub bool {
+    return a == b;
+}

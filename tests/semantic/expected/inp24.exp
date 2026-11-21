@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp24.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_secret_rotate
+		Arguments:
+			Argument: pub u32 x
+			Argument: sec u32 rot_amt
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Return Node:
+					AEGIS Intrinsic: rotl
+						Identifier Node: x
+						Identifier Node: rot_amt
+Semantic error: in function 'test_secret_rotate': rotl: rotation count must be public

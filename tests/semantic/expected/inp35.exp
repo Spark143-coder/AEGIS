@@ -1,0 +1,9 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp35.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_zero_size_array
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[0] empty_arr
+Semantic error: in function 'test_zero_size_array': array 'empty_arr' must have a non-zero size

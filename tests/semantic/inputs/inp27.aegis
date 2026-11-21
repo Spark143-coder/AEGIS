@@ -1,0 +1,3 @@
+fn test_secret_rem_op(sec u32 a, sec u32 b) -> sec u32 {
+    return a % b;
+}

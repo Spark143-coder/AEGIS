@@ -1,0 +1,3 @@
+fn test_call_undefined() {
+    non_existent_function(42);
+}

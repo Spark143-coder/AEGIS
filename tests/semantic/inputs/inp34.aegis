@@ -1,0 +1,3 @@
+fn test_whole_array_assign(pub u8[4] a, pub u8[4] b) {
+    a = b;
+}

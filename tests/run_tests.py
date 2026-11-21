@@ -47,9 +47,30 @@ for b in CANDIDATE_BINS:
         AEGIS_BIN = b
         break
 
-DEFAULT_CATEGORIES = ["lexer", "parser", "ast", "semantic", "integration"]
+DEFAULT_CATEGORIES = ["lexer", "parser", "ast", "semantic", "integration", "ir"]
+
+def run_ir() -> tuple[int, int]:
+    print("=== Category: ir ===")
+    print("Running tests... Will take time (~10s)...")
+    ir_runner = os.path.join(TESTS_DIR, "ir", "run_all_ir_tests.py")
+    if not os.path.isfile(ir_runner):
+        print("Error: tests/ir/run_all_ir_tests.py not found.")
+        return 0, 0
+    env = os.environ.copy()
+    if AEGIS_BIN:
+        env["AEGIS_BIN"] = AEGIS_BIN
+    proc = subprocess.run([sys.executable, ir_runner], cwd=PROJECT_ROOT, env=env, capture_output=True, text=True)
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    print(out)
+    m = re.search(r"Ran (\d+) tests.*?\n\n(OK|FAILED)", out, re.DOTALL)
+    total = int(m.group(1)) if m else 0
+    passed = total if (proc.returncode == 0) else 0
+    print(f"Category ir: {passed}/{total} passed.\n")
+    return passed, total
 
 def run_category(category: str, target_file: str = None) -> tuple[int, int]:
+    if category == "ir":
+        return run_ir()
     cat_dir = os.path.join(TESTS_DIR, category)
     inputs_dir = os.path.join(cat_dir, "inputs")
     outputs_dir = os.path.join(cat_dir, "outputs")

@@ -1,0 +1,13 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp34.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_whole_array_assign
+		Arguments:
+			Argument: pub u8[4] a
+			Argument: pub u8[4] b
+		Body:
+			Block Node:
+				Assignment Node:
+					Identifier Node: a
+					Identifier Node: b
+Semantic error: in function 'test_whole_array_assign': whole-array assignment to 'a' is not allowed; assign element by element

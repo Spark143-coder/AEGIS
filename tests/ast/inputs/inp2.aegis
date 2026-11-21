@@ -1,0 +1,11 @@
+const pub u32[4] SBOX_MINI = [0x12, 0x34, 0x56, 0x78];
+
+fn test_bitwise_ops(pub u32 a, pub u32 b) -> pub u32 {
+    let pub u32 c = (a & b) | (a ^ b);
+    let pub u32 d = ~c;
+    let pub u32 e = rotl(d, 5);
+    let pub u32 f = rotr(e, 3);
+    let pub u32 g = f << 2;
+    let pub u32 h = g >> 1;
+    return h;
+}

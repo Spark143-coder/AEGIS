@@ -1,0 +1,9 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp36.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_call_undefined
+		Body:
+			Block Node:
+				FunctionCall Node: non_existent_function
+					Integer Node: 42
+Semantic error: in function 'test_call_undefined': call to undefined function 'non_existent_function'

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""
+comparisions involving sec should be branchless
+"""
+
+import os
+import subprocess
+import tempfile
+import unittest
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+AEGIS_BIN = os.environ.get("AEGIS_BIN", os.path.join(PROJECT_ROOT, "build", "aegis"))
+OPT_BIN = os.environ.get("OPT_BIN", "/opt/homebrew/opt/llvm/bin/opt")
+
+class TestRelationalComparisonsLowering(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.isfile(AEGIS_BIN) or not os.access(AEGIS_BIN, os.X_OK):
+            raise unittest.SkipTest(f"AEGIS binary not found: {AEGIS_BIN}")
+
+    def _compile_to_llvm(self, aegis_code: str, extra_args: list = None) -> str:
+        with tempfile.NamedTemporaryFile(suffix=".aegis", mode="w", delete=False) as f_in, \
+             tempfile.NamedTemporaryFile(suffix=".ll", mode="w", delete=False) as f_out:
+            f_in.write(aegis_code.strip() + "\n")
+            src_path = f_in.name
+            out_path = f_out.name
+
+        try:
+            cmd = [AEGIS_BIN, src_path, "-o", out_path]
+            if extra_args:
+                cmd.extend(extra_args)
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"Compilation failed: {proc.stderr}")
+            with open(out_path, "r") as f:
+                ll_content = f.read()
+            return ll_content
+        finally:
+            if os.path.exists(src_path):
+                os.remove(src_path)
+            if os.path.exists(out_path):
+                os.remove(out_path)
+
+    def _verify_with_opt(self, ll_text: str):
+        if not os.path.isfile(OPT_BIN):
+            return
+        with tempfile.NamedTemporaryFile(suffix=".ll", mode="w", delete=False) as f:
+            f.write(ll_text)
+            ll_path = f.name
+        try:
+            res = subprocess.run([OPT_BIN, "-passes=verify", "-disable-output", ll_path], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, f"opt verify failed: {res.stderr}")
+        finally:
+            if os.path.exists(ll_path):
+                os.remove(ll_path)
+
+    def test_rel_ult_branchless(self):
+        code = 'fn test_ult(sec u32 a, sec u32 b) -> sec bool { return a < b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp ult i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+    def test_rel_ule_branchless(self):
+        code = 'fn test_ule(sec u32 a, sec u32 b) -> sec bool { return a <= b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp ule i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+    def test_rel_ugt_branchless(self):
+        code = 'fn test_ugt(sec u32 a, sec u32 b) -> sec bool { return a > b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp ugt i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+    def test_rel_uge_branchless(self):
+        code = 'fn test_uge(sec u32 a, sec u32 b) -> sec bool { return a >= b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp uge i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+    def test_rel_eq_scalar_branchless(self):
+        code = 'fn test_eq_scalar(sec u32 a, sec u32 b) -> sec bool { return a == b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp eq i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+    def test_rel_neq_scalar_branchless(self):
+        code = 'fn test_neq_scalar(sec u32 a, sec u32 b) -> sec bool { return a != b; }'
+        ir = self._compile_to_llvm(code, extra_args=[])
+        self._verify_with_opt(ir)
+        for good in ['icmp ne i32', 'ret i1']:
+            self.assertIn(good, ir, f"Expected '{good}' in LLVM IR")
+        for bad in ['br i1']:
+            self.assertNotIn(bad, ir, f"Forbidden '{bad}' found in LLVM IR")
+
+
+if __name__ == "__main__":
+    unittest.main()

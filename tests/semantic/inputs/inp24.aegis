@@ -1,0 +1,3 @@
+fn test_secret_rotate(pub u32 x, sec u32 rot_amt) -> sec u32 {
+    return rotl(x, rot_amt);
+}

@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/ast/inputs/inp2.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[4] SBOX_MINI
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0x12
+				Integer Node: 0x34
+				Integer Node: 0x56
+				Integer Node: 0x78
+	Function Node: test_bitwise_ops
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: &
+								Identifier Node: a
+								Identifier Node: b
+							Binary Operation Node: ^
+								Identifier Node: a
+								Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 d
+					Initialized with:
+						Unary Operation Node: ~
+							Identifier Node: c
+				Variable Declaration:
+					Symbol Node: mut pub u32 e
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Identifier Node: d
+							Integer Node: 5
+				Variable Declaration:
+					Symbol Node: mut pub u32 f
+					Initialized with:
+						AEGIS Intrinsic: rotr
+							Identifier Node: e
+							Integer Node: 3
+				Variable Declaration:
+					Symbol Node: mut pub u32 g
+					Initialized with:
+						Binary Operation Node: <<
+							Identifier Node: f
+							Integer Node: 2
+				Variable Declaration:
+					Symbol Node: mut pub u32 h
+					Initialized with:
+						Binary Operation Node: >>
+							Identifier Node: g
+							Integer Node: 1
+				Return Node:
+					Identifier Node: h

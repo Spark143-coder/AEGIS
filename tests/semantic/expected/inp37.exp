@@ -1,0 +1,86 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp37.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[16] SBOX
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0x0
+				Integer Node: 0x1
+				Integer Node: 0x2
+				Integer Node: 0x3
+				Integer Node: 0x4
+				Integer Node: 0x5
+				Integer Node: 0x6
+				Integer Node: 0x7
+				Integer Node: 0x8
+				Integer Node: 0x9
+				Integer Node: 0xa
+				Integer Node: 0xb
+				Integer Node: 0xc
+				Integer Node: 0xd
+				Integer Node: 0xe
+				Integer Node: 0xf
+	Function Node: test_valid_ct_pipeline
+		Arguments:
+			Argument: sec u8[16] key
+			Argument: pub u8[16] input
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u8[16] mixed
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 16
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut sec u8 k
+								Initialized with:
+									Array Access Node: key
+										Index Expression:
+											Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut pub u8 inp
+								Initialized with:
+									Array Access Node: input
+										Index Expression:
+											Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut sec u8 s
+								Initialized with:
+									Array Access Node: SBOX
+										Index Expression:
+											Binary Operation Node: ^
+												Identifier Node: k
+												Identifier Node: inp
+							Assignment Node:
+								Array Access Node: mixed
+									Index Expression:
+										Identifier Node: i
+								Identifier Node: s
+				Variable Declaration:
+					Symbol Node: mut sec bool match
+					Initialized with:
+						Binary Operation Node: ==
+							Identifier Node: mixed
+							Identifier Node: input
+				Return Node:
+					AEGIS Intrinsic: declassify
+						Identifier Node: match

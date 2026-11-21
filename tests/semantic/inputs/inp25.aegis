@@ -1,0 +1,3 @@
+fn test_print_secret(sec u32 secret_val) {
+    print(secret_val);
+}

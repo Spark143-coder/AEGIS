@@ -1,0 +1,22 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp29.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_out_of_scope_access
+		Arguments:
+			Argument: pub bool flag
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Identifier Node: flag
+					If Path:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 local_var
+								Initialized with:
+									Integer Node: 42
+				Return Node:
+					Identifier Node: local_var
+Semantic error: in function 'test_out_of_scope_access': use of undeclared identifier 'local_var'

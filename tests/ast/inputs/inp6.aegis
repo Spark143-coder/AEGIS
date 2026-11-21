@@ -1,0 +1,7 @@
+fn test_casts_ast(pub u8 byte_val, sec u16 word_val) -> sec u128 {
+    let pub u32 wide32 = byte_val as u32;
+    let pub u64 wide64 = wide32 as u64;
+    let sec u64 sec64 = word_val as u64;
+    let sec u128 sec128 = sec64 as u128;
+    return (wide64 as u128) + sec128;
+}
