@@ -25,3 +25,7 @@ tests/**/outputs/
 
 # pycache
 __pycache__/
+
+
+# pnc tester reports
+tests/pnc/reports/
