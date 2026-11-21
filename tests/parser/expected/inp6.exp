@@ -1,0 +1,12 @@
+[DEBUG] Successfully opened: tests/parser/inputs/inp6.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: func
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool[8] arr
+				Return Node:
+Semantic error: in function 'func': missing return value (function returns pub u32)

@@ -7,7 +7,7 @@
 #define LINES    32     // 256 * 8 bytes = 2048 bytes = 32 x 64-byte cache lines
 #define TRIALS   500
 
-extern uint64_t victim_lookup(const uint64_t tbl[N_ELEMS], uint32_t idx);
+extern uint64_t sec_lookup(const uint64_t tbl[N_ELEMS], uint32_t idx);
 
 // Standard C version: no branches at all, just a normal table lookup.
 __attribute__((noinline))
@@ -111,6 +111,6 @@ int main(int argc, char **argv) {
     secret_idx &= 255u;
 
     run_attack("Normal C (tbl[secret])", c_lookup, secret_idx);
-    run_attack("AEGIS    (tbl[secret])", victim_lookup, secret_idx);
+    run_attack("AEGIS    (tbl[secret])", sec_lookup, secret_idx);
     return 0;
 }

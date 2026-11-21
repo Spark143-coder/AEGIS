@@ -1,0 +1,31 @@
+[DEBUG] Successfully opened: tests/semantic/inputs/inp11.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: func
+		Arguments:
+			Argument: sec u32 id
+			Argument: sec u32[2] arr
+		Body:
+			Block Node:
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 0
+					Identifier Node: id
+	Function Node: fun
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 ID
+					Initialized with:
+						Integer Node: 90
+				Variable Declaration:
+					Symbol Node: mut sec u32[2] arr
+					Initialized with:
+						ArrayInit Node: 
+							Integer Node: 9
+							Integer Node: 9
+				FunctionCall Node: func
+					Identifier Node: ID
+					Identifier Node: arr
