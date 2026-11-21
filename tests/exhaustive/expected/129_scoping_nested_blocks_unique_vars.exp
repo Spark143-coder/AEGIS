@@ -1,0 +1,42 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/129_scoping_nested_blocks_unique_vars.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: branch_scopes
+		Arguments:
+			Argument: pub bool flag
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Identifier Node: flag
+					If Path:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 a
+								Initialized with:
+									Integer Node: 10
+							Variable Declaration:
+								Symbol Node: mut pub u32 b
+								Initialized with:
+									Integer Node: 20
+							Return Node:
+								Binary Operation Node: +
+									Identifier Node: a
+									Identifier Node: b
+					Else Path:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 a
+								Initialized with:
+									Integer Node: 30
+							Variable Declaration:
+								Symbol Node: mut pub u32 b
+								Initialized with:
+									Integer Node: 40
+							Return Node:
+								Binary Operation Node: *
+									Identifier Node: a
+									Identifier Node: b

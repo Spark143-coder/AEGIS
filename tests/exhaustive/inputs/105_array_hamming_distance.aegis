@@ -1,0 +1,10 @@
+fn array_hammdist(pub u32[4] a, pub u32[4] b) -> pub u32 {
+    let pub u32 total = 0;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub u32 diff = a[i] ^ b[i];
+        for (let pub u32 bit = 0; bit < 32; bit = bit + 1) {
+            total = total + ((diff >> bit) & 1);
+        }
+    }
+    return total;
+}

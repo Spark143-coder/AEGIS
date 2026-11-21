@@ -1,0 +1,32 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/133_intrin_len_in_arithmetic_expr.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: len_arithmetic
+		Arguments:
+			Argument: pub u16[16] a
+			Argument: pub u16[32] b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 total_slots
+					Initialized with:
+						Binary Operation Node: +
+							AEGIS Intrinsic: len
+								Identifier Node: a
+							AEGIS Intrinsic: len
+								Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 diff
+					Initialized with:
+						Binary Operation Node: -
+							AEGIS Intrinsic: len
+								Identifier Node: b
+							AEGIS Intrinsic: len
+								Identifier Node: a
+				Return Node:
+					Binary Operation Node: *
+						Identifier Node: total_slots
+						Identifier Node: diff

@@ -1,0 +1,33 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/107_array_fill_constant.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: fill_array
+		Arguments:
+			Argument: pub u32[8] arr
+			Argument: pub u32 val
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: i
+								Identifier Node: val

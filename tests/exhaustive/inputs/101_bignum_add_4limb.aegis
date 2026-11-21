@@ -1,0 +1,9 @@
+fn bignum_add(pub u64[4] a, pub u64[4] b, pub u64[4] sum) -> pub u64 {
+    let pub u64 carry = 0;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub u128 full = (a[i] as u128) + (b[i] as u128) + (carry as u128);
+        sum[i] = full as u64;
+        carry = (full >> 64) as u64;
+    }
+    return carry;
+}

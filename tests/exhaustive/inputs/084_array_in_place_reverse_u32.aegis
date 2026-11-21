@@ -1,0 +1,8 @@
+fn reverse_array(pub u32[8] arr) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub u32 opp = 7 - i;
+        let pub u32 tmp = arr[i];
+        arr[i] = arr[opp];
+        arr[opp] = tmp;
+    }
+}

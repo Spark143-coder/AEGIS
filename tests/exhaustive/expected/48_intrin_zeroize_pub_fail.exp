@@ -1,0 +1,11 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/48_intrin_zeroize_pub_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_zeroize_pub
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u8[32] public_buffer
+				Zeroize Node:
+					Identifier Node: public_buffer
+Semantic error: in function 'test_zeroize_pub': zeroize: argument must be a secret array (sec T[N]), found pub u8[32]

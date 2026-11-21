@@ -1,0 +1,11 @@
+fn tensor_sum(pub u32[8] tensor) -> pub u32 {
+    let pub u32 total = 0;
+    for (let pub u32 i = 0; i < 2; i = i + 1) {
+        for (let pub u32 j = 0; j < 2; j = j + 1) {
+            for (let pub u32 k = 0; k < 2; k = k + 1) {
+                total = total + tensor[i * 4 + j * 2 + k];
+            }
+        }
+    }
+    return total;
+}

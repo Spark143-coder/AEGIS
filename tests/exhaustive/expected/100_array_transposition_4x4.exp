@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/100_array_transposition_4x4.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: transpose_4x4
+		Arguments:
+			Argument: pub u32[16] m
+			Argument: pub u32[16] out
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 r
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: r
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: r
+							Binary Operation Node: +
+								Identifier Node: r
+								Integer Node: 1
+					Body:
+						Block Node:
+							For Loop Node:
+								Init:
+									Variable Declaration:
+										Symbol Node: mut pub u32 c
+										Initialized with:
+											Integer Node: 0
+								Condition:
+									Binary Operation Node: <
+										Identifier Node: c
+										Integer Node: 4
+								Update:
+									Assignment Node:
+										Identifier Node: c
+										Binary Operation Node: +
+											Identifier Node: c
+											Integer Node: 1
+								Body:
+									Block Node:
+										Assignment Node:
+											Array Access Node: out
+												Index Expression:
+													Binary Operation Node: +
+														Binary Operation Node: *
+															Identifier Node: c
+															Integer Node: 4
+														Identifier Node: r
+											Array Access Node: m
+												Index Expression:
+													Binary Operation Node: +
+														Binary Operation Node: *
+															Identifier Node: r
+															Integer Node: 4
+														Identifier Node: c

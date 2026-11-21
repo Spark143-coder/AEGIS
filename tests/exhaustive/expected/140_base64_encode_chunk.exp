@@ -1,0 +1,153 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/140_base64_encode_chunk.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[64] B64_CHARS
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 65
+				Integer Node: 66
+				Integer Node: 67
+				Integer Node: 68
+				Integer Node: 69
+				Integer Node: 70
+				Integer Node: 71
+				Integer Node: 72
+				Integer Node: 73
+				Integer Node: 74
+				Integer Node: 75
+				Integer Node: 76
+				Integer Node: 77
+				Integer Node: 78
+				Integer Node: 79
+				Integer Node: 80
+				Integer Node: 81
+				Integer Node: 82
+				Integer Node: 83
+				Integer Node: 84
+				Integer Node: 85
+				Integer Node: 86
+				Integer Node: 87
+				Integer Node: 88
+				Integer Node: 89
+				Integer Node: 90
+				Integer Node: 97
+				Integer Node: 98
+				Integer Node: 99
+				Integer Node: 100
+				Integer Node: 101
+				Integer Node: 102
+				Integer Node: 103
+				Integer Node: 104
+				Integer Node: 105
+				Integer Node: 106
+				Integer Node: 107
+				Integer Node: 108
+				Integer Node: 109
+				Integer Node: 110
+				Integer Node: 111
+				Integer Node: 112
+				Integer Node: 113
+				Integer Node: 114
+				Integer Node: 115
+				Integer Node: 116
+				Integer Node: 117
+				Integer Node: 118
+				Integer Node: 119
+				Integer Node: 120
+				Integer Node: 121
+				Integer Node: 122
+				Integer Node: 48
+				Integer Node: 49
+				Integer Node: 50
+				Integer Node: 51
+				Integer Node: 52
+				Integer Node: 53
+				Integer Node: 54
+				Integer Node: 55
+				Integer Node: 56
+				Integer Node: 57
+				Integer Node: 43
+				Integer Node: 47
+	Function Node: base64_chunk
+		Arguments:
+			Argument: pub u8[3] in_bytes
+			Argument: pub u8[4] out_chars
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 b0
+					Initialized with:
+						TypeCast Node: as u32
+							Array Access Node: in_bytes
+								Index Expression:
+									Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 b1
+					Initialized with:
+						TypeCast Node: as u32
+							Array Access Node: in_bytes
+								Index Expression:
+									Integer Node: 1
+				Variable Declaration:
+					Symbol Node: mut pub u32 b2
+					Initialized with:
+						TypeCast Node: as u32
+							Array Access Node: in_bytes
+								Index Expression:
+									Integer Node: 2
+				Variable Declaration:
+					Symbol Node: mut pub u32 triple
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: |
+								Binary Operation Node: <<
+									Identifier Node: b0
+									Integer Node: 16
+								Binary Operation Node: <<
+									Identifier Node: b1
+									Integer Node: 8
+							Identifier Node: b2
+				Assignment Node:
+					Array Access Node: out_chars
+						Index Expression:
+							Integer Node: 0
+					Array Access Node: B64_CHARS
+						Index Expression:
+							Binary Operation Node: &
+								Binary Operation Node: >>
+									Identifier Node: triple
+									Integer Node: 18
+								Integer Node: 0x3F
+				Assignment Node:
+					Array Access Node: out_chars
+						Index Expression:
+							Integer Node: 1
+					Array Access Node: B64_CHARS
+						Index Expression:
+							Binary Operation Node: &
+								Binary Operation Node: >>
+									Identifier Node: triple
+									Integer Node: 12
+								Integer Node: 0x3F
+				Assignment Node:
+					Array Access Node: out_chars
+						Index Expression:
+							Integer Node: 2
+					Array Access Node: B64_CHARS
+						Index Expression:
+							Binary Operation Node: &
+								Binary Operation Node: >>
+									Identifier Node: triple
+									Integer Node: 6
+								Integer Node: 0x3F
+				Assignment Node:
+					Array Access Node: out_chars
+						Index Expression:
+							Integer Node: 3
+					Array Access Node: B64_CHARS
+						Index Expression:
+							Binary Operation Node: &
+								Identifier Node: triple
+								Integer Node: 0x3F

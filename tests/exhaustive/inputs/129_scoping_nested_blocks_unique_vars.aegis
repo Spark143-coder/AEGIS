@@ -1,0 +1,11 @@
+fn branch_scopes(pub bool flag) -> pub u32 {
+    if (flag) {
+        let pub u32 a = 10;
+        let pub u32 b = 20;
+        return a + b;
+    } else {
+        let pub u32 a = 30;
+        let pub u32 b = 40;
+        return a * b;
+    }
+}

@@ -1,0 +1,36 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/19_ops_logical_public_bool.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_logical
+		Arguments:
+			Argument: pub bool a
+			Argument: pub bool b
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool and_op
+					Initialized with:
+						Binary Operation Node: &&
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub bool or_op
+					Initialized with:
+						Binary Operation Node: ||
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub bool not_op
+					Initialized with:
+						Unary Operation Node: !
+							Identifier Node: a
+				Return Node:
+					Binary Operation Node: &&
+						Binary Operation Node: ||
+							Identifier Node: and_op
+							Identifier Node: or_op
+						Unary Operation Node: !
+							Identifier Node: not_op

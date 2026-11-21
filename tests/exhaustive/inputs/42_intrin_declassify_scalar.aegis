@@ -1,0 +1,4 @@
+fn test_declassify_scalar(sec u64 secret_token) -> pub u64 {
+    let pub u64 public_token = declassify(secret_token);
+    return public_token;
+}

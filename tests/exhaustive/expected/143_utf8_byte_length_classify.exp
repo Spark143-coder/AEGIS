@@ -1,0 +1,65 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/143_utf8_byte_length_classify.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: utf8_len
+		Arguments:
+			Argument: pub u8 lead
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Binary Operation Node: &
+								Identifier Node: lead
+								Integer Node: 0x80
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Return Node:
+								Integer Node: 1
+					Else Path:
+						Block Node:
+							If Node:
+								Condition:
+									Binary Operation Node: ==
+										Binary Operation Node: &
+											Identifier Node: lead
+											Integer Node: 0xE0
+										Integer Node: 0xC0
+								If Path:
+									Block Node:
+										Return Node:
+											Integer Node: 2
+								Else Path:
+									Block Node:
+										If Node:
+											Condition:
+												Binary Operation Node: ==
+													Binary Operation Node: &
+														Identifier Node: lead
+														Integer Node: 0xF0
+													Integer Node: 0xE0
+											If Path:
+												Block Node:
+													Return Node:
+														Integer Node: 3
+											Else Path:
+												Block Node:
+													If Node:
+														Condition:
+															Binary Operation Node: ==
+																Binary Operation Node: &
+																	Identifier Node: lead
+																	Integer Node: 0xF8
+																Integer Node: 0xF0
+														If Path:
+															Block Node:
+																Return Node:
+																	Integer Node: 4
+														Else Path:
+															Block Node:
+																Return Node:
+																	Integer Node: 0

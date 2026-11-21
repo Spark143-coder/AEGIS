@@ -1,0 +1,5 @@
+fn array_xor(sec u8[16] a, sec u8[16] b, sec u8[16] out) {
+    for (let pub u32 i = 0; i < 16; i = i + 1) {
+        out[i] = a[i] ^ b[i];
+    }
+}

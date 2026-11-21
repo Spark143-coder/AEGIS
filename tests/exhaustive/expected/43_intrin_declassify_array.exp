@@ -1,0 +1,45 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/43_intrin_declassify_array.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: copy_pub
+		Arguments:
+			Argument: pub u8[4] src
+			Argument: pub u8[4] dst
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: dst
+									Index Expression:
+										Identifier Node: i
+								Array Access Node: src
+									Index Expression:
+										Identifier Node: i
+	Function Node: test_declassify_arr
+		Arguments:
+			Argument: sec u8[4] sec_bytes
+			Argument: pub u8[4] out_bytes
+		Body:
+			Block Node:
+				FunctionCall Node: copy_pub
+					AEGIS Intrinsic: declassify
+						Identifier Node: sec_bytes
+					Identifier Node: out_bytes

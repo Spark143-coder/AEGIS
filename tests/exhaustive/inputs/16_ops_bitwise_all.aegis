@@ -1,0 +1,9 @@
+fn test_bitwise(pub u32 a, pub u32 b) -> pub u32 {
+    let pub u32 and_op = a & b;
+    let pub u32 or_op = a | b;
+    let pub u32 xor_op = a ^ b;
+    let pub u32 not_op = ~a;
+    let pub u32 shl_op = a << 3;
+    let pub u32 shr_op = b >> 2;
+    return and_op ^ or_op ^ xor_op ^ not_op ^ shl_op ^ shr_op;
+}

@@ -1,0 +1,9 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/32_flow_return_value_in_void_fn_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_void_ret
+		Body:
+			Block Node:
+				Return Node:
+					Integer Node: 42
+Semantic error: in function 'test_void_ret': function has no return type but returns a value

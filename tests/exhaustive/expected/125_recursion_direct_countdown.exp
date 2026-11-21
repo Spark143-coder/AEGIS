@@ -1,0 +1,25 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/125_recursion_direct_countdown.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: countdown
+		Arguments:
+			Argument: pub u32 n
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Identifier Node: n
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Return Node:
+								Integer Node: 0
+				Return Node:
+					FunctionCall Node: countdown
+						Binary Operation Node: -
+							Identifier Node: n
+							Integer Node: 1

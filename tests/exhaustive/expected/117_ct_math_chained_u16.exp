@@ -1,0 +1,34 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/117_ct_math_chained_u16.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: ct_math_u16
+		Arguments:
+			Argument: sec u16 a
+			Argument: sec u16 b
+		Return Type:
+			Return Type: sec u16
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u16 m
+					Initialized with:
+						AEGIS Intrinsic: ct_mul
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u16 d
+					Initialized with:
+						AEGIS Intrinsic: ct_div
+							Identifier Node: m
+							Binary Operation Node: +
+								Identifier Node: b
+								Integer Node: 1
+				Variable Declaration:
+					Symbol Node: mut sec u16 r
+					Initialized with:
+						AEGIS Intrinsic: ct_rem
+							Identifier Node: d
+							Integer Node: 7
+				Return Node:
+					Identifier Node: r

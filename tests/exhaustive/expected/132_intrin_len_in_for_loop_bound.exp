@@ -1,0 +1,43 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/132_intrin_len_in_for_loop_bound.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: sum_with_len
+		Arguments:
+			Argument: pub u32[8] arr
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 total
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							AEGIS Intrinsic: len
+								Identifier Node: arr
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: total
+								Binary Operation Node: +
+									Identifier Node: total
+									Array Access Node: arr
+										Index Expression:
+											Identifier Node: i
+				Return Node:
+					Identifier Node: total

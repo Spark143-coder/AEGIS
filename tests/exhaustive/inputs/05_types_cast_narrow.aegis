@@ -1,0 +1,8 @@
+fn test_narrow() -> pub u8 {
+    let pub u128 a = 0x12345678;
+    let pub u64 b = a as u64;
+    let pub u32 c = b as u32;
+    let pub u16 d = c as u16;
+    let pub u8 e = d as u8;
+    return e;
+}

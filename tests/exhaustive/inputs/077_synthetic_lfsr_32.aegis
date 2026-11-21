@@ -1,0 +1,8 @@
+fn lfsr32_step(sec u32 state) -> sec u32 {
+    let sec u32 b0 = state & 1;
+    let sec u32 b1 = (state >> 1) & 1;
+    let sec u32 b2 = (state >> 21) & 1;
+    let sec u32 b3 = (state >> 31) & 1;
+    let sec u32 feedback = b0 ^ b1 ^ b2 ^ b3;
+    return (state >> 1) | (feedback << 31);
+}

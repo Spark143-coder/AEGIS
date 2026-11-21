@@ -1,0 +1,7 @@
+fn pack_u8_to_u32(pub u8[4] bytes) -> pub u32 {
+    let pub u32 b0 = bytes[0] as u32;
+    let pub u32 b1 = (bytes[1] as u32) << 8;
+    let pub u32 b2 = (bytes[2] as u32) << 16;
+    let pub u32 b3 = (bytes[3] as u32) << 24;
+    return b0 | b1 | b2 | b3;
+}

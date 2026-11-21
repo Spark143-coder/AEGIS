@@ -1,0 +1,52 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/111_oblivious_lookup_table_32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[32] T32
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 1
+				Integer Node: 4
+				Integer Node: 7
+				Integer Node: 10
+				Integer Node: 13
+				Integer Node: 16
+				Integer Node: 19
+				Integer Node: 22
+				Integer Node: 25
+				Integer Node: 28
+				Integer Node: 31
+				Integer Node: 34
+				Integer Node: 37
+				Integer Node: 40
+				Integer Node: 43
+				Integer Node: 46
+				Integer Node: 49
+				Integer Node: 52
+				Integer Node: 55
+				Integer Node: 58
+				Integer Node: 61
+				Integer Node: 64
+				Integer Node: 67
+				Integer Node: 70
+				Integer Node: 73
+				Integer Node: 76
+				Integer Node: 79
+				Integer Node: 82
+				Integer Node: 85
+				Integer Node: 88
+				Integer Node: 91
+				Integer Node: 94
+	Function Node: lookup32
+		Arguments:
+			Argument: const pub u32[32] tbl
+			Argument: sec u32 idx
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: tbl
+						Index Expression:
+							Identifier Node: idx

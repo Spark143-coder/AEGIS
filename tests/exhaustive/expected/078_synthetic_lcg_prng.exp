@@ -1,0 +1,25 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/078_synthetic_lcg_prng.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: lcg_next
+		Arguments:
+			Argument: pub u64 state
+		Return Type:
+			Return Type: pub u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 a
+					Initialized with:
+						Integer Node: 6364136223846793005
+				Variable Declaration:
+					Symbol Node: mut pub u64 c
+					Initialized with:
+						Integer Node: 1442695040888963407
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: *
+							Identifier Node: state
+							Identifier Node: a
+						Identifier Node: c

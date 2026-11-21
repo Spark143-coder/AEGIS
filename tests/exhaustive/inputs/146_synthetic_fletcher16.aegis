@@ -1,0 +1,9 @@
+fn fletcher16(pub u8[8] data) -> pub u16 {
+    let pub u32 sum1 = 0;
+    let pub u32 sum2 = 0;
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        sum1 = (sum1 + (data[i] as u32)) % 255;
+        sum2 = (sum2 + sum1) % 255;
+    }
+    return ((sum2 << 8) | sum1) as u16;
+}

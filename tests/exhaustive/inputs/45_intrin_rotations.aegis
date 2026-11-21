@@ -1,0 +1,5 @@
+fn test_rotations(sec u32 v) -> sec u32 {
+    let sec u32 r1 = rotl(v, 8);
+    let sec u32 r2 = rotr(r1, 8);
+    return r2;
+}

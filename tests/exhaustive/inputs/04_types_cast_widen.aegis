@@ -1,0 +1,8 @@
+fn test_widen() -> pub u128 {
+    let pub u8 a = 0xAA;
+    let pub u16 b = a as u16;
+    let pub u32 c = b as u32;
+    let pub u64 d = c as u64;
+    let pub u128 e = d as u128;
+    return e;
+}

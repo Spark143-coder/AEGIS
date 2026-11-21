@@ -1,0 +1,9 @@
+fn test_while(pub u32 n) -> pub u32 {
+    let pub u32 sum = 0;
+    let pub u32 i = 0;
+    while (i < n) {
+        sum = sum + i;
+        i = i + 1;
+    }
+    return sum;
+}

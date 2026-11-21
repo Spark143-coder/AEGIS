@@ -1,0 +1,57 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/135_packet_validator_flags.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: validate_header
+		Arguments:
+			Argument: pub u32 header_word
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 version
+					Initialized with:
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: header_word
+								Integer Node: 28
+							Integer Node: 0x0F
+				Variable Declaration:
+					Symbol Node: mut pub u32 ihl
+					Initialized with:
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: header_word
+								Integer Node: 24
+							Integer Node: 0x0F
+				Variable Declaration:
+					Symbol Node: mut pub u32 total_len
+					Initialized with:
+						Binary Operation Node: &
+							Identifier Node: header_word
+							Integer Node: 0xFFFF
+				Variable Declaration:
+					Symbol Node: mut pub bool v_ok
+					Initialized with:
+						Binary Operation Node: ==
+							Identifier Node: version
+							Integer Node: 4
+				Variable Declaration:
+					Symbol Node: mut pub bool ihl_ok
+					Initialized with:
+						Binary Operation Node: >=
+							Identifier Node: ihl
+							Integer Node: 5
+				Variable Declaration:
+					Symbol Node: mut pub bool len_ok
+					Initialized with:
+						Binary Operation Node: >=
+							Identifier Node: total_len
+							Integer Node: 20
+				Return Node:
+					Binary Operation Node: &&
+						Binary Operation Node: &&
+							Identifier Node: v_ok
+							Identifier Node: ihl_ok
+						Identifier Node: len_ok

@@ -1,0 +1,12 @@
+const pub u32[16] CRC_NIBBLES = [
+    0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC,
+    0x76DC4190, 0x6B6B51F4, 0x4DB26158, 0x5005713C,
+    0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C,
+    0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C
+];
+fn crc32_step(pub u32 crc, pub u8 byte_in) -> pub u32 {
+    let pub u32 c = crc ^ (byte_in as u32);
+    let pub u32 step1 = (c >> 4) ^ CRC_NIBBLES[c & 0x0F];
+    let pub u32 step2 = (step1 >> 4) ^ CRC_NIBBLES[step1 & 0x0F];
+    return step2;
+}

@@ -1,0 +1,65 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/104_bignum_shift_right_1.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: bignum_shr_1
+		Arguments:
+			Argument: pub u64[4] limbs
+		Return Type:
+			Return Type: pub u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 carry
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 idx
+								Initialized with:
+									Binary Operation Node: -
+										Integer Node: 3
+										Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut pub u64 next_carry
+								Initialized with:
+									Binary Operation Node: &
+										Array Access Node: limbs
+											Index Expression:
+												Identifier Node: idx
+										Integer Node: 1
+							Assignment Node:
+								Array Access Node: limbs
+									Index Expression:
+										Identifier Node: idx
+								Binary Operation Node: |
+									Binary Operation Node: >>
+										Array Access Node: limbs
+											Index Expression:
+												Identifier Node: idx
+										Integer Node: 1
+									Binary Operation Node: <<
+										Identifier Node: carry
+										Integer Node: 63
+							Assignment Node:
+								Identifier Node: carry
+								Identifier Node: next_carry
+				Return Node:
+					Identifier Node: carry

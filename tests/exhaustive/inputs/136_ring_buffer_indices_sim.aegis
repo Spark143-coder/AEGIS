@@ -1,0 +1,6 @@
+fn advance_ring(pub u32 head, pub u32 tail, pub u32 capacity, pub u32[2] out) {
+    let pub u32 next_head = (head + 1) % capacity;
+    let pub u32 next_tail = (head == tail) ? ((tail + 1) % capacity) : tail;
+    out[0] = next_head;
+    out[1] = next_tail;
+}

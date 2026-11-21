@@ -1,0 +1,44 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/097_array_conditional_copy.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: cond_copy
+		Arguments:
+			Argument: sec bool cond
+			Argument: sec u32[4] src
+			Argument: sec u32[4] dst
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: dst
+									Index Expression:
+										Identifier Node: i
+								Ternary Node:
+									Condition:
+										Identifier Node: cond
+									True Path:
+										Array Access Node: src
+											Index Expression:
+												Identifier Node: i
+									False Path:
+										Array Access Node: dst
+											Index Expression:
+												Identifier Node: i

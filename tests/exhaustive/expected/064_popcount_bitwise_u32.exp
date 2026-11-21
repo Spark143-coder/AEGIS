@@ -1,0 +1,62 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/064_popcount_bitwise_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: popcount_u32
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 v
+					Initialized with:
+						Identifier Node: x
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: -
+						Identifier Node: v
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 1
+							Integer Node: 0x55555555
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: +
+						Binary Operation Node: &
+							Identifier Node: v
+							Integer Node: 0x33333333
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 2
+							Integer Node: 0x33333333
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: &
+						Binary Operation Node: +
+							Identifier Node: v
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 4
+						Integer Node: 0x0F0F0F0F
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: +
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 8
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: +
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 16
+				Return Node:
+					Binary Operation Node: &
+						Identifier Node: v
+						Integer Node: 0x3F

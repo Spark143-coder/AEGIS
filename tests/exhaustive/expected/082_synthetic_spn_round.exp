@@ -1,0 +1,38 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/082_synthetic_spn_round.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[16] SBOX
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0xC
+				Integer Node: 0x5
+				Integer Node: 0x6
+				Integer Node: 0xB
+				Integer Node: 0x9
+				Integer Node: 0x0
+				Integer Node: 0xA
+				Integer Node: 0xD
+				Integer Node: 0x3
+				Integer Node: 0xE
+				Integer Node: 0xF
+				Integer Node: 0x8
+				Integer Node: 0x4
+				Integer Node: 0x7
+				Integer Node: 0x1
+				Integer Node: 0x2
+	Function Node: spn_sub
+		Arguments:
+			Argument: const pub u8[16] sbox
+			Argument: sec u8 nibble
+		Return Type:
+			Return Type: sec u8
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: sbox
+						Index Expression:
+							Binary Operation Node: &
+								Identifier Node: nibble
+								Integer Node: 0x0F

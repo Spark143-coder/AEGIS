@@ -1,0 +1,148 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/113_oblivious_lookup_table_128.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[128] T128
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0
+				Integer Node: 13
+				Integer Node: 26
+				Integer Node: 39
+				Integer Node: 52
+				Integer Node: 65
+				Integer Node: 78
+				Integer Node: 91
+				Integer Node: 104
+				Integer Node: 117
+				Integer Node: 130
+				Integer Node: 143
+				Integer Node: 156
+				Integer Node: 169
+				Integer Node: 182
+				Integer Node: 195
+				Integer Node: 208
+				Integer Node: 221
+				Integer Node: 234
+				Integer Node: 247
+				Integer Node: 4
+				Integer Node: 17
+				Integer Node: 30
+				Integer Node: 43
+				Integer Node: 56
+				Integer Node: 69
+				Integer Node: 82
+				Integer Node: 95
+				Integer Node: 108
+				Integer Node: 121
+				Integer Node: 134
+				Integer Node: 147
+				Integer Node: 160
+				Integer Node: 173
+				Integer Node: 186
+				Integer Node: 199
+				Integer Node: 212
+				Integer Node: 225
+				Integer Node: 238
+				Integer Node: 251
+				Integer Node: 8
+				Integer Node: 21
+				Integer Node: 34
+				Integer Node: 47
+				Integer Node: 60
+				Integer Node: 73
+				Integer Node: 86
+				Integer Node: 99
+				Integer Node: 112
+				Integer Node: 125
+				Integer Node: 138
+				Integer Node: 151
+				Integer Node: 164
+				Integer Node: 177
+				Integer Node: 190
+				Integer Node: 203
+				Integer Node: 216
+				Integer Node: 229
+				Integer Node: 242
+				Integer Node: 255
+				Integer Node: 12
+				Integer Node: 25
+				Integer Node: 38
+				Integer Node: 51
+				Integer Node: 64
+				Integer Node: 77
+				Integer Node: 90
+				Integer Node: 103
+				Integer Node: 116
+				Integer Node: 129
+				Integer Node: 142
+				Integer Node: 155
+				Integer Node: 168
+				Integer Node: 181
+				Integer Node: 194
+				Integer Node: 207
+				Integer Node: 220
+				Integer Node: 233
+				Integer Node: 246
+				Integer Node: 3
+				Integer Node: 16
+				Integer Node: 29
+				Integer Node: 42
+				Integer Node: 55
+				Integer Node: 68
+				Integer Node: 81
+				Integer Node: 94
+				Integer Node: 107
+				Integer Node: 120
+				Integer Node: 133
+				Integer Node: 146
+				Integer Node: 159
+				Integer Node: 172
+				Integer Node: 185
+				Integer Node: 198
+				Integer Node: 211
+				Integer Node: 224
+				Integer Node: 237
+				Integer Node: 250
+				Integer Node: 7
+				Integer Node: 20
+				Integer Node: 33
+				Integer Node: 46
+				Integer Node: 59
+				Integer Node: 72
+				Integer Node: 85
+				Integer Node: 98
+				Integer Node: 111
+				Integer Node: 124
+				Integer Node: 137
+				Integer Node: 150
+				Integer Node: 163
+				Integer Node: 176
+				Integer Node: 189
+				Integer Node: 202
+				Integer Node: 215
+				Integer Node: 228
+				Integer Node: 241
+				Integer Node: 254
+				Integer Node: 11
+				Integer Node: 24
+				Integer Node: 37
+				Integer Node: 50
+				Integer Node: 63
+				Integer Node: 76
+				Integer Node: 89
+				Integer Node: 102
+				Integer Node: 115
+	Function Node: lookup128
+		Arguments:
+			Argument: const pub u8[128] tbl
+			Argument: sec u8 idx
+		Return Type:
+			Return Type: sec u8
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: tbl
+						Index Expression:
+							Identifier Node: idx

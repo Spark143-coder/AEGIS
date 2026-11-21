@@ -1,0 +1,41 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/080_synthetic_splitmix64.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: splitmix64
+		Arguments:
+			Argument: pub u64 state
+		Return Type:
+			Return Type: pub u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 z
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: state
+							Integer Node: 0x9E3779B97F4A7C15
+				Assignment Node:
+					Identifier Node: z
+					Binary Operation Node: *
+						Binary Operation Node: ^
+							Identifier Node: z
+							Binary Operation Node: >>
+								Identifier Node: z
+								Integer Node: 30
+						Integer Node: 0xBF58476D1CE4E5B9
+				Assignment Node:
+					Identifier Node: z
+					Binary Operation Node: *
+						Binary Operation Node: ^
+							Identifier Node: z
+							Binary Operation Node: >>
+								Identifier Node: z
+								Integer Node: 27
+						Integer Node: 0x94D049BB133111EB
+				Return Node:
+					Binary Operation Node: ^
+						Identifier Node: z
+						Binary Operation Node: >>
+							Identifier Node: z
+							Integer Node: 31

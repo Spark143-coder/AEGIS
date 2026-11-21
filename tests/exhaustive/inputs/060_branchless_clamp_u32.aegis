@@ -1,0 +1,4 @@
+fn clamp(pub u32 val, pub u32 low, pub u32 high) -> pub u32 {
+    let pub u32 tmp = (val < low) ? low : val;
+    return (tmp > high) ? high : tmp;
+}

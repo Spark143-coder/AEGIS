@@ -1,0 +1,7 @@
+fn wipe_in_loop() {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let sec u8[16] secret_scratch;
+        secret_scratch[0] = 0xAA;
+        zeroize(secret_scratch);
+    }
+}

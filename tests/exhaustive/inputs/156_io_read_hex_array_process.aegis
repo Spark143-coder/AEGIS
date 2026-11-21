@@ -1,0 +1,6 @@
+fn process_hex_buffer() {
+    let pub u8[4] buffer;
+    read_hex(buffer);
+    let pub u32 checksum = (buffer[0] as u32) + (buffer[1] as u32) + (buffer[2] as u32) + (buffer[3] as u32);
+    print_hex(checksum);
+}

@@ -1,0 +1,4 @@
+const pub u32[8] T8 = [1, 2, 4, 8, 16, 32, 64, 128];
+fn lookup8(const pub u32[8] tbl, sec u32 idx) -> sec u32 {
+    return tbl[idx];
+}

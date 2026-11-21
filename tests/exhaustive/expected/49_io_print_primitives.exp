@@ -1,0 +1,19 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/49_io_print_primitives.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_print
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 x
+					Initialized with:
+						Integer Node: 42
+				Variable Declaration:
+					Symbol Node: mut pub bool b
+					Initialized with:
+						Boolean Node: true
+				FunctionCall Node: print
+					Identifier Node: x
+				FunctionCall Node: print
+					Identifier Node: b

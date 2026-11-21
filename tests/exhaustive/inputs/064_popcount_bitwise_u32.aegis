@@ -1,0 +1,9 @@
+fn popcount_u32(pub u32 x) -> pub u32 {
+    let pub u32 v = x;
+    v = v - ((v >> 1) & 0x55555555);
+    v = (v & 0x33333333) + ((v >> 2) & 0x33333333);
+    v = (v + (v >> 4)) & 0x0F0F0F0F;
+    v = v + (v >> 8);
+    v = v + (v >> 16);
+    return v & 0x3F;
+}

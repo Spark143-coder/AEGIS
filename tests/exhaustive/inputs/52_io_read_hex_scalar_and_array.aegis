@@ -1,0 +1,6 @@
+fn test_read_hex() {
+    let pub u64 s = 0;
+    let pub u8[16] buf;
+    read_hex(s);
+    read_hex(buf);
+}

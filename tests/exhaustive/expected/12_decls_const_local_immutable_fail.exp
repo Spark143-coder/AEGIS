@@ -1,0 +1,14 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/12_decls_const_local_immutable_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_const_mutation
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: const pub u32 C
+					Initialized with:
+						Integer Node: 100
+				Assignment Node:
+					Identifier Node: C
+					Integer Node: 200
+Semantic error: in function 'test_const_mutation': cannot assign to const 'C'

@@ -1,0 +1,3 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/13_decls_uninitialized_scalar_fail.aegis
+[DEBUG] Parsing finished with code: 1
+Syntax error at line 2: syntax error

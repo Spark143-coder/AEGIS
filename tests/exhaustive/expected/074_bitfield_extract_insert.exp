@@ -1,0 +1,40 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/074_bitfield_extract_insert.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: bitfield_ops
+		Arguments:
+			Argument: pub u32 val
+			Argument: pub u32 field
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 extracted
+					Initialized with:
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: val
+								Integer Node: 8
+							Integer Node: 0xFF
+				Variable Declaration:
+					Symbol Node: mut pub u32 cleared
+					Initialized with:
+						Binary Operation Node: &
+							Identifier Node: val
+							Integer Node: 0xFFFF00FF
+				Variable Declaration:
+					Symbol Node: mut pub u32 inserted
+					Initialized with:
+						Binary Operation Node: |
+							Identifier Node: cleared
+							Binary Operation Node: <<
+								Binary Operation Node: &
+									Identifier Node: field
+									Integer Node: 0xFF
+								Integer Node: 8
+				Return Node:
+					Binary Operation Node: +
+						Identifier Node: extracted
+						Identifier Node: inserted

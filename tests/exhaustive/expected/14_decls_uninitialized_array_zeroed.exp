@@ -1,0 +1,15 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/14_decls_uninitialized_array_zeroed.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_uninit_array
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[4] arr
+				Return Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 0

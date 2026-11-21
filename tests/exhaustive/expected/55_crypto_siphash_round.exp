@@ -1,0 +1,105 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/55_crypto_siphash_round.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: sipround
+		Arguments:
+			Argument: sec u64 v0
+			Argument: sec u64 v1
+			Argument: sec u64 v2
+			Argument: sec u64 v3
+			Argument: pub u64[4] out
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u64 n0
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: v0
+							Identifier Node: v1
+				Variable Declaration:
+					Symbol Node: mut sec u64 n1
+					Initialized with:
+						Binary Operation Node: ^
+							AEGIS Intrinsic: rotl
+								Identifier Node: v1
+								Integer Node: 13
+							Identifier Node: n0
+				Variable Declaration:
+					Symbol Node: mut sec u64 n0_rot
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Identifier Node: n0
+							Integer Node: 32
+				Variable Declaration:
+					Symbol Node: mut sec u64 n2
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: v2
+							Identifier Node: v3
+				Variable Declaration:
+					Symbol Node: mut sec u64 n3
+					Initialized with:
+						Binary Operation Node: ^
+							AEGIS Intrinsic: rotl
+								Identifier Node: v3
+								Integer Node: 16
+							Identifier Node: n2
+				Variable Declaration:
+					Symbol Node: mut sec u64 f0
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: n0_rot
+							Identifier Node: n3
+				Variable Declaration:
+					Symbol Node: mut sec u64 f3
+					Initialized with:
+						Binary Operation Node: ^
+							AEGIS Intrinsic: rotl
+								Identifier Node: n3
+								Integer Node: 21
+							Identifier Node: f0
+				Variable Declaration:
+					Symbol Node: mut sec u64 f2
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: n2
+							Identifier Node: n1
+				Variable Declaration:
+					Symbol Node: mut sec u64 f1
+					Initialized with:
+						Binary Operation Node: ^
+							AEGIS Intrinsic: rotl
+								Identifier Node: n1
+								Integer Node: 17
+							Identifier Node: f2
+				Variable Declaration:
+					Symbol Node: mut sec u64 f2_rot
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Identifier Node: f2
+							Integer Node: 32
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					AEGIS Intrinsic: declassify
+						Identifier Node: f0
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					AEGIS Intrinsic: declassify
+						Identifier Node: f1
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 2
+					AEGIS Intrinsic: declassify
+						Identifier Node: f2_rot
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 3
+					AEGIS Intrinsic: declassify
+						Identifier Node: f3

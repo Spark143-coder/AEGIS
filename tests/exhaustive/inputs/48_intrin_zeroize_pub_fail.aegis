@@ -1,0 +1,4 @@
+fn test_zeroize_pub() {
+    let pub u8[32] public_buffer;
+    zeroize(public_buffer);
+}

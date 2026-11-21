@@ -1,0 +1,4 @@
+fn test_const_mutation() {
+    const pub u32 C = 100;
+    C = 200;
+}

@@ -1,0 +1,46 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/123_control_flow_chained_ternary_complex.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: evaluate_quadrant
+		Arguments:
+			Argument: pub bool x_pos
+			Argument: pub bool y_pos
+			Argument: pub bool x_zero
+			Argument: pub bool y_zero
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Ternary Node:
+						Condition:
+							Identifier Node: x_zero
+						True Path:
+							Ternary Node:
+								Condition:
+									Identifier Node: y_zero
+								True Path:
+									Integer Node: 0
+								False Path:
+									Integer Node: 5
+						False Path:
+							Ternary Node:
+								Condition:
+									Identifier Node: x_pos
+								True Path:
+									Ternary Node:
+										Condition:
+											Identifier Node: y_pos
+										True Path:
+											Integer Node: 1
+										False Path:
+											Integer Node: 4
+								False Path:
+									Ternary Node:
+										Condition:
+											Identifier Node: y_pos
+										True Path:
+											Integer Node: 2
+										False Path:
+											Integer Node: 3

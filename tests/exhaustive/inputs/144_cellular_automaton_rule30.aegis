@@ -1,0 +1,10 @@
+fn ca_rule30_step(pub u8[8] cur, pub u8[8] next) {
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        let pub u32 left_idx = (i == 0) ? 7 : (i - 1);
+        let pub u32 right_idx = (i == 7) ? 0 : (i + 1);
+        let pub u8 l = cur[left_idx];
+        let pub u8 c = cur[i];
+        let pub u8 r = cur[right_idx];
+        next[i] = l ^ (c | r);
+    }
+}

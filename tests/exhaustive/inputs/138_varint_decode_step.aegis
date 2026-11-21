@@ -1,0 +1,12 @@
+fn varint_decode(pub u8[5] bytes, pub u32 n_bytes) -> pub u32 {
+    let pub u32 res = 0;
+    let pub u32 shift = 0;
+    for (let pub u32 i = 0; i < 5; i = i + 1) {
+        if (i < n_bytes) {
+            let pub u8 b = bytes[i];
+            res = res | (((b & 0x7F) as u32) << shift);
+            shift = shift + 7;
+        }
+    }
+    return res;
+}

@@ -1,0 +1,65 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/069_gray_code_encode_decode.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: gray_encode
+		Arguments:
+			Argument: pub u32 n
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 1
+	Function Node: gray_decode
+		Arguments:
+			Argument: pub u32 gray
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 n
+					Initialized with:
+						Identifier Node: gray
+				Assignment Node:
+					Identifier Node: n
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 1
+				Assignment Node:
+					Identifier Node: n
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 2
+				Assignment Node:
+					Identifier Node: n
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 4
+				Assignment Node:
+					Identifier Node: n
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 8
+				Assignment Node:
+					Identifier Node: n
+					Binary Operation Node: ^
+						Identifier Node: n
+						Binary Operation Node: >>
+							Identifier Node: n
+							Integer Node: 16
+				Return Node:
+					Identifier Node: n

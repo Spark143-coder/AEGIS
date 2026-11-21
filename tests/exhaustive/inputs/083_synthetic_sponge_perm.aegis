@@ -1,0 +1,7 @@
+fn sponge_perm_step(sec u64[4] state) {
+    let sec u64 c = state[0] ^ state[1] ^ state[2] ^ state[3];
+    let sec u64 d = rotl(c, 1);
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        state[i] = state[i] ^ d;
+    }
+}

@@ -1,0 +1,27 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/126_recursion_direct_euclidean_gcd.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: gcd
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Identifier Node: b
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Return Node:
+								Identifier Node: a
+				Return Node:
+					FunctionCall Node: gcd
+						Identifier Node: b
+						Binary Operation Node: %
+							Identifier Node: a
+							Identifier Node: b

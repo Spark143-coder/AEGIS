@@ -1,0 +1,8 @@
+fn split_and_combine(pub u128 full, pub u64[2] halves) -> pub u128 {
+    let pub u64 low = full as u64;
+    let pub u64 high = (full >> 64) as u64;
+    halves[0] = low;
+    halves[1] = high;
+    let pub u128 recon = ((high as u128) << 64) | (low as u128);
+    return recon;
+}

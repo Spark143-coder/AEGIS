@@ -1,0 +1,64 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/076_synthetic_crc16_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: crc16_step
+		Arguments:
+			Argument: pub u16 crc
+			Argument: pub u8 data
+		Return Type:
+			Return Type: pub u16
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u16 cur
+					Initialized with:
+						Binary Operation Node: ^
+							Identifier Node: crc
+							Binary Operation Node: <<
+								TypeCast Node: as u16
+									Identifier Node: data
+								Integer Node: 8
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							If Node:
+								Condition:
+									Binary Operation Node: !=
+										Binary Operation Node: &
+											Identifier Node: cur
+											Integer Node: 0x8000
+										Integer Node: 0
+								If Path:
+									Block Node:
+										Assignment Node:
+											Identifier Node: cur
+											Binary Operation Node: ^
+												Binary Operation Node: <<
+													Identifier Node: cur
+													Integer Node: 1
+												Integer Node: 0x1021
+								Else Path:
+									Block Node:
+										Assignment Node:
+											Identifier Node: cur
+											Binary Operation Node: <<
+												Identifier Node: cur
+												Integer Node: 1
+				Return Node:
+					Identifier Node: cur

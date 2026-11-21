@@ -1,0 +1,6 @@
+fn gcd(pub u32 a, pub u32 b) -> pub u32 {
+    if (b == 0) {
+        return a;
+    }
+    return gcd(b, a % b);
+}

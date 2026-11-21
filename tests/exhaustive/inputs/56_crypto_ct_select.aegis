@@ -1,0 +1,4 @@
+fn ct_select_word(sec bool choice, sec u32 a, sec u32 b) -> pub u32 {
+    let sec u32 sel = choice ? a : b;
+    return declassify(sel);
+}

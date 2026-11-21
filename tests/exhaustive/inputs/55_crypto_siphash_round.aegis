@@ -1,0 +1,20 @@
+fn sipround(sec u64 v0, sec u64 v1, sec u64 v2, sec u64 v3, pub u64[4] out) {
+    let sec u64 n0 = v0 + v1;
+    let sec u64 n1 = rotl(v1, 13) ^ n0;
+    let sec u64 n0_rot = rotl(n0, 32);
+
+    let sec u64 n2 = v2 + v3;
+    let sec u64 n3 = rotl(v3, 16) ^ n2;
+
+    let sec u64 f0 = n0_rot + n3;
+    let sec u64 f3 = rotl(n3, 21) ^ f0;
+
+    let sec u64 f2 = n2 + n1;
+    let sec u64 f1 = rotl(n1, 17) ^ f2;
+    let sec u64 f2_rot = rotl(f2, 32);
+
+    out[0] = declassify(f0);
+    out[1] = declassify(f1);
+    out[2] = declassify(f2_rot);
+    out[3] = declassify(f3);
+}

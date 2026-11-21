@@ -1,0 +1,12 @@
+fn gray_encode(pub u32 n) -> pub u32 {
+    return n ^ (n >> 1);
+}
+fn gray_decode(pub u32 gray) -> pub u32 {
+    let pub u32 n = gray;
+    n = n ^ (n >> 1);
+    n = n ^ (n >> 2);
+    n = n ^ (n >> 4);
+    n = n ^ (n >> 8);
+    n = n ^ (n >> 16);
+    return n;
+}

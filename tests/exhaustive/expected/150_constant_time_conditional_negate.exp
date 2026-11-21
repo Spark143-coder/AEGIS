@@ -1,0 +1,34 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/150_constant_time_conditional_negate.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: ct_cond_negate
+		Arguments:
+			Argument: sec bool do_negate
+			Argument: sec u32 val
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32 mask
+					Initialized with:
+						Ternary Node:
+							Condition:
+								Identifier Node: do_negate
+							True Path:
+								Integer Node: 0xFFFFFFFF
+							False Path:
+								Integer Node: 0
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: ^
+							Identifier Node: val
+							Identifier Node: mask
+						Ternary Node:
+							Condition:
+								Identifier Node: do_negate
+							True Path:
+								Integer Node: 1
+							False Path:
+								Integer Node: 0

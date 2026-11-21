@@ -1,0 +1,5 @@
+fn test_missing_ret(pub bool flag) -> pub u32 {
+    if (flag) {
+        return 1;
+    }
+}

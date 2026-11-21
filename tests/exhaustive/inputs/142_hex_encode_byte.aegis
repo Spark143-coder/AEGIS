@@ -1,0 +1,5 @@
+const pub u8[16] HEX_DIGITS = [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102];
+fn byte_to_hex(pub u8 b, pub u8[2] out) {
+    out[0] = HEX_DIGITS[(b >> 4) & 0x0F];
+    out[1] = HEX_DIGITS[b & 0x0F];
+}

@@ -1,0 +1,5 @@
+fn cond_copy(sec bool cond, sec u32[4] src, sec u32[4] dst) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        dst[i] = cond ? src[i] : dst[i];
+    }
+}

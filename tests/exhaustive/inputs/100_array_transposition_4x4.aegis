@@ -1,0 +1,7 @@
+fn transpose_4x4(pub u32[16] m, pub u32[16] out) {
+    for (let pub u32 r = 0; r < 4; r = r + 1) {
+        for (let pub u32 c = 0; c < 4; c = c + 1) {
+            out[c * 4 + r] = m[r * 4 + c];
+        }
+    }
+}

@@ -1,0 +1,42 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/068_u128_bit_ops.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: u128_bitwise_math
+		Arguments:
+			Argument: sec u128 a
+			Argument: sec u128 b
+		Return Type:
+			Return Type: sec u128
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u128 sum
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u128 xor_val
+					Initialized with:
+						Binary Operation Node: ^
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u128 and_val
+					Initialized with:
+						Binary Operation Node: &
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut sec u128 shifted
+					Initialized with:
+						Binary Operation Node: <<
+							Identifier Node: and_val
+							Integer Node: 3
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: ^
+							Identifier Node: sum
+							Identifier Node: xor_val
+						Identifier Node: shifted

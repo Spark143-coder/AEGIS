@@ -1,0 +1,32 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/081_synthetic_feistel_round.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: feistel_round
+		Arguments:
+			Argument: sec u32 left
+			Argument: sec u32 right
+			Argument: pub u32 round_key
+			Argument: sec u32[2] out
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32 f
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Binary Operation Node: ^
+								Identifier Node: right
+								Identifier Node: round_key
+							Integer Node: 11
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					Identifier Node: right
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					Binary Operation Node: ^
+						Identifier Node: left
+						Identifier Node: f

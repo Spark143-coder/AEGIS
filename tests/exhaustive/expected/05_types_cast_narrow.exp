@@ -1,0 +1,35 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/05_types_cast_narrow.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_narrow
+		Return Type:
+			Return Type: pub u8
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u128 a
+					Initialized with:
+						Integer Node: 0x12345678
+				Variable Declaration:
+					Symbol Node: mut pub u64 b
+					Initialized with:
+						TypeCast Node: as u64
+							Identifier Node: a
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						TypeCast Node: as u32
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u16 d
+					Initialized with:
+						TypeCast Node: as u16
+							Identifier Node: c
+				Variable Declaration:
+					Symbol Node: mut pub u8 e
+					Initialized with:
+						TypeCast Node: as u8
+							Identifier Node: d
+				Return Node:
+					Identifier Node: e

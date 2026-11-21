@@ -1,0 +1,35 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/156_io_read_hex_array_process.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: process_hex_buffer
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u8[4] buffer
+				FunctionCall Node: read_hex
+					Identifier Node: buffer
+				Variable Declaration:
+					Symbol Node: mut pub u32 checksum
+					Initialized with:
+						Binary Operation Node: +
+							Binary Operation Node: +
+								Binary Operation Node: +
+									TypeCast Node: as u32
+										Array Access Node: buffer
+											Index Expression:
+												Integer Node: 0
+									TypeCast Node: as u32
+										Array Access Node: buffer
+											Index Expression:
+												Integer Node: 1
+								TypeCast Node: as u32
+									Array Access Node: buffer
+										Index Expression:
+											Integer Node: 2
+							TypeCast Node: as u32
+								Array Access Node: buffer
+									Index Expression:
+										Integer Node: 3
+				FunctionCall Node: print_hex
+					Identifier Node: checksum

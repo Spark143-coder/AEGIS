@@ -1,0 +1,12 @@
+fn bignum_sub(pub u64[4] a, pub u64[4] b, pub u64[4] diff) -> pub u64 {
+    let pub u64 borrow = 0;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub u128 term_a = a[i] as u128;
+        let pub u128 term_b = (b[i] as u128) + (borrow as u128);
+        let pub bool underflow = term_a < term_b;
+        let pub u128 res = underflow ? ((1 as u128 << 64) + term_a - term_b) : (term_a - term_b);
+        diff[i] = res as u64;
+        borrow = underflow ? 1 : 0;
+    }
+    return borrow;
+}

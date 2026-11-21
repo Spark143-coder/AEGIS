@@ -1,0 +1,28 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/110_oblivious_lookup_table_8.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[8] T8
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 1
+				Integer Node: 2
+				Integer Node: 4
+				Integer Node: 8
+				Integer Node: 16
+				Integer Node: 32
+				Integer Node: 64
+				Integer Node: 128
+	Function Node: lookup8
+		Arguments:
+			Argument: const pub u32[8] tbl
+			Argument: sec u32 idx
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: tbl
+						Index Expression:
+							Identifier Node: idx

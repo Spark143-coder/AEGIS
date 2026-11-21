@@ -1,0 +1,15 @@
+fn classify_val(pub u32 val) -> pub u32 {
+    if (val == 0) {
+        return 100;
+    } else {
+        if (val < 10) {
+            return 200;
+        } else {
+            if (val < 100) {
+                return 300;
+            } else {
+                return 400;
+            }
+        }
+    }
+}

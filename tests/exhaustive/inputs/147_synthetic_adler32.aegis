@@ -1,0 +1,9 @@
+fn adler32(pub u8[16] data) -> pub u32 {
+    let pub u32 a = 1;
+    let pub u32 b = 0;
+    for (let pub u32 i = 0; i < 16; i = i + 1) {
+        a = (a + (data[i] as u32)) % 65521;
+        b = (b + a) % 65521;
+    }
+    return (b << 16) | a;
+}

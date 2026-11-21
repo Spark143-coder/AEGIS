@@ -1,0 +1,6 @@
+fn ct_math_u64(sec u64 a, sec u64 b) -> sec u64 {
+    let sec u64 m = ct_mul(a, b);
+    let sec u64 d = ct_div(m, b + 1);
+    let sec u64 r = ct_rem(d, 100);
+    return r;
+}

@@ -1,0 +1,51 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/084_array_in_place_reverse_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: reverse_array
+		Arguments:
+			Argument: pub u32[8] arr
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 opp
+								Initialized with:
+									Binary Operation Node: -
+										Integer Node: 7
+										Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut pub u32 tmp
+								Initialized with:
+									Array Access Node: arr
+										Index Expression:
+											Identifier Node: i
+							Assignment Node:
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: i
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: opp
+							Assignment Node:
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: opp
+								Identifier Node: tmp

@@ -1,0 +1,6 @@
+fn test_shadowing() {
+    let pub u32 x = 1;
+    if (true) {
+        let pub u32 x = 2;
+    }
+}

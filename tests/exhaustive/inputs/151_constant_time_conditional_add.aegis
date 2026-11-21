@@ -1,0 +1,4 @@
+fn ct_cond_add(sec bool do_add, sec u32 base, pub u32 term) -> sec u32 {
+    let sec u32 addend = do_add ? term : 0;
+    return base + addend;
+}

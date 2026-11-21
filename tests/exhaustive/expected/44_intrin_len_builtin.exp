@@ -1,0 +1,18 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/44_intrin_len_builtin.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_len
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[16] arr
+				Variable Declaration:
+					Symbol Node: mut pub u32 l
+					Initialized with:
+						AEGIS Intrinsic: len
+							Identifier Node: arr
+				Return Node:
+					Identifier Node: l

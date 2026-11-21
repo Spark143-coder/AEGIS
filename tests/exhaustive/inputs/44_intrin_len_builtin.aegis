@@ -1,0 +1,5 @@
+fn test_len() -> pub u32 {
+    let pub u32[16] arr;
+    let pub u32 l = len(arr);
+    return l;
+}

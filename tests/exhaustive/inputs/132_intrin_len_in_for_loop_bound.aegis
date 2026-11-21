@@ -1,0 +1,7 @@
+fn sum_with_len(pub u32[8] arr) -> pub u32 {
+    let pub u32 total = 0;
+    for (let pub u32 i = 0; i < len(arr); i = i + 1) {
+        total = total + arr[i];
+    }
+    return total;
+}

@@ -1,0 +1,5 @@
+fn lcg_next(pub u64 state) -> pub u64 {
+    let pub u64 a = 6364136223846793005;
+    let pub u64 c = 1442695040888963407;
+    return (state * a) + c;
+}

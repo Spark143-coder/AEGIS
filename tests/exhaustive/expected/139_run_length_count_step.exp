@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/139_run_length_count_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: count_consecutive
+		Arguments:
+			Argument: pub u8[8] stream
+			Argument: pub u8 target
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 count
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub bool active
+					Initialized with:
+						Boolean Node: true
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							If Node:
+								Condition:
+									Binary Operation Node: &&
+										Identifier Node: active
+										Binary Operation Node: ==
+											Array Access Node: stream
+												Index Expression:
+													Identifier Node: i
+											Identifier Node: target
+								If Path:
+									Block Node:
+										Assignment Node:
+											Identifier Node: count
+											Binary Operation Node: +
+												Identifier Node: count
+												Integer Node: 1
+								Else Path:
+									Block Node:
+										Assignment Node:
+											Identifier Node: active
+											Boolean Node: false
+				Return Node:
+					Identifier Node: count

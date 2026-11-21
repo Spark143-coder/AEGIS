@@ -1,0 +1,30 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/059_branchless_abs_diff_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: abs_diff
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool a_gt_b
+					Initialized with:
+						Binary Operation Node: >
+							Identifier Node: a
+							Identifier Node: b
+				Return Node:
+					Ternary Node:
+						Condition:
+							Identifier Node: a_gt_b
+						True Path:
+							Binary Operation Node: -
+								Identifier Node: a
+								Identifier Node: b
+						False Path:
+							Binary Operation Node: -
+								Identifier Node: b
+								Identifier Node: a

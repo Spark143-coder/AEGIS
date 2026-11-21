@@ -1,0 +1,6 @@
+fn test_print() {
+    let pub u32 x = 42;
+    let pub bool b = true;
+    print(x);
+    print(b);
+}

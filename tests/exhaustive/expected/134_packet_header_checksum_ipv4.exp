@@ -1,0 +1,63 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/134_packet_header_checksum_ipv4.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: ipv4_checksum
+		Arguments:
+			Argument: pub u16[10] header
+		Return Type:
+			Return Type: pub u16
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 sum
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 10
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: sum
+								Binary Operation Node: +
+									Identifier Node: sum
+									TypeCast Node: as u32
+										Array Access Node: header
+											Index Expression:
+												Identifier Node: i
+				While Loop Node:
+					Condition:
+						Binary Operation Node: !=
+							Binary Operation Node: >>
+								Identifier Node: sum
+								Integer Node: 16
+							Integer Node: 0
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: sum
+								Binary Operation Node: +
+									Binary Operation Node: &
+										Identifier Node: sum
+										Integer Node: 0xFFFF
+									Binary Operation Node: >>
+										Identifier Node: sum
+										Integer Node: 16
+				Return Node:
+					TypeCast Node: as u16
+						Unary Operation Node: ~
+							Identifier Node: sum

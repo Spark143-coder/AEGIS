@@ -1,0 +1,79 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/141_hex_decode_nibble_branchless.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: hex_to_nibble
+		Arguments:
+			Argument: pub u8 c
+		Return Type:
+			Return Type: pub u8
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool is_digit
+					Initialized with:
+						Binary Operation Node: &&
+							Binary Operation Node: >=
+								Identifier Node: c
+								Integer Node: 48
+							Binary Operation Node: <=
+								Identifier Node: c
+								Integer Node: 57
+				Variable Declaration:
+					Symbol Node: mut pub bool is_upper
+					Initialized with:
+						Binary Operation Node: &&
+							Binary Operation Node: >=
+								Identifier Node: c
+								Integer Node: 65
+							Binary Operation Node: <=
+								Identifier Node: c
+								Integer Node: 70
+				Variable Declaration:
+					Symbol Node: mut pub bool is_lower
+					Initialized with:
+						Binary Operation Node: &&
+							Binary Operation Node: >=
+								Identifier Node: c
+								Integer Node: 97
+							Binary Operation Node: <=
+								Identifier Node: c
+								Integer Node: 102
+				Variable Declaration:
+					Symbol Node: mut pub u8 val_digit
+					Initialized with:
+						Binary Operation Node: -
+							Identifier Node: c
+							Integer Node: 48
+				Variable Declaration:
+					Symbol Node: mut pub u8 val_upper
+					Initialized with:
+						Binary Operation Node: -
+							Identifier Node: c
+							Integer Node: 55
+				Variable Declaration:
+					Symbol Node: mut pub u8 val_lower
+					Initialized with:
+						Binary Operation Node: -
+							Identifier Node: c
+							Integer Node: 87
+				Return Node:
+					Ternary Node:
+						Condition:
+							Identifier Node: is_digit
+						True Path:
+							Identifier Node: val_digit
+						False Path:
+							Ternary Node:
+								Condition:
+									Identifier Node: is_upper
+								True Path:
+									Identifier Node: val_upper
+								False Path:
+									Ternary Node:
+										Condition:
+											Identifier Node: is_lower
+										True Path:
+											Identifier Node: val_lower
+										False Path:
+											Integer Node: 0

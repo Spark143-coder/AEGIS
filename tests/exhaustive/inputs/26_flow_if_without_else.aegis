@@ -1,0 +1,7 @@
+fn test_if_single(pub u32 a) -> pub u32 {
+    let pub u32 res = a;
+    if (a > 10) {
+        res = 10;
+    }
+    return res;
+}

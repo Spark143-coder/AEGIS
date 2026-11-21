@@ -1,0 +1,78 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/063_count_trailing_zeros_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: ctz_step
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 v
+					Initialized with:
+						Identifier Node: x
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0xFFFF
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: v
+								Binary Operation Node: >>
+									Identifier Node: v
+									Integer Node: 16
+							Assignment Node:
+								Identifier Node: c
+								Binary Operation Node: +
+									Identifier Node: c
+									Integer Node: 16
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0xFF
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: v
+								Binary Operation Node: >>
+									Identifier Node: v
+									Integer Node: 8
+							Assignment Node:
+								Identifier Node: c
+								Binary Operation Node: +
+									Identifier Node: c
+									Integer Node: 8
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0x0F
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: v
+								Binary Operation Node: >>
+									Identifier Node: v
+									Integer Node: 4
+							Assignment Node:
+								Identifier Node: c
+								Binary Operation Node: +
+									Identifier Node: c
+									Integer Node: 4
+				Return Node:
+					Identifier Node: c

@@ -1,0 +1,54 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/065_interleave_bits_u16_to_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: morton_part1
+		Arguments:
+			Argument: pub u16 n
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 x
+					Initialized with:
+						TypeCast Node: as u32
+							Identifier Node: n
+				Assignment Node:
+					Identifier Node: x
+					Binary Operation Node: &
+						Binary Operation Node: |
+							Identifier Node: x
+							Binary Operation Node: <<
+								Identifier Node: x
+								Integer Node: 8
+						Integer Node: 0x00FF00FF
+				Assignment Node:
+					Identifier Node: x
+					Binary Operation Node: &
+						Binary Operation Node: |
+							Identifier Node: x
+							Binary Operation Node: <<
+								Identifier Node: x
+								Integer Node: 4
+						Integer Node: 0x0F0F0F0F
+				Assignment Node:
+					Identifier Node: x
+					Binary Operation Node: &
+						Binary Operation Node: |
+							Identifier Node: x
+							Binary Operation Node: <<
+								Identifier Node: x
+								Integer Node: 2
+						Integer Node: 0x33333333
+				Assignment Node:
+					Identifier Node: x
+					Binary Operation Node: &
+						Binary Operation Node: |
+							Identifier Node: x
+							Binary Operation Node: <<
+								Identifier Node: x
+								Integer Node: 1
+						Integer Node: 0x55555555
+				Return Node:
+					Identifier Node: x

@@ -1,0 +1,31 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/071_is_power_of_two_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: is_pow2
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool non_zero
+					Initialized with:
+						Binary Operation Node: !=
+							Identifier Node: x
+							Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub bool mask_zero
+					Initialized with:
+						Binary Operation Node: ==
+							Binary Operation Node: &
+								Identifier Node: x
+								Binary Operation Node: -
+									Identifier Node: x
+									Integer Node: 1
+							Integer Node: 0
+				Return Node:
+					Binary Operation Node: &&
+						Identifier Node: non_zero
+						Identifier Node: mask_zero

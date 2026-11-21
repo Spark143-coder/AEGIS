@@ -1,0 +1,10 @@
+fn ipv4_checksum(pub u16[10] header) -> pub u16 {
+    let pub u32 sum = 0;
+    for (let pub u32 i = 0; i < 10; i = i + 1) {
+        sum = sum + (header[i] as u32);
+    }
+    while ((sum >> 16) != 0) {
+        sum = (sum & 0xFFFF) + (sum >> 16);
+    }
+    return (~sum) as u16;
+}

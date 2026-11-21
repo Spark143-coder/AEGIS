@@ -1,0 +1,4 @@
+let pub u32 GLOBAL_MUT = 10;
+
+fn test_global_mut() {
+}

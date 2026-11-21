@@ -1,0 +1,55 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/121_control_flow_nested_while_public.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: nested_while
+		Arguments:
+			Argument: pub u32 rows
+			Argument: pub u32 cols
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 count
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 r
+					Initialized with:
+						Integer Node: 0
+				While Loop Node:
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: r
+							Identifier Node: rows
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 c
+								Initialized with:
+									Integer Node: 0
+							While Loop Node:
+								Condition:
+									Binary Operation Node: <
+										Identifier Node: c
+										Identifier Node: cols
+								Body:
+									Block Node:
+										Assignment Node:
+											Identifier Node: count
+											Binary Operation Node: +
+												Identifier Node: count
+												Integer Node: 1
+										Assignment Node:
+											Identifier Node: c
+											Binary Operation Node: +
+												Identifier Node: c
+												Integer Node: 1
+							Assignment Node:
+								Identifier Node: r
+								Binary Operation Node: +
+									Identifier Node: r
+									Integer Node: 1
+				Return Node:
+					Identifier Node: count

@@ -1,0 +1,6 @@
+fn unpack_u32_to_u8(pub u32 word, pub u8[4] out) {
+    out[0] = word as u8;
+    out[1] = (word >> 8) as u8;
+    out[2] = (word >> 16) as u8;
+    out[3] = (word >> 24) as u8;
+}

@@ -1,0 +1,4 @@
+fn test_array_neq(pub u32[4] a, pub u32[4] b) -> pub bool {
+    let pub bool neq = (a != b);
+    return neq;
+}

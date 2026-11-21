@@ -1,0 +1,7 @@
+fn check_arrays_match(pub u32[4] a, pub u32[4] b) -> pub u32 {
+    if (a == b) {
+        return 1;
+    } else {
+        return 0;
+    }
+}

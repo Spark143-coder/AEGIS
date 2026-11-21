@@ -1,0 +1,8 @@
+fn wipe_buffers() {
+    let sec u8[8] b1;
+    let sec u16[4] b2;
+    let sec u32[2] b3;
+    zeroize(b1);
+    zeroize(b2);
+    zeroize(b3);
+}

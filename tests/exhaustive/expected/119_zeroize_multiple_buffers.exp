@@ -1,0 +1,19 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/119_zeroize_multiple_buffers.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: wipe_buffers
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u8[8] b1
+				Variable Declaration:
+					Symbol Node: mut sec u16[4] b2
+				Variable Declaration:
+					Symbol Node: mut sec u32[2] b3
+				Zeroize Node:
+					Identifier Node: b1
+				Zeroize Node:
+					Identifier Node: b2
+				Zeroize Node:
+					Identifier Node: b3

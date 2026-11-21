@@ -1,0 +1,31 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/02_types_u128_arithmetic.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_u128
+		Return Type:
+			Return Type: pub u128
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u128 a
+					Initialized with:
+						Integer Node: 0x1234567890ABCDEF1234567890ABCDEF
+				Variable Declaration:
+					Symbol Node: mut pub u128 b
+					Initialized with:
+						Integer Node: 0xFEDCBA0987654321FEDCBA0987654321
+				Variable Declaration:
+					Symbol Node: mut pub u128 sum
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u128 shifted
+					Initialized with:
+						Binary Operation Node: <<
+							Identifier Node: sum
+							Integer Node: 4
+				Return Node:
+					Identifier Node: shifted

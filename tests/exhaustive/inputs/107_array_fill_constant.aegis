@@ -1,0 +1,5 @@
+fn fill_array(pub u32[8] arr, pub u32 val) {
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        arr[i] = val;
+    }
+}

@@ -1,0 +1,60 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/083_synthetic_sponge_perm.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: sponge_perm_step
+		Arguments:
+			Argument: sec u64[4] state
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u64 c
+					Initialized with:
+						Binary Operation Node: ^
+							Binary Operation Node: ^
+								Binary Operation Node: ^
+									Array Access Node: state
+										Index Expression:
+											Integer Node: 0
+									Array Access Node: state
+										Index Expression:
+											Integer Node: 1
+								Array Access Node: state
+									Index Expression:
+										Integer Node: 2
+							Array Access Node: state
+								Index Expression:
+									Integer Node: 3
+				Variable Declaration:
+					Symbol Node: mut sec u64 d
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Identifier Node: c
+							Integer Node: 1
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: state
+									Index Expression:
+										Identifier Node: i
+								Binary Operation Node: ^
+									Array Access Node: state
+										Index Expression:
+											Identifier Node: i
+									Identifier Node: d

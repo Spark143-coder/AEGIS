@@ -1,0 +1,8 @@
+fn morton_part1(pub u16 n) -> pub u32 {
+    let pub u32 x = n as u32;
+    x = (x | (x << 8)) & 0x00FF00FF;
+    x = (x | (x << 4)) & 0x0F0F0F0F;
+    x = (x | (x << 2)) & 0x33333333;
+    x = (x | (x << 1)) & 0x55555555;
+    return x;
+}

@@ -1,0 +1,68 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/138_varint_decode_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: varint_decode
+		Arguments:
+			Argument: pub u8[5] bytes
+			Argument: pub u32 n_bytes
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 res
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 shift
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 5
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							If Node:
+								Condition:
+									Binary Operation Node: <
+										Identifier Node: i
+										Identifier Node: n_bytes
+								If Path:
+									Block Node:
+										Variable Declaration:
+											Symbol Node: mut pub u8 b
+											Initialized with:
+												Array Access Node: bytes
+													Index Expression:
+														Identifier Node: i
+										Assignment Node:
+											Identifier Node: res
+											Binary Operation Node: |
+												Identifier Node: res
+												Binary Operation Node: <<
+													TypeCast Node: as u32
+														Binary Operation Node: &
+															Identifier Node: b
+															Integer Node: 0x7F
+													Identifier Node: shift
+										Assignment Node:
+											Identifier Node: shift
+											Binary Operation Node: +
+												Identifier Node: shift
+												Integer Node: 7
+				Return Node:
+					Identifier Node: res

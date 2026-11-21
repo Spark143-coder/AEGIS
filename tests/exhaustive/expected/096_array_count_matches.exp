@@ -1,0 +1,51 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/096_array_count_matches.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: count_matches
+		Arguments:
+			Argument: pub u32[8] arr
+			Argument: pub u32 target
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 count
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: count
+								Binary Operation Node: +
+									Identifier Node: count
+									Ternary Node:
+										Condition:
+											Binary Operation Node: ==
+												Array Access Node: arr
+													Index Expression:
+														Identifier Node: i
+												Identifier Node: target
+										True Path:
+											Integer Node: 1
+										False Path:
+											Integer Node: 0
+				Return Node:
+					Identifier Node: count

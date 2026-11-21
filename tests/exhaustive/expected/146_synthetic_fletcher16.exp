@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/146_synthetic_fletcher16.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: fletcher16
+		Arguments:
+			Argument: pub u8[8] data
+		Return Type:
+			Return Type: pub u16
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 sum1
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 sum2
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: sum1
+								Binary Operation Node: %
+									Binary Operation Node: +
+										Identifier Node: sum1
+										TypeCast Node: as u32
+											Array Access Node: data
+												Index Expression:
+													Identifier Node: i
+									Integer Node: 255
+							Assignment Node:
+								Identifier Node: sum2
+								Binary Operation Node: %
+									Binary Operation Node: +
+										Identifier Node: sum2
+										Identifier Node: sum1
+									Integer Node: 255
+				Return Node:
+					TypeCast Node: as u16
+						Binary Operation Node: |
+							Binary Operation Node: <<
+								Identifier Node: sum2
+								Integer Node: 8
+							Identifier Node: sum1

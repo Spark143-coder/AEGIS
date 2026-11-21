@@ -1,0 +1,8 @@
+fn speck_round(sec u32 x, sec u32 y, sec u32 k, pub u32[2] out) {
+    let sec u32 x_rot = rotr(x, 8);
+    let sec u32 new_x = (x_rot + y) ^ k;
+    let sec u32 y_rot = rotl(y, 3);
+    let sec u32 new_y = y_rot ^ new_x;
+    out[0] = declassify(new_x);
+    out[1] = declassify(new_y);
+}

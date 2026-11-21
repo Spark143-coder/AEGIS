@@ -1,0 +1,35 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/01_types_all_primitives.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_primitives
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub bool b
+					Initialized with:
+						Boolean Node: true
+				Variable Declaration:
+					Symbol Node: mut pub u8 c
+					Initialized with:
+						Integer Node: 65
+				Variable Declaration:
+					Symbol Node: mut pub u8 ch
+					Initialized with:
+						Integer Node: 66
+				Variable Declaration:
+					Symbol Node: mut pub u16 s
+					Initialized with:
+						Integer Node: 1000
+				Variable Declaration:
+					Symbol Node: mut pub u32 i
+					Initialized with:
+						Integer Node: 100000
+				Variable Declaration:
+					Symbol Node: mut pub u64 l
+					Initialized with:
+						Integer Node: 10000000000
+				Variable Declaration:
+					Symbol Node: mut pub u128 h
+					Initialized with:
+						Integer Node: 0xFFFFFFFFFFFFFFFFFFFFFFFF

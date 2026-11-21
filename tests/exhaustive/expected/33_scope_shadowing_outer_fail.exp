@@ -1,0 +1,20 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/33_scope_shadowing_outer_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_shadowing
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 x
+					Initialized with:
+						Integer Node: 1
+				If Node:
+					Condition:
+						Boolean Node: true
+					If Path:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 x
+								Initialized with:
+									Integer Node: 2
+Semantic error: in function 'test_shadowing': 'x' shadows a variable from an enclosing scope (shadowing is forbidden)

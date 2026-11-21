@@ -1,0 +1,4 @@
+fn min_max(pub u32 a, pub u32 b, pub u32[2] out) {
+    out[0] = (a < b) ? a : b;
+    out[1] = (a > b) ? a : b;
+}

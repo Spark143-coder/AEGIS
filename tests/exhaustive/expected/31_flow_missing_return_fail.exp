@@ -1,0 +1,18 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/31_flow_missing_return_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_missing_ret
+		Arguments:
+			Argument: pub bool flag
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Identifier Node: flag
+					If Path:
+						Block Node:
+							Return Node:
+								Integer Node: 1
+Semantic error: in function 'test_missing_ret': not all control paths return a value of type pub u32

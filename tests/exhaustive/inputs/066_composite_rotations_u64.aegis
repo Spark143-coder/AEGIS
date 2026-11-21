@@ -1,0 +1,6 @@
+fn comp_rot(sec u64 v) -> sec u64 {
+    let sec u64 a = rotl(v, 13);
+    let sec u64 b = rotr(a, 7);
+    let sec u64 c = rotl(b, 29);
+    return c ^ v;
+}

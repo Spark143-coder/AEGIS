@@ -1,0 +1,47 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/085_array_circular_shift_left.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: shift_left_1
+		Arguments:
+			Argument: pub u32[4] arr
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 first
+					Initialized with:
+						Array Access Node: arr
+							Index Expression:
+								Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 3
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: i
+								Array Access Node: arr
+									Index Expression:
+										Binary Operation Node: +
+											Identifier Node: i
+											Integer Node: 1
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 3
+					Identifier Node: first

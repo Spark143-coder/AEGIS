@@ -1,0 +1,65 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/148_synthetic_crc32_table_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[16] CRC_NIBBLES
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0x00000000
+				Integer Node: 0x1DB71064
+				Integer Node: 0x3B6E20C8
+				Integer Node: 0x26D930AC
+				Integer Node: 0x76DC4190
+				Integer Node: 0x6B6B51F4
+				Integer Node: 0x4DB26158
+				Integer Node: 0x5005713C
+				Integer Node: 0xEDB88320
+				Integer Node: 0xF00F9344
+				Integer Node: 0xD6D6A3E8
+				Integer Node: 0xCB61B38C
+				Integer Node: 0x9B64C2B0
+				Integer Node: 0x86D3D2D4
+				Integer Node: 0xA00AE278
+				Integer Node: 0xBDBDF21C
+	Function Node: crc32_step
+		Arguments:
+			Argument: pub u32 crc
+			Argument: pub u8 byte_in
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 c
+					Initialized with:
+						Binary Operation Node: ^
+							Identifier Node: crc
+							TypeCast Node: as u32
+								Identifier Node: byte_in
+				Variable Declaration:
+					Symbol Node: mut pub u32 step1
+					Initialized with:
+						Binary Operation Node: ^
+							Binary Operation Node: >>
+								Identifier Node: c
+								Integer Node: 4
+							Array Access Node: CRC_NIBBLES
+								Index Expression:
+									Binary Operation Node: &
+										Identifier Node: c
+										Integer Node: 0x0F
+				Variable Declaration:
+					Symbol Node: mut pub u32 step2
+					Initialized with:
+						Binary Operation Node: ^
+							Binary Operation Node: >>
+								Identifier Node: step1
+								Integer Node: 4
+							Array Access Node: CRC_NIBBLES
+								Index Expression:
+									Binary Operation Node: &
+										Identifier Node: step1
+										Integer Node: 0x0F
+				Return Node:
+					Identifier Node: step2

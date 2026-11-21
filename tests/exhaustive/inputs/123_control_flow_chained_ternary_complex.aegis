@@ -1,0 +1,3 @@
+fn evaluate_quadrant(pub bool x_pos, pub bool y_pos, pub bool x_zero, pub bool y_zero) -> pub u32 {
+    return x_zero ? (y_zero ? 0 : 5) : (x_pos ? (y_pos ? 1 : 4) : (y_pos ? 2 : 3));
+}

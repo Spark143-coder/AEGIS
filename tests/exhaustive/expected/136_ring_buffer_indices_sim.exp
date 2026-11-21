@@ -1,0 +1,46 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/136_ring_buffer_indices_sim.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: advance_ring
+		Arguments:
+			Argument: pub u32 head
+			Argument: pub u32 tail
+			Argument: pub u32 capacity
+			Argument: pub u32[2] out
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 next_head
+					Initialized with:
+						Binary Operation Node: %
+							Binary Operation Node: +
+								Identifier Node: head
+								Integer Node: 1
+							Identifier Node: capacity
+				Variable Declaration:
+					Symbol Node: mut pub u32 next_tail
+					Initialized with:
+						Ternary Node:
+							Condition:
+								Binary Operation Node: ==
+									Identifier Node: head
+									Identifier Node: tail
+							True Path:
+								Binary Operation Node: %
+									Binary Operation Node: +
+										Identifier Node: tail
+										Integer Node: 1
+									Identifier Node: capacity
+							False Path:
+								Identifier Node: tail
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					Identifier Node: next_head
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					Identifier Node: next_tail

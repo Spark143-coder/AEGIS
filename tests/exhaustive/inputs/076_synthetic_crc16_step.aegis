@@ -1,0 +1,11 @@
+fn crc16_step(pub u16 crc, pub u8 data) -> pub u16 {
+    let pub u16 cur = crc ^ ((data as u16) << 8);
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        if ((cur & 0x8000) != 0) {
+            cur = (cur << 1) ^ 0x1021;
+        } else {
+            cur = cur << 1;
+        }
+    }
+    return cur;
+}

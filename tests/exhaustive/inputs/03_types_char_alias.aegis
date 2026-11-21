@@ -1,0 +1,5 @@
+fn test_char_alias() -> pub bool {
+    let pub char a = 42;
+    let pub u8 b = 42;
+    return a == b;
+}

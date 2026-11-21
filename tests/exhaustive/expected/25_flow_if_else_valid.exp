@@ -1,0 +1,33 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/25_flow_if_else_valid.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_if_else
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 max
+					Initialized with:
+						Integer Node: 0
+				If Node:
+					Condition:
+						Binary Operation Node: >
+							Identifier Node: a
+							Identifier Node: b
+					If Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: max
+								Identifier Node: a
+					Else Path:
+						Block Node:
+							Assignment Node:
+								Identifier Node: max
+								Identifier Node: b
+				Return Node:
+					Identifier Node: max

@@ -1,0 +1,40 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/30_flow_for_loop_standard.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_for
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32[8] arr
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: arr
+									Index Expression:
+										Identifier Node: i
+								Binary Operation Node: *
+									Identifier Node: i
+									Integer Node: 2
+				Return Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 7

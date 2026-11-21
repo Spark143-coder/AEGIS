@@ -1,0 +1,53 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/091_array_pack_4_u8_to_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: pack_u8_to_u32
+		Arguments:
+			Argument: pub u8[4] bytes
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 b0
+					Initialized with:
+						TypeCast Node: as u32
+							Array Access Node: bytes
+								Index Expression:
+									Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 b1
+					Initialized with:
+						Binary Operation Node: <<
+							TypeCast Node: as u32
+								Array Access Node: bytes
+									Index Expression:
+										Integer Node: 1
+							Integer Node: 8
+				Variable Declaration:
+					Symbol Node: mut pub u32 b2
+					Initialized with:
+						Binary Operation Node: <<
+							TypeCast Node: as u32
+								Array Access Node: bytes
+									Index Expression:
+										Integer Node: 2
+							Integer Node: 16
+				Variable Declaration:
+					Symbol Node: mut pub u32 b3
+					Initialized with:
+						Binary Operation Node: <<
+							TypeCast Node: as u32
+								Array Access Node: bytes
+									Index Expression:
+										Integer Node: 3
+							Integer Node: 24
+				Return Node:
+					Binary Operation Node: |
+						Binary Operation Node: |
+							Binary Operation Node: |
+								Identifier Node: b0
+								Identifier Node: b1
+							Identifier Node: b2
+						Identifier Node: b3

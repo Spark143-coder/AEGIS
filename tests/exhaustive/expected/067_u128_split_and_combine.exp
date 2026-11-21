@@ -1,0 +1,46 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/067_u128_split_and_combine.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: split_and_combine
+		Arguments:
+			Argument: pub u128 full
+			Argument: pub u64[2] halves
+		Return Type:
+			Return Type: pub u128
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 low
+					Initialized with:
+						TypeCast Node: as u64
+							Identifier Node: full
+				Variable Declaration:
+					Symbol Node: mut pub u64 high
+					Initialized with:
+						TypeCast Node: as u64
+							Binary Operation Node: >>
+								Identifier Node: full
+								Integer Node: 64
+				Assignment Node:
+					Array Access Node: halves
+						Index Expression:
+							Integer Node: 0
+					Identifier Node: low
+				Assignment Node:
+					Array Access Node: halves
+						Index Expression:
+							Integer Node: 1
+					Identifier Node: high
+				Variable Declaration:
+					Symbol Node: mut pub u128 recon
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: <<
+								TypeCast Node: as u128
+									Identifier Node: high
+								Integer Node: 64
+							TypeCast Node: as u128
+								Identifier Node: low
+				Return Node:
+					Identifier Node: recon

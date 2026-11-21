@@ -1,0 +1,4 @@
+fn test_int_to_bool(pub u32 x) -> pub bool {
+    let pub bool b = x as bool;
+    return b;
+}

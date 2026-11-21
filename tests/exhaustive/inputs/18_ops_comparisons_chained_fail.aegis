@@ -1,0 +1,4 @@
+fn test_chained_comparisons(pub u32 a, pub u32 b, pub u32 c) -> pub bool {
+    let pub bool res = a < b < c;
+    return res;
+}

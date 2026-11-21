@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/095_array_find_index_branchless.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: find_index_branchless
+		Arguments:
+			Argument: pub u32[4] arr
+			Argument: pub u32 target
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 result
+					Initialized with:
+						Integer Node: 0xFFFFFFFF
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub bool match
+								Initialized with:
+									Binary Operation Node: ==
+										Array Access Node: arr
+											Index Expression:
+												Identifier Node: i
+										Identifier Node: target
+							Variable Declaration:
+								Symbol Node: mut pub bool not_found_yet
+								Initialized with:
+									Binary Operation Node: ==
+										Identifier Node: result
+										Integer Node: 0xFFFFFFFF
+							Assignment Node:
+								Identifier Node: result
+								Ternary Node:
+									Condition:
+										Binary Operation Node: &&
+											Identifier Node: match
+											Identifier Node: not_found_yet
+									True Path:
+										Identifier Node: i
+									False Path:
+										Identifier Node: result
+				Return Node:
+					Identifier Node: result

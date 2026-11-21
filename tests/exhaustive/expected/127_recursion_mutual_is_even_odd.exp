@@ -1,0 +1,46 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/127_recursion_mutual_is_even_odd.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: is_even
+		Arguments:
+			Argument: pub u32 n
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Identifier Node: n
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Return Node:
+								Boolean Node: true
+				Return Node:
+					FunctionCall Node: is_odd
+						Binary Operation Node: -
+							Identifier Node: n
+							Integer Node: 1
+	Function Node: is_odd
+		Arguments:
+			Argument: pub u32 n
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				If Node:
+					Condition:
+						Binary Operation Node: ==
+							Identifier Node: n
+							Integer Node: 0
+					If Path:
+						Block Node:
+							Return Node:
+								Boolean Node: false
+				Return Node:
+					FunctionCall Node: is_even
+						Binary Operation Node: -
+							Identifier Node: n
+							Integer Node: 1

@@ -1,0 +1,6 @@
+fn process_input() {
+    let pub u32 val = 0;
+    read(val);
+    let pub u32 squared = val * val;
+    print(squared);
+}

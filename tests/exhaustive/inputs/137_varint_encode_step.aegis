@@ -1,0 +1,11 @@
+fn varint_encode(pub u32 val, pub u8[5] out) -> pub u32 {
+    let pub u32 v = val;
+    let pub u32 idx = 0;
+    while (v >= 0x80) {
+        out[idx] = ((v & 0x7F) | 0x80) as u8;
+        v = v >> 7;
+        idx = idx + 1;
+    }
+    out[idx] = v as u8;
+    return idx + 1;
+}

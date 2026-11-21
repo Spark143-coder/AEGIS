@@ -1,0 +1,21 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/155_io_read_print_pipeline.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: process_input
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 val
+					Initialized with:
+						Integer Node: 0
+				FunctionCall Node: read
+					Identifier Node: val
+				Variable Declaration:
+					Symbol Node: mut pub u32 squared
+					Initialized with:
+						Binary Operation Node: *
+							Identifier Node: val
+							Identifier Node: val
+				FunctionCall Node: print
+					Identifier Node: squared

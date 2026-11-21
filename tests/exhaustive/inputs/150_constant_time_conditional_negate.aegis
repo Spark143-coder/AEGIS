@@ -1,0 +1,4 @@
+fn ct_cond_negate(sec bool do_negate, sec u32 val) -> sec u32 {
+    let sec u32 mask = do_negate ? 0xFFFFFFFF : 0;
+    return (val ^ mask) + (do_negate ? 1 : 0);
+}

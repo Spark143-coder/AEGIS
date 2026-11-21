@@ -1,0 +1,22 @@
+fn key_schedule(sec u32 key, sec u32[4] round_keys) {
+    round_keys[0] = key;
+    round_keys[1] = rotl(key, 7) ^ 0x01;
+    round_keys[2] = rotl(key, 15) ^ 0x02;
+    round_keys[3] = rotl(key, 22) ^ 0x03;
+}
+
+fn round_fn(sec u32 state, sec u32 rk) -> sec u32 {
+    let sec u32 mixed = state ^ rk;
+    return rotl(mixed, 9) + mixed;
+}
+
+fn encrypt_block(sec u32 plaintext, sec u32 key) -> pub u32 {
+    let sec u32[4] rks;
+    key_schedule(key, rks);
+    let sec u32 s = plaintext;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        s = round_fn(s, rks[i]);
+    }
+    zeroize(rks);
+    return declassify(s);
+}

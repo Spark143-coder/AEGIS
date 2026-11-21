@@ -1,0 +1,12 @@
+fn count_consecutive(pub u8[8] stream, pub u8 target) -> pub u32 {
+    let pub u32 count = 0;
+    let pub bool active = true;
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        if (active && (stream[i] == target)) {
+            count = count + 1;
+        } else {
+            active = false;
+        }
+    }
+    return count;
+}

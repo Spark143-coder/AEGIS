@@ -1,0 +1,5 @@
+fn len_arithmetic(pub u16[16] a, pub u16[32] b) -> pub u32 {
+    let pub u32 total_slots = len(a) + len(b);
+    let pub u32 diff = len(b) - len(a);
+    return total_slots * diff;
+}

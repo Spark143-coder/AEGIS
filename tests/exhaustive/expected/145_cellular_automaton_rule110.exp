@@ -1,0 +1,94 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/145_cellular_automaton_rule110.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: ca_rule110_step
+		Arguments:
+			Argument: pub u8[8] cur
+			Argument: pub u8[8] next
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 8
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 left_idx
+								Initialized with:
+									Ternary Node:
+										Condition:
+											Binary Operation Node: ==
+												Identifier Node: i
+												Integer Node: 0
+										True Path:
+											Integer Node: 7
+										False Path:
+											Binary Operation Node: -
+												Identifier Node: i
+												Integer Node: 1
+							Variable Declaration:
+								Symbol Node: mut pub u32 right_idx
+								Initialized with:
+									Ternary Node:
+										Condition:
+											Binary Operation Node: ==
+												Identifier Node: i
+												Integer Node: 7
+										True Path:
+											Integer Node: 0
+										False Path:
+											Binary Operation Node: +
+												Identifier Node: i
+												Integer Node: 1
+							Variable Declaration:
+								Symbol Node: mut pub u8 l
+								Initialized with:
+									Array Access Node: cur
+										Index Expression:
+											Identifier Node: left_idx
+							Variable Declaration:
+								Symbol Node: mut pub u8 c
+								Initialized with:
+									Array Access Node: cur
+										Index Expression:
+											Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut pub u8 r
+								Initialized with:
+									Array Access Node: cur
+										Index Expression:
+											Identifier Node: right_idx
+							Assignment Node:
+								Array Access Node: next
+									Index Expression:
+										Identifier Node: i
+								TypeCast Node: as u8
+									Binary Operation Node: %
+										Binary Operation Node: +
+											Binary Operation Node: +
+												Binary Operation Node: +
+													Identifier Node: c
+													Identifier Node: r
+												Binary Operation Node: *
+													Identifier Node: c
+													Identifier Node: r
+											Binary Operation Node: *
+												Binary Operation Node: *
+													Identifier Node: l
+													Identifier Node: c
+												Identifier Node: r
+										Integer Node: 2

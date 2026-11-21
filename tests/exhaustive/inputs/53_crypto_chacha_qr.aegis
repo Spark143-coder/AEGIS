@@ -1,0 +1,13 @@
+fn chacha_quarter_round(sec u32[16] state, pub u32 a, pub u32 b, pub u32 c, pub u32 d) {
+    state[a] = state[a] + state[b];
+    state[d] = rotl(state[d] ^ state[a], 16);
+
+    state[c] = state[c] + state[d];
+    state[b] = rotl(state[b] ^ state[c], 12);
+
+    state[a] = state[a] + state[b];
+    state[d] = rotl(state[d] ^ state[a], 8);
+
+    state[c] = state[c] + state[d];
+    state[b] = rotl(state[b] ^ state[c], 7);
+}

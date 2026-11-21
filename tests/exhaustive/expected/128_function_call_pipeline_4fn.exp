@@ -1,0 +1,61 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/128_function_call_pipeline_4fn.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: step1
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: +
+						Identifier Node: x
+						Integer Node: 1
+	Function Node: step2
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: *
+						Identifier Node: x
+						Integer Node: 2
+	Function Node: step3
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: ^
+						Identifier Node: x
+						Integer Node: 0x55
+	Function Node: step4
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: -
+						Identifier Node: x
+						Integer Node: 3
+	Function Node: pipeline
+		Arguments:
+			Argument: pub u32 val
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					FunctionCall Node: step4
+						FunctionCall Node: step3
+							FunctionCall Node: step2
+								FunctionCall Node: step1
+									Identifier Node: val

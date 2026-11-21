@@ -1,0 +1,84 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/112_oblivious_lookup_table_64.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[64] T64
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0
+				Integer Node: 7
+				Integer Node: 14
+				Integer Node: 21
+				Integer Node: 28
+				Integer Node: 35
+				Integer Node: 42
+				Integer Node: 49
+				Integer Node: 56
+				Integer Node: 63
+				Integer Node: 70
+				Integer Node: 77
+				Integer Node: 84
+				Integer Node: 91
+				Integer Node: 98
+				Integer Node: 105
+				Integer Node: 112
+				Integer Node: 119
+				Integer Node: 126
+				Integer Node: 133
+				Integer Node: 140
+				Integer Node: 147
+				Integer Node: 154
+				Integer Node: 161
+				Integer Node: 168
+				Integer Node: 175
+				Integer Node: 182
+				Integer Node: 189
+				Integer Node: 196
+				Integer Node: 203
+				Integer Node: 210
+				Integer Node: 217
+				Integer Node: 224
+				Integer Node: 231
+				Integer Node: 238
+				Integer Node: 245
+				Integer Node: 252
+				Integer Node: 3
+				Integer Node: 10
+				Integer Node: 17
+				Integer Node: 24
+				Integer Node: 31
+				Integer Node: 38
+				Integer Node: 45
+				Integer Node: 52
+				Integer Node: 59
+				Integer Node: 66
+				Integer Node: 73
+				Integer Node: 80
+				Integer Node: 87
+				Integer Node: 94
+				Integer Node: 101
+				Integer Node: 108
+				Integer Node: 115
+				Integer Node: 122
+				Integer Node: 129
+				Integer Node: 136
+				Integer Node: 143
+				Integer Node: 150
+				Integer Node: 157
+				Integer Node: 164
+				Integer Node: 171
+				Integer Node: 178
+				Integer Node: 185
+	Function Node: lookup64
+		Arguments:
+			Argument: const pub u8[64] tbl
+			Argument: sec u8 idx
+		Return Type:
+			Return Type: sec u8
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: tbl
+						Index Expression:
+							Identifier Node: idx

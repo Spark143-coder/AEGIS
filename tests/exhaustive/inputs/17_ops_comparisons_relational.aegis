@@ -1,0 +1,9 @@
+fn test_comparisons(pub u32 a, pub u32 b) -> pub bool {
+    let pub bool c1 = a > b;
+    let pub bool c2 = a >= b;
+    let pub bool c3 = a < b;
+    let pub bool c4 = a <= b;
+    let pub bool c5 = a == b;
+    let pub bool c6 = a != b;
+    return (c1 || c2) && (c3 || c4) && (c5 || c6);
+}

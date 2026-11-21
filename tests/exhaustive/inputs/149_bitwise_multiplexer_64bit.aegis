@@ -1,0 +1,4 @@
+fn mux_u64(sec bool select_b, sec u64 a, sec u64 b) -> sec u64 {
+    let sec u64 mask = select_b ? 0xFFFFFFFFFFFFFFFF : 0;
+    return (a & (~mask)) | (b & mask);
+}

@@ -1,0 +1,22 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/072_average_without_overflow.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: avg_u32
+		Arguments:
+			Argument: pub u32 x
+			Argument: pub u32 y
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: &
+							Identifier Node: x
+							Identifier Node: y
+						Binary Operation Node: >>
+							Binary Operation Node: ^
+								Identifier Node: x
+								Identifier Node: y
+							Integer Node: 1

@@ -1,0 +1,3 @@
+fn pack_u32_to_u64(pub u32 lo, pub u32 hi) -> pub u64 {
+    return (lo as u64) | ((hi as u64) << 32);
+}

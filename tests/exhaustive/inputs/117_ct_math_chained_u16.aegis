@@ -1,0 +1,6 @@
+fn ct_math_u16(sec u16 a, sec u16 b) -> sec u16 {
+    let sec u16 m = ct_mul(a, b);
+    let sec u16 d = ct_div(m, b + 1);
+    let sec u16 r = ct_rem(d, 7);
+    return r;
+}

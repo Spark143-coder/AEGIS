@@ -1,0 +1,10 @@
+fn bignum_shr_1(pub u64[4] limbs) -> pub u64 {
+    let pub u64 carry = 0;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub u32 idx = 3 - i;
+        let pub u64 next_carry = limbs[idx] & 1;
+        limbs[idx] = (limbs[idx] >> 1) | (carry << 63);
+        carry = next_carry;
+    }
+    return carry;
+}

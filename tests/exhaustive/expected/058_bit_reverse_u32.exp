@@ -1,0 +1,78 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/058_bit_reverse_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_bit_reverse_u32
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 v
+					Initialized with:
+						Identifier Node: x
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: |
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 1
+							Integer Node: 0x55555555
+						Binary Operation Node: <<
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0x55555555
+							Integer Node: 1
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: |
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 2
+							Integer Node: 0x33333333
+						Binary Operation Node: <<
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0x33333333
+							Integer Node: 2
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: |
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 4
+							Integer Node: 0x0F0F0F0F
+						Binary Operation Node: <<
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0x0F0F0F0F
+							Integer Node: 4
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: |
+						Binary Operation Node: &
+							Binary Operation Node: >>
+								Identifier Node: v
+								Integer Node: 8
+							Integer Node: 0x00FF00FF
+						Binary Operation Node: <<
+							Binary Operation Node: &
+								Identifier Node: v
+								Integer Node: 0x00FF00FF
+							Integer Node: 8
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: |
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 16
+						Binary Operation Node: <<
+							Identifier Node: v
+							Integer Node: 16
+				Return Node:
+					Identifier Node: v

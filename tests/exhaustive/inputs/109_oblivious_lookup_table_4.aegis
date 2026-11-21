@@ -1,0 +1,4 @@
+const pub u32[4] T4 = [10, 20, 30, 40];
+fn lookup4(const pub u32[4] tbl, sec u32 idx) -> sec u32 {
+    return tbl[idx];
+}

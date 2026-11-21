@@ -1,0 +1,7 @@
+fn step1(pub u32 x) -> pub u32 { return x + 1; }
+fn step2(pub u32 x) -> pub u32 { return x * 2; }
+fn step3(pub u32 x) -> pub u32 { return x ^ 0x55; }
+fn step4(pub u32 x) -> pub u32 { return x - 3; }
+fn pipeline(pub u32 val) -> pub u32 {
+    return step4(step3(step2(step1(val))));
+}

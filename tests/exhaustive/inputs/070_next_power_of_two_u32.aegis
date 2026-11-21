@@ -1,0 +1,9 @@
+fn next_pow2(pub u32 x) -> pub u32 {
+    let pub u32 v = x - 1;
+    v = v | (v >> 1);
+    v = v | (v >> 2);
+    v = v | (v >> 4);
+    v = v | (v >> 8);
+    v = v | (v >> 16);
+    return v + 1;
+}

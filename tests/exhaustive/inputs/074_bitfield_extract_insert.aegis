@@ -1,0 +1,6 @@
+fn bitfield_ops(pub u32 val, pub u32 field) -> pub u32 {
+    let pub u32 extracted = (val >> 8) & 0xFF;
+    let pub u32 cleared = val & 0xFFFF00FF;
+    let pub u32 inserted = cleared | ((field & 0xFF) << 8);
+    return extracted + inserted;
+}

@@ -1,0 +1,7 @@
+fn is_all_zero(sec u32[4] arr) -> sec bool {
+    let sec u32 acc = 0;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        acc = acc | arr[i];
+    }
+    return acc == 0;
+}

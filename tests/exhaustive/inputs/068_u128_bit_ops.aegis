@@ -1,0 +1,7 @@
+fn u128_bitwise_math(sec u128 a, sec u128 b) -> sec u128 {
+    let sec u128 sum = a + b;
+    let sec u128 xor_val = a ^ b;
+    let sec u128 and_val = a & b;
+    let sec u128 shifted = and_val << 3;
+    return (sum ^ xor_val) + shifted;
+}

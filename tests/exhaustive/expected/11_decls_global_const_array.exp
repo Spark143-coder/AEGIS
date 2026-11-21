@@ -1,0 +1,23 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/11_decls_global_const_array.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[4] TABLE
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0x10
+				Integer Node: 0x20
+				Integer Node: 0x30
+				Integer Node: 0x40
+	Function Node: test_table
+		Arguments:
+			Argument: pub u32 idx
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Array Access Node: TABLE
+						Index Expression:
+							Identifier Node: idx

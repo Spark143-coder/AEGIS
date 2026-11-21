@@ -1,0 +1,4 @@
+fn test_sec_cast(sec u8 val) -> sec u32 {
+    let sec u32 widened = val as u32;
+    return widened;
+}

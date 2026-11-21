@@ -1,0 +1,11 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/10_decls_global_mut_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: mut pub u32 GLOBAL_MUT
+		Initialized with:
+			Integer Node: 10
+	Function Node: test_global_mut
+		Body:
+			Block Node:
+Semantic error: global 'GLOBAL_MUT' must be declared 'const' (globals are read-only tables)

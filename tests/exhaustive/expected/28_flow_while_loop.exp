@@ -1,0 +1,38 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/28_flow_while_loop.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_while
+		Arguments:
+			Argument: pub u32 n
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 sum
+					Initialized with:
+						Integer Node: 0
+				Variable Declaration:
+					Symbol Node: mut pub u32 i
+					Initialized with:
+						Integer Node: 0
+				While Loop Node:
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Identifier Node: n
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: sum
+								Binary Operation Node: +
+									Identifier Node: sum
+									Identifier Node: i
+							Assignment Node:
+								Identifier Node: i
+								Binary Operation Node: +
+									Identifier Node: i
+									Integer Node: 1
+				Return Node:
+					Identifier Node: sum

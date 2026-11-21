@@ -1,0 +1,57 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/137_varint_encode_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: varint_encode
+		Arguments:
+			Argument: pub u32 val
+			Argument: pub u8[5] out
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 v
+					Initialized with:
+						Identifier Node: val
+				Variable Declaration:
+					Symbol Node: mut pub u32 idx
+					Initialized with:
+						Integer Node: 0
+				While Loop Node:
+					Condition:
+						Binary Operation Node: >=
+							Identifier Node: v
+							Integer Node: 0x80
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: out
+									Index Expression:
+										Identifier Node: idx
+								TypeCast Node: as u8
+									Binary Operation Node: |
+										Binary Operation Node: &
+											Identifier Node: v
+											Integer Node: 0x7F
+										Integer Node: 0x80
+							Assignment Node:
+								Identifier Node: v
+								Binary Operation Node: >>
+									Identifier Node: v
+									Integer Node: 7
+							Assignment Node:
+								Identifier Node: idx
+								Binary Operation Node: +
+									Identifier Node: idx
+									Integer Node: 1
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Identifier Node: idx
+					TypeCast Node: as u8
+						Identifier Node: v
+				Return Node:
+					Binary Operation Node: +
+						Identifier Node: idx
+						Integer Node: 1

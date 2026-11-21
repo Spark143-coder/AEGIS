@@ -1,0 +1,7 @@
+fn bswap_u64(pub u64 x) -> pub u64 {
+    let pub u64 v = x;
+    let pub u64 step1 = ((v & 0x00FF00FF00FF00FF) << 8) | ((v & 0xFF00FF00FF00FF00) >> 8);
+    let pub u64 step2 = ((step1 & 0x0000FFFF0000FFFF) << 16) | ((step1 & 0xFFFF0000FFFF0000) >> 16);
+    let pub u64 step3 = (step2 << 32) | (step2 >> 32);
+    return step3;
+}

@@ -1,0 +1,56 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/062_parity_tree_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: parity_u32
+		Arguments:
+			Argument: pub u32 x
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 v
+					Initialized with:
+						Identifier Node: x
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: ^
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 16
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: ^
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 8
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: ^
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 4
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: ^
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 2
+				Assignment Node:
+					Identifier Node: v
+					Binary Operation Node: ^
+						Identifier Node: v
+						Binary Operation Node: >>
+							Identifier Node: v
+							Integer Node: 1
+				Return Node:
+					Binary Operation Node: ==
+						Binary Operation Node: &
+							Identifier Node: v
+							Integer Node: 1
+						Integer Node: 1

@@ -1,0 +1,7 @@
+fn test_u128() -> pub u128 {
+    let pub u128 a = 0x1234567890ABCDEF1234567890ABCDEF;
+    let pub u128 b = 0xFEDCBA0987654321FEDCBA0987654321;
+    let pub u128 sum = a + b;
+    let pub u128 shifted = sum << 4;
+    return shifted;
+}

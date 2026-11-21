@@ -1,0 +1,27 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/075_synthetic_polynomial_step.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: poly_step
+		Arguments:
+			Argument: pub u32 hash
+			Argument: pub u8 byte_val
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 prime
+					Initialized with:
+						Integer Node: 16777619
+				Variable Declaration:
+					Symbol Node: mut pub u32 h
+					Initialized with:
+						Binary Operation Node: ^
+							Identifier Node: hash
+							TypeCast Node: as u32
+								Identifier Node: byte_val
+				Return Node:
+					Binary Operation Node: *
+						Identifier Node: h
+						Identifier Node: prime

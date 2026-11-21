@@ -1,0 +1,45 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/114_oblivious_lookup_computed_index.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32[16] T16
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0
+				Integer Node: 1
+				Integer Node: 2
+				Integer Node: 3
+				Integer Node: 4
+				Integer Node: 5
+				Integer Node: 6
+				Integer Node: 7
+				Integer Node: 8
+				Integer Node: 9
+				Integer Node: 10
+				Integer Node: 11
+				Integer Node: 12
+				Integer Node: 13
+				Integer Node: 14
+				Integer Node: 15
+	Function Node: lookup_computed
+		Arguments:
+			Argument: const pub u32[16] tbl
+			Argument: sec u32 a
+			Argument: sec u32 b
+		Return Type:
+			Return Type: sec u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32 idx
+					Initialized with:
+						Binary Operation Node: &
+							Binary Operation Node: +
+								Identifier Node: a
+								Identifier Node: b
+							Integer Node: 15
+				Return Node:
+					Array Access Node: tbl
+						Index Expression:
+							Identifier Node: idx

@@ -1,0 +1,50 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/54_crypto_speck_round.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: speck_round
+		Arguments:
+			Argument: sec u32 x
+			Argument: sec u32 y
+			Argument: sec u32 k
+			Argument: pub u32[2] out
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u32 x_rot
+					Initialized with:
+						AEGIS Intrinsic: rotr
+							Identifier Node: x
+							Integer Node: 8
+				Variable Declaration:
+					Symbol Node: mut sec u32 new_x
+					Initialized with:
+						Binary Operation Node: ^
+							Binary Operation Node: +
+								Identifier Node: x_rot
+								Identifier Node: y
+							Identifier Node: k
+				Variable Declaration:
+					Symbol Node: mut sec u32 y_rot
+					Initialized with:
+						AEGIS Intrinsic: rotl
+							Identifier Node: y
+							Integer Node: 3
+				Variable Declaration:
+					Symbol Node: mut sec u32 new_y
+					Initialized with:
+						Binary Operation Node: ^
+							Identifier Node: y_rot
+							Identifier Node: new_x
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					AEGIS Intrinsic: declassify
+						Identifier Node: new_x
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					AEGIS Intrinsic: declassify
+						Identifier Node: new_y

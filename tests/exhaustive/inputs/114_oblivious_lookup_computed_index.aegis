@@ -1,0 +1,5 @@
+const pub u32[16] T16 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+fn lookup_computed(const pub u32[16] tbl, sec u32 a, sec u32 b) -> sec u32 {
+    let sec u32 idx = (a + b) & 15;
+    return tbl[idx];
+}

@@ -1,0 +1,48 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/090_array_running_difference.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: running_diff
+		Arguments:
+			Argument: pub u32[4] in_arr
+			Argument: pub u32[4] out_arr
+		Body:
+			Block Node:
+				Assignment Node:
+					Array Access Node: out_arr
+						Index Expression:
+							Integer Node: 0
+					Array Access Node: in_arr
+						Index Expression:
+							Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 1
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Array Access Node: out_arr
+									Index Expression:
+										Identifier Node: i
+								Binary Operation Node: -
+									Array Access Node: in_arr
+										Index Expression:
+											Identifier Node: i
+									Array Access Node: in_arr
+										Index Expression:
+											Binary Operation Node: -
+												Identifier Node: i
+												Integer Node: 1

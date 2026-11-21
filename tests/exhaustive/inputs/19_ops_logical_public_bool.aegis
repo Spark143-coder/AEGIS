@@ -1,0 +1,6 @@
+fn test_logical(pub bool a, pub bool b) -> pub bool {
+    let pub bool and_op = a && b;
+    let pub bool or_op = a || b;
+    let pub bool not_op = !a;
+    return (and_op || or_op) && !not_op;
+}

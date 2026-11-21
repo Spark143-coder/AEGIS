@@ -1,0 +1,6 @@
+const pub u32 GLOBAL_PUB = 0x12345678;
+const sec u64 GLOBAL_SEC = 0xFEDCBA9876543210;
+
+fn test_globals() -> pub u32 {
+    return GLOBAL_PUB;
+}

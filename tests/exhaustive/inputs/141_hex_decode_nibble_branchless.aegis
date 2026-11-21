@@ -1,0 +1,9 @@
+fn hex_to_nibble(pub u8 c) -> pub u8 {
+    let pub bool is_digit = (c >= 48) && (c <= 57);
+    let pub bool is_upper = (c >= 65) && (c <= 70);
+    let pub bool is_lower = (c >= 97) && (c <= 102);
+    let pub u8 val_digit = c - 48;
+    let pub u8 val_upper = c - 55;
+    let pub u8 val_lower = c - 87;
+    return is_digit ? val_digit : (is_upper ? val_upper : (is_lower ? val_lower : 0));
+}

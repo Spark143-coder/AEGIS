@@ -1,0 +1,5 @@
+fn is_pow2(pub u32 x) -> pub bool {
+    let pub bool non_zero = x != 0;
+    let pub bool mask_zero = (x & (x - 1)) == 0;
+    return non_zero && mask_zero;
+}

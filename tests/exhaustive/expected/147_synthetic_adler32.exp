@@ -1,0 +1,60 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/147_synthetic_adler32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: adler32
+		Arguments:
+			Argument: pub u8[16] data
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 a
+					Initialized with:
+						Integer Node: 1
+				Variable Declaration:
+					Symbol Node: mut pub u32 b
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 16
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Assignment Node:
+								Identifier Node: a
+								Binary Operation Node: %
+									Binary Operation Node: +
+										Identifier Node: a
+										TypeCast Node: as u32
+											Array Access Node: data
+												Index Expression:
+													Identifier Node: i
+									Integer Node: 65521
+							Assignment Node:
+								Identifier Node: b
+								Binary Operation Node: %
+									Binary Operation Node: +
+										Identifier Node: b
+										Identifier Node: a
+									Integer Node: 65521
+				Return Node:
+					Binary Operation Node: |
+						Binary Operation Node: <<
+							Identifier Node: b
+							Integer Node: 16
+						Identifier Node: a

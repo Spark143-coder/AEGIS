@@ -1,0 +1,37 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/061_branchless_min_max_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: min_max
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+			Argument: pub u32[2] out
+		Body:
+			Block Node:
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					Ternary Node:
+						Condition:
+							Binary Operation Node: <
+								Identifier Node: a
+								Identifier Node: b
+						True Path:
+							Identifier Node: a
+						False Path:
+							Identifier Node: b
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					Ternary Node:
+						Condition:
+							Binary Operation Node: >
+								Identifier Node: a
+								Identifier Node: b
+						True Path:
+							Identifier Node: a
+						False Path:
+							Identifier Node: b

@@ -1,0 +1,9 @@
+fn validate_header(pub u32 header_word) -> pub bool {
+    let pub u32 version = (header_word >> 28) & 0x0F;
+    let pub u32 ihl = (header_word >> 24) & 0x0F;
+    let pub u32 total_len = header_word & 0xFFFF;
+    let pub bool v_ok = version == 4;
+    let pub bool ihl_ok = ihl >= 5;
+    let pub bool len_ok = total_len >= 20;
+    return v_ok && ihl_ok && len_ok;
+}

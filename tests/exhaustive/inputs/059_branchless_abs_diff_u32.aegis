@@ -1,0 +1,4 @@
+fn abs_diff(pub u32 a, pub u32 b) -> pub u32 {
+    let pub bool a_gt_b = a > b;
+    return a_gt_b ? (a - b) : (b - a);
+}

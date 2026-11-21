@@ -1,0 +1,10 @@
+fn copy_pub(pub u8[4] src, pub u8[4] dst) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        dst[i] = src[i];
+    }
+}
+
+fn test_declassify_arr(sec u8[4] sec_bytes, pub u8[4] out_bytes) {
+    copy_pub(declassify(sec_bytes), out_bytes);
+}
+

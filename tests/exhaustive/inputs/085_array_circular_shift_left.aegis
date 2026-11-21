@@ -1,0 +1,7 @@
+fn shift_left_1(pub u32[4] arr) {
+    let pub u32 first = arr[0];
+    for (let pub u32 i = 0; i < 3; i = i + 1) {
+        arr[i] = arr[i + 1];
+    }
+    arr[3] = first;
+}

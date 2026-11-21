@@ -1,0 +1,7 @@
+fn xorshift32(sec u32 state) -> sec u32 {
+    let sec u32 x = state;
+    x = x ^ (x << 13);
+    x = x ^ (x >> 17);
+    x = x ^ (x << 5);
+    return x;
+}

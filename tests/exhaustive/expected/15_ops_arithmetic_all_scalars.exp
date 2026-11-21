@@ -1,0 +1,52 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/15_ops_arithmetic_all_scalars.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_arithmetic
+		Arguments:
+			Argument: pub u32 a
+			Argument: pub u32 b
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 add
+					Initialized with:
+						Binary Operation Node: +
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 sub
+					Initialized with:
+						Binary Operation Node: -
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 mul
+					Initialized with:
+						Binary Operation Node: *
+							Identifier Node: a
+							Identifier Node: b
+				Variable Declaration:
+					Symbol Node: mut pub u32 div
+					Initialized with:
+						Binary Operation Node: /
+							Identifier Node: a
+							Integer Node: 2
+				Variable Declaration:
+					Symbol Node: mut pub u32 rem
+					Initialized with:
+						Binary Operation Node: %
+							Identifier Node: a
+							Integer Node: 2
+				Return Node:
+					Binary Operation Node: +
+						Binary Operation Node: +
+							Binary Operation Node: +
+								Binary Operation Node: +
+									Identifier Node: add
+									Identifier Node: sub
+								Identifier Node: mul
+							Identifier Node: div
+						Identifier Node: rem

@@ -1,0 +1,13 @@
+fn nested_while(pub u32 rows, pub u32 cols) -> pub u32 {
+    let pub u32 count = 0;
+    let pub u32 r = 0;
+    while (r < rows) {
+        let pub u32 c = 0;
+        while (c < cols) {
+            count = count + 1;
+            c = c + 1;
+        }
+        r = r + 1;
+    }
+    return count;
+}

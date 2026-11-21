@@ -1,0 +1,34 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/120_zeroize_local_in_loop.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: wipe_in_loop
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut sec u8[16] secret_scratch
+							Assignment Node:
+								Array Access Node: secret_scratch
+									Index Expression:
+										Integer Node: 0
+								Integer Node: 0xAA
+							Zeroize Node:
+								Identifier Node: secret_scratch

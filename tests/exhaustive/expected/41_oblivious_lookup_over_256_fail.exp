@@ -1,0 +1,21 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/41_oblivious_lookup_over_256_fail.aegis
+[DEBUG] Parsing finished with code: 0
+ProgramNode:
+	Function Node: test_oblivious_257
+		Arguments:
+			Argument: const pub u8[257] big_tbl
+			Argument: sec u32 idx
+		Return Type:
+			Return Type: pub u8
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u8 val
+					Initialized with:
+						Array Access Node: big_tbl
+							Index Expression:
+								Identifier Node: idx
+				Return Node:
+					AEGIS Intrinsic: declassify
+						Identifier Node: val
+Semantic error: in function 'test_oblivious_257': secret index into 'big_tbl' (257 elements): tables larger than 256 cannot be lowered to an oblivious scan

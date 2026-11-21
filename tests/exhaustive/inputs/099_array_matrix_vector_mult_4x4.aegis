@@ -1,0 +1,9 @@
+fn mat_vec_mult(pub u32[16] m, pub u32[4] v, pub u32[4] out) {
+    for (let pub u32 r = 0; r < 4; r = r + 1) {
+        let pub u32 sum = 0;
+        for (let pub u32 c = 0; c < 4; c = c + 1) {
+            sum = sum + (m[r * 4 + c] * v[c]);
+        }
+        out[r] = sum;
+    }
+}

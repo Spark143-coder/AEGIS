@@ -1,0 +1,5 @@
+fn poly_step(pub u32 hash, pub u8 byte_val) -> pub u32 {
+    let pub u32 prime = 16777619;
+    let pub u32 h = hash ^ (byte_val as u32);
+    return h * prime;
+}

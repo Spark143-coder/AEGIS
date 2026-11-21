@@ -1,0 +1,7 @@
+fn test_for() -> pub u32 {
+    let pub u32[8] arr;
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        arr[i] = i * 2;
+    }
+    return arr[7];
+}

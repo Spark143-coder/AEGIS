@@ -1,0 +1,3 @@
+fn test_param_shadow(pub u32 x) {
+    let pub u32 x = 5;
+}

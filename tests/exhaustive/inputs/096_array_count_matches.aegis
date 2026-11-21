@@ -1,0 +1,7 @@
+fn count_matches(pub u32[8] arr, pub u32 target) -> pub u32 {
+    let pub u32 count = 0;
+    for (let pub u32 i = 0; i < 8; i = i + 1) {
+        count = count + ((arr[i] == target) ? 1 : 0);
+    }
+    return count;
+}

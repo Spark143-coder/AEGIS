@@ -1,0 +1,5 @@
+const pub u32[4] TABLE = [0x10, 0x20, 0x30, 0x40];
+
+fn test_table(pub u32 idx) -> pub u32 {
+    return TABLE[idx];
+}

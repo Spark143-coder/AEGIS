@@ -1,0 +1,3 @@
+fn test_uninit_scalar() {
+    let pub u32 x;
+}

@@ -1,0 +1,94 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/102_bignum_sub_4limb.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: bignum_sub
+		Arguments:
+			Argument: pub u64[4] a
+			Argument: pub u64[4] b
+			Argument: pub u64[4] diff
+		Return Type:
+			Return Type: pub u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 borrow
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u128 term_a
+								Initialized with:
+									TypeCast Node: as u128
+										Array Access Node: a
+											Index Expression:
+												Identifier Node: i
+							Variable Declaration:
+								Symbol Node: mut pub u128 term_b
+								Initialized with:
+									Binary Operation Node: +
+										TypeCast Node: as u128
+											Array Access Node: b
+												Index Expression:
+													Identifier Node: i
+										TypeCast Node: as u128
+											Identifier Node: borrow
+							Variable Declaration:
+								Symbol Node: mut pub bool underflow
+								Initialized with:
+									Binary Operation Node: <
+										Identifier Node: term_a
+										Identifier Node: term_b
+							Variable Declaration:
+								Symbol Node: mut pub u128 res
+								Initialized with:
+									Ternary Node:
+										Condition:
+											Identifier Node: underflow
+										True Path:
+											Binary Operation Node: -
+												Binary Operation Node: +
+													Binary Operation Node: <<
+														TypeCast Node: as u128
+															Integer Node: 1
+														Integer Node: 64
+													Identifier Node: term_a
+												Identifier Node: term_b
+										False Path:
+											Binary Operation Node: -
+												Identifier Node: term_a
+												Identifier Node: term_b
+							Assignment Node:
+								Array Access Node: diff
+									Index Expression:
+										Identifier Node: i
+								TypeCast Node: as u64
+									Identifier Node: res
+							Assignment Node:
+								Identifier Node: borrow
+								Ternary Node:
+									Condition:
+										Identifier Node: underflow
+									True Path:
+										Integer Node: 1
+									False Path:
+										Integer Node: 0
+				Return Node:
+					Identifier Node: borrow

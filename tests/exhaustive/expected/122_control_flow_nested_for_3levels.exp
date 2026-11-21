@@ -1,0 +1,86 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/122_control_flow_nested_for_3levels.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: tensor_sum
+		Arguments:
+			Argument: pub u32[8] tensor
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 total
+					Initialized with:
+						Integer Node: 0
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 i
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: i
+							Integer Node: 2
+					Update:
+						Assignment Node:
+							Identifier Node: i
+							Binary Operation Node: +
+								Identifier Node: i
+								Integer Node: 1
+					Body:
+						Block Node:
+							For Loop Node:
+								Init:
+									Variable Declaration:
+										Symbol Node: mut pub u32 j
+										Initialized with:
+											Integer Node: 0
+								Condition:
+									Binary Operation Node: <
+										Identifier Node: j
+										Integer Node: 2
+								Update:
+									Assignment Node:
+										Identifier Node: j
+										Binary Operation Node: +
+											Identifier Node: j
+											Integer Node: 1
+								Body:
+									Block Node:
+										For Loop Node:
+											Init:
+												Variable Declaration:
+													Symbol Node: mut pub u32 k
+													Initialized with:
+														Integer Node: 0
+											Condition:
+												Binary Operation Node: <
+													Identifier Node: k
+													Integer Node: 2
+											Update:
+												Assignment Node:
+													Identifier Node: k
+													Binary Operation Node: +
+														Identifier Node: k
+														Integer Node: 1
+											Body:
+												Block Node:
+													Assignment Node:
+														Identifier Node: total
+														Binary Operation Node: +
+															Identifier Node: total
+															Array Access Node: tensor
+																Index Expression:
+																	Binary Operation Node: +
+																		Binary Operation Node: +
+																			Binary Operation Node: *
+																				Identifier Node: i
+																				Integer Node: 4
+																			Binary Operation Node: *
+																				Identifier Node: j
+																				Integer Node: 2
+																		Identifier Node: k
+				Return Node:
+					Identifier Node: total

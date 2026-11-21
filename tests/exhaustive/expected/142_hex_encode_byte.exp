@@ -1,0 +1,50 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/142_hex_encode_byte.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[16] HEX_DIGITS
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 48
+				Integer Node: 49
+				Integer Node: 50
+				Integer Node: 51
+				Integer Node: 52
+				Integer Node: 53
+				Integer Node: 54
+				Integer Node: 55
+				Integer Node: 56
+				Integer Node: 57
+				Integer Node: 97
+				Integer Node: 98
+				Integer Node: 99
+				Integer Node: 100
+				Integer Node: 101
+				Integer Node: 102
+	Function Node: byte_to_hex
+		Arguments:
+			Argument: pub u8 b
+			Argument: pub u8[2] out
+		Body:
+			Block Node:
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 0
+					Array Access Node: HEX_DIGITS
+						Index Expression:
+							Binary Operation Node: &
+								Binary Operation Node: >>
+									Identifier Node: b
+									Integer Node: 4
+								Integer Node: 0x0F
+				Assignment Node:
+					Array Access Node: out
+						Index Expression:
+							Integer Node: 1
+					Array Access Node: HEX_DIGITS
+						Index Expression:
+							Binary Operation Node: &
+								Identifier Node: b
+								Integer Node: 0x0F

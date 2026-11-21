@@ -1,0 +1,8 @@
+fn test_arithmetic(pub u32 a, pub u32 b) -> pub u32 {
+    let pub u32 add = a + b;
+    let pub u32 sub = a - b;
+    let pub u32 mul = a * b;
+    let pub u32 div = a / 2;
+    let pub u32 rem = a % 2;
+    return add + sub + mul + div + rem;
+}

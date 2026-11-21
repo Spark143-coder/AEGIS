@@ -1,0 +1,32 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/149_bitwise_multiplexer_64bit.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: mux_u64
+		Arguments:
+			Argument: sec bool select_b
+			Argument: sec u64 a
+			Argument: sec u64 b
+		Return Type:
+			Return Type: sec u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u64 mask
+					Initialized with:
+						Ternary Node:
+							Condition:
+								Identifier Node: select_b
+							True Path:
+								Integer Node: 0xFFFFFFFFFFFFFFFF
+							False Path:
+								Integer Node: 0
+				Return Node:
+					Binary Operation Node: |
+						Binary Operation Node: &
+							Identifier Node: a
+							Unary Operation Node: ~
+								Identifier Node: mask
+						Binary Operation Node: &
+							Identifier Node: b
+							Identifier Node: mask

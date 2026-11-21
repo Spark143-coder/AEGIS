@@ -1,0 +1,55 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/073_byte_swap_u64.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: bswap_u64
+		Arguments:
+			Argument: pub u64 x
+		Return Type:
+			Return Type: pub u64
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u64 v
+					Initialized with:
+						Identifier Node: x
+				Variable Declaration:
+					Symbol Node: mut pub u64 step1
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: <<
+								Binary Operation Node: &
+									Identifier Node: v
+									Integer Node: 0x00FF00FF00FF00FF
+								Integer Node: 8
+							Binary Operation Node: >>
+								Binary Operation Node: &
+									Identifier Node: v
+									Integer Node: 0xFF00FF00FF00FF00
+								Integer Node: 8
+				Variable Declaration:
+					Symbol Node: mut pub u64 step2
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: <<
+								Binary Operation Node: &
+									Identifier Node: step1
+									Integer Node: 0x0000FFFF0000FFFF
+								Integer Node: 16
+							Binary Operation Node: >>
+								Binary Operation Node: &
+									Identifier Node: step1
+									Integer Node: 0xFFFF0000FFFF0000
+								Integer Node: 16
+				Variable Declaration:
+					Symbol Node: mut pub u64 step3
+					Initialized with:
+						Binary Operation Node: |
+							Binary Operation Node: <<
+								Identifier Node: step2
+								Integer Node: 32
+							Binary Operation Node: >>
+								Identifier Node: step2
+								Integer Node: 32
+				Return Node:
+					Identifier Node: step3

@@ -1,0 +1,21 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/40_oblivious_lookup_exact_256.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: test_oblivious_256
+		Arguments:
+			Argument: const pub u8[256] sbox
+			Argument: sec u32 idx
+		Return Type:
+			Return Type: pub u8
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u8 val
+					Initialized with:
+						Array Access Node: sbox
+							Index Expression:
+								Identifier Node: idx
+				Return Node:
+					AEGIS Intrinsic: declassify
+						Identifier Node: val

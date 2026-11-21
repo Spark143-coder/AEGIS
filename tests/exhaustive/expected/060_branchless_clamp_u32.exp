@@ -1,0 +1,35 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/060_branchless_clamp_u32.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: clamp
+		Arguments:
+			Argument: pub u32 val
+			Argument: pub u32 low
+			Argument: pub u32 high
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 tmp
+					Initialized with:
+						Ternary Node:
+							Condition:
+								Binary Operation Node: <
+									Identifier Node: val
+									Identifier Node: low
+							True Path:
+								Identifier Node: low
+							False Path:
+								Identifier Node: val
+				Return Node:
+					Ternary Node:
+						Condition:
+							Binary Operation Node: >
+								Identifier Node: tmp
+								Identifier Node: high
+						True Path:
+							Identifier Node: high
+						False Path:
+							Identifier Node: tmp

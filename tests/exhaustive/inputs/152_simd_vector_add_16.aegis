@@ -1,0 +1,5 @@
+fn vec_add(pub u32[16] a, pub u32[16] b, pub u32[16] out) {
+    for (let pub u32 i = 0; i < 16; i = i + 1) {
+        out[i] = a[i] + b[i];
+    }
+}

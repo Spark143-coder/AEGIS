@@ -1,0 +1,5 @@
+fn feistel_round(sec u32 left, sec u32 right, pub u32 round_key, sec u32[2] out) {
+    let sec u32 f = rotl(right ^ round_key, 11);
+    out[0] = right;
+    out[1] = left ^ f;
+}

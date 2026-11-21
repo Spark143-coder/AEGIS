@@ -1,0 +1,4 @@
+fn test_uninit_array() -> pub u32 {
+    let pub u32[4] arr;
+    return arr[0];
+}

@@ -1,0 +1,16 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/131_array_equality_with_empty_or_1elem.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: compare_singletons
+		Arguments:
+			Argument: pub u8[1] a
+			Argument: pub u8[1] b
+		Return Type:
+			Return Type: pub bool
+		Body:
+			Block Node:
+				Return Node:
+					Binary Operation Node: ==
+						Identifier Node: a
+						Identifier Node: b

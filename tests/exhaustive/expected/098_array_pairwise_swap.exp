@@ -1,0 +1,45 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/098_array_pairwise_swap.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: pairwise_swap
+		Arguments:
+			Argument: pub u32[4] arr
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut pub u32 t0
+					Initialized with:
+						Array Access Node: arr
+							Index Expression:
+								Integer Node: 0
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 0
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 1
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 1
+					Identifier Node: t0
+				Variable Declaration:
+					Symbol Node: mut pub u32 t2
+					Initialized with:
+						Array Access Node: arr
+							Index Expression:
+								Integer Node: 2
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 2
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 3
+				Assignment Node:
+					Array Access Node: arr
+						Index Expression:
+							Integer Node: 3
+					Identifier Node: t2

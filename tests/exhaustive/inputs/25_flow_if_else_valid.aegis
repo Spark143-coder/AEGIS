@@ -1,0 +1,9 @@
+fn test_if_else(pub u32 a, pub u32 b) -> pub u32 {
+    let pub u32 max = 0;
+    if (a > b) {
+        max = a;
+    } else {
+        max = b;
+    }
+    return max;
+}

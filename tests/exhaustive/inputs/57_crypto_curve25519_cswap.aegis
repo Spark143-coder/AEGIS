@@ -1,0 +1,10 @@
+fn cswap(sec bool swap, pub u64[4] a, pub u64[4] b) {
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let sec u64 x = a[i];
+        let sec u64 y = b[i];
+        let sec u64 new_x = swap ? y : x;
+        let sec u64 new_y = swap ? x : y;
+        a[i] = declassify(new_x);
+        b[i] = declassify(new_y);
+    }
+}

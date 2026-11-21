@@ -1,0 +1,4 @@
+fn test_array_eq(pub u32[4] a, pub u32[4] b) -> pub bool {
+    let pub bool eq = (a == b);
+    return eq;
+}

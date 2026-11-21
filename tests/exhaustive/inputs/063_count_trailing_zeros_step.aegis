@@ -1,0 +1,17 @@
+fn ctz_step(pub u32 x) -> pub u32 {
+    let pub u32 c = 0;
+    let pub u32 v = x;
+    if ((v & 0xFFFF) == 0) {
+        v = v >> 16;
+        c = c + 16;
+    }
+    if ((v & 0xFF) == 0) {
+        v = v >> 8;
+        c = c + 8;
+    }
+    if ((v & 0x0F) == 0) {
+        v = v >> 4;
+        c = c + 4;
+    }
+    return c;
+}

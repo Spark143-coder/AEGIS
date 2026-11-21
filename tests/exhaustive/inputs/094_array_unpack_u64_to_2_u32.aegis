@@ -1,0 +1,4 @@
+fn unpack_u64_to_u32(pub u64 val, pub u32[2] out) {
+    out[0] = val as u32;
+    out[1] = (val >> 32) as u32;
+}

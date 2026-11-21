@@ -1,0 +1,67 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/115_oblivious_lookup_nested.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u8[16] S1
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 15
+				Integer Node: 14
+				Integer Node: 13
+				Integer Node: 12
+				Integer Node: 11
+				Integer Node: 10
+				Integer Node: 9
+				Integer Node: 8
+				Integer Node: 7
+				Integer Node: 6
+				Integer Node: 5
+				Integer Node: 4
+				Integer Node: 3
+				Integer Node: 2
+				Integer Node: 1
+				Integer Node: 0
+	Variable Declaration:
+		Symbol Node: const pub u8[16] S2
+		Initialized with:
+			ArrayInit Node: 
+				Integer Node: 0
+				Integer Node: 2
+				Integer Node: 4
+				Integer Node: 6
+				Integer Node: 8
+				Integer Node: 10
+				Integer Node: 12
+				Integer Node: 14
+				Integer Node: 1
+				Integer Node: 3
+				Integer Node: 5
+				Integer Node: 7
+				Integer Node: 9
+				Integer Node: 11
+				Integer Node: 13
+				Integer Node: 15
+	Function Node: lookup_nested
+		Arguments:
+			Argument: const pub u8[16] s1
+			Argument: const pub u8[16] s2
+			Argument: sec u8 idx
+		Return Type:
+			Return Type: sec u8
+		Body:
+			Block Node:
+				Variable Declaration:
+					Symbol Node: mut sec u8 intermediate
+					Initialized with:
+						Array Access Node: s1
+							Index Expression:
+								Binary Operation Node: &
+									Identifier Node: idx
+									Integer Node: 0x0F
+				Return Node:
+					Array Access Node: s2
+						Index Expression:
+							Binary Operation Node: &
+								Identifier Node: intermediate
+								Integer Node: 0x0F

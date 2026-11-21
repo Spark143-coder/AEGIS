@@ -1,0 +1,9 @@
+fn find_index_branchless(pub u32[4] arr, pub u32 target) -> pub u32 {
+    let pub u32 result = 0xFFFFFFFF;
+    for (let pub u32 i = 0; i < 4; i = i + 1) {
+        let pub bool match = arr[i] == target;
+        let pub bool not_found_yet = result == 0xFFFFFFFF;
+        result = (match && not_found_yet) ? i : result;
+    }
+    return result;
+}

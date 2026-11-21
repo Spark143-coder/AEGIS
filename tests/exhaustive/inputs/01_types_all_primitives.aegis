@@ -1,0 +1,9 @@
+fn test_primitives() {
+    let pub bool b = true;
+    let pub u8 c = 65;
+    let pub char ch = 66;
+    let pub u16 s = 1000;
+    let pub u32 i = 100000;
+    let pub u64 l = 10000000000;
+    let pub u128 h = 0xFFFFFFFFFFFFFFFFFFFFFFFF;
+}

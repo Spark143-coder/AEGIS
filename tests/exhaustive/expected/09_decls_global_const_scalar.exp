@@ -1,0 +1,19 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/09_decls_global_const_scalar.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Variable Declaration:
+		Symbol Node: const pub u32 GLOBAL_PUB
+		Initialized with:
+			Integer Node: 0x12345678
+	Variable Declaration:
+		Symbol Node: const sec u64 GLOBAL_SEC
+		Initialized with:
+			Integer Node: 0xFEDCBA9876543210
+	Function Node: test_globals
+		Return Type:
+			Return Type: pub u32
+		Body:
+			Block Node:
+				Return Node:
+					Identifier Node: GLOBAL_PUB

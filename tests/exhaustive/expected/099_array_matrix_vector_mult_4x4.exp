@@ -1,0 +1,71 @@
+[DEBUG] Successfully opened: tests/exhaustive/inputs/099_array_matrix_vector_mult_4x4.aegis
+[DEBUG] Parsing finished with code: 0
+Semantic analysis passed.
+ProgramNode:
+	Function Node: mat_vec_mult
+		Arguments:
+			Argument: pub u32[16] m
+			Argument: pub u32[4] v
+			Argument: pub u32[4] out
+		Body:
+			Block Node:
+				For Loop Node:
+					Init:
+						Variable Declaration:
+							Symbol Node: mut pub u32 r
+							Initialized with:
+								Integer Node: 0
+					Condition:
+						Binary Operation Node: <
+							Identifier Node: r
+							Integer Node: 4
+					Update:
+						Assignment Node:
+							Identifier Node: r
+							Binary Operation Node: +
+								Identifier Node: r
+								Integer Node: 1
+					Body:
+						Block Node:
+							Variable Declaration:
+								Symbol Node: mut pub u32 sum
+								Initialized with:
+									Integer Node: 0
+							For Loop Node:
+								Init:
+									Variable Declaration:
+										Symbol Node: mut pub u32 c
+										Initialized with:
+											Integer Node: 0
+								Condition:
+									Binary Operation Node: <
+										Identifier Node: c
+										Integer Node: 4
+								Update:
+									Assignment Node:
+										Identifier Node: c
+										Binary Operation Node: +
+											Identifier Node: c
+											Integer Node: 1
+								Body:
+									Block Node:
+										Assignment Node:
+											Identifier Node: sum
+											Binary Operation Node: +
+												Identifier Node: sum
+												Binary Operation Node: *
+													Array Access Node: m
+														Index Expression:
+															Binary Operation Node: +
+																Binary Operation Node: *
+																	Identifier Node: r
+																	Integer Node: 4
+																Identifier Node: c
+													Array Access Node: v
+														Index Expression:
+															Identifier Node: c
+							Assignment Node:
+								Array Access Node: out
+									Index Expression:
+										Identifier Node: r
+								Identifier Node: sum
